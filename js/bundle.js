@@ -8241,8 +8241,15 @@ function mpHideTip() {
     _mpTipTarget = null;
 }
 
+let _mpLastTouch = 0;
+
+function mpCanHover() {
+    if (window.matchMedia && !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return false;
+    return (Date.now() - _mpLastTouch) > 600;
+}
+
 function mpShowTip(el) {
-    if (!el) return;
+    if (!el || !mpCanHover()) return;
     if (el.hasAttribute('data-ctip-title') || el.closest('.upm-na')) return;
     const app = $('#app');
     const isCollapsed = app && app.classList.contains('col');
@@ -8291,7 +8298,20 @@ function mpShowTip(el) {
     });
 }
 
+document.addEventListener('touchstart', () => {
+    _mpLastTouch = Date.now();
+    mpHideTip();
+}, { passive: true });
+
+document.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+        _mpLastTouch = Date.now();
+    }
+    mpHideTip();
+}, { passive: true });
+
 document.addEventListener('mouseover', e => {
+    if (!mpCanHover()) return;
     const el = e.target.closest && e.target.closest('[title],[data-sh-tip]');
     if (!el || el === _mpTipTarget) return;
     mpShowTip(el);
@@ -8306,12 +8326,14 @@ document.addEventListener('mouseout', e => {
 });
 
 document.addEventListener('focusin', e => {
+    if (!mpCanHover()) return;
     const el = e.target.closest && e.target.closest('[title],[data-sh-tip]');
-    if (el) mpShowTip(el);
+    if (el && el.matches(':focus-visible')) mpShowTip(el);
 });
 
 document.addEventListener('focusout', () => mpHideTip());
 document.addEventListener('mousedown', () => mpHideTip());
+document.addEventListener('click', () => mpHideTip());
 window.addEventListener('scroll', () => {
     mpHideTip();
     if ($('#sm-row-menu')) smCloseMenu();

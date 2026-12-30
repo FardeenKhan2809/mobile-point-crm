@@ -10700,3 +10700,14 @@ td.empty,
     height: 21px;
     stroke-width: 1.9;
 }
+
+/* Suppress stuck hover tooltips on touch / mobile devices */
+@media (hover: none), (pointer: coarse) {
+    #mp-ui-tip {
+        display: none !important;
+    }
+    .upm-na::before,
+    .upm-na::after {
+        display: none !important;
+    }
+}

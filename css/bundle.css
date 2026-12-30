@@ -11112,6 +11112,17 @@ td.empty,
     stroke-width: 1.9;
 }
 
+/* Suppress stuck hover tooltips on touch / mobile devices */
+@media (hover: none), (pointer: coarse) {
+    #mp-ui-tip {
+        display: none !important;
+    }
+    .upm-na::before,
+    .upm-na::after {
+        display: none !important;
+    }
+}
+
 
 .cal-g {
             display: grid;
