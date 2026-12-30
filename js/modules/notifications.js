@@ -16,6 +16,7 @@ function notifs() {
                     t: '1st AC Service Due: ' + cName,
                     sub: s.brand + ' ' + s.model + ' (S/N: ' + s.sn + ') due ' + fd(s.srv1Date),
                     time: fd(s.srv1Date),
+                    rawDate: s.srv1Date,
                     diff: diff1,
                     custName: cName,
                     custPhone: cPhone,
@@ -37,6 +38,7 @@ function notifs() {
                     t: '2nd AC Service Due: ' + cName,
                     sub: s.brand + ' ' + s.model + ' (S/N: ' + s.sn + ') due ' + fd(s.srv2Date),
                     time: fd(s.srv2Date),
+                    rawDate: s.srv2Date,
                     diff: diff2,
                     custName: cName,
                     custPhone: cPhone,
@@ -57,6 +59,7 @@ function notifs() {
                 t: 'Pending Installation: ' + cName,
                 sub: s.brand + ' ' + s.model + ' · Scheduled ' + (s.installDate ? fd(s.installDate) : 'Pending'),
                 time: s.installDate ? fd(s.installDate) : fd(s.date),
+                rawDate: s.installDate || s.date,
                 diff: diffIns,
                 custName: cName,
                 custPhone: cPhone,
@@ -69,6 +72,7 @@ function notifs() {
             });
         }
     });
+    list.sort((a, b) => (a.diff ?? 9999) - (b.diff ?? 9999));
     return list;
 }
 
@@ -80,26 +84,100 @@ let NT = 'All';
 function npPos() {
     const p = $('#np'), b = $('#bl');
     if (!p || !b) return;
-    if (innerWidth <= 820) {
+    const caret = p.querySelector('.np-caret');
+    if (innerWidth <= 640) {
         p.style.top = '58px';
         p.style.left = '8px';
         p.style.right = '8px';
         p.style.width = 'calc(100vw - 16px)';
         p.style.maxWidth = 'calc(100vw - 16px)';
+        if (caret) {
+            const br = b.getBoundingClientRect();
+            const cx = Math.max(24, Math.min(innerWidth - 28, br.left + br.width / 2 - 8));
+            caret.style.left = cx + 'px';
+            caret.style.right = 'auto';
+        }
         return;
     }
-    const r = b.getBoundingClientRect(), w = 380;
-    p.style.top = (r.bottom + 8) + 'px';
-    p.style.left = Math.max(12, Math.min(r.right - w, innerWidth - w - 12)) + 'px';
+    const r = b.getBoundingClientRect(), w = 416;
+    const left = Math.max(12, Math.min(r.right - w + 6, innerWidth - w - 12));
+    p.style.top = (r.bottom + 10) + 'px';
+    p.style.left = left + 'px';
     p.style.width = w + 'px';
-    p.style.maxWidth = '380px';
+    p.style.maxWidth = '416px';
+    if (caret) {
+        const cx = Math.max(24, Math.min(w - 28, (r.left + r.width / 2) - left - 6));
+        caret.style.left = cx + 'px';
+        caret.style.right = 'auto';
+    }
 }
 
 function npClose() {
     const p = $('#np');
+    const b = $('#bl');
+    if (b) b.classList.remove('np-active');
     if (!p) return;
     p.classList.add('out');
     setTimeout(() => p.remove(), 140);
+}
+
+function npCheckDoubleIcon() {
+    return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg>`;
+}
+
+function npAcUnitIcon() {
+    return `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="9" rx="2"/><path d="M5.5 10.5h13M7.5 17c.8.8.8 1.8 0 2.5M12 17c.8.8.8 1.8 0 2.5M16.5 17c.8.8.8 1.8 0 2.5"/></svg>`;
+}
+
+function npMiniCalIcon() {
+    return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M16 2v4M8 2v4M3 9.5h18"/></svg>`;
+}
+
+function npRender(p) {
+    const allN = notifs();
+    const unreadCount = allN.filter(n => !isRd(n.id)).length;
+    const filteredN = allN.filter(n => NT === 'All' || n.cat === NT || (NT === 'Unread' && !isRd(n.id)));
+
+    p.innerHTML = `<span class="np-caret" aria-hidden="true"></span>
+    <div class="np-v2-hd">
+        <div class="np-v2-title">
+            <b>Notifications</b>
+            ${unreadCount > 0 ? `<span class="np-v2-cnt">${unreadCount}</span>` : ''}
+        </div>
+        <div class="np-v2-acts">
+            <button type="button" class="np-v2-mark" data-act="nall"${unreadCount === 0 ? ' disabled' : ''}>${npCheckDoubleIcon()}<span>Mark all as read</span></button>
+            <button type="button" class="np-v2-x" data-act="close-np" aria-label="Close">×</button>
+        </div>
+    </div>
+    <div class="np-v2-tabs" role="tablist">
+        ${['All', 'Services', 'Sales'].map(t => `<button type="button" class="np-v2-tab${NT === t ? ' on' : ''}" data-act="ntab" data-v="${t}" role="tab" aria-selected="${NT === t}">${t}</button>`).join('')}
+    </div>
+    <div class="np-v2-list">
+        ${filteredN.map(n => {
+            const isInstall = n.cat === 'Sales';
+            const rd = isRd(n.id);
+            const shortTitle = isInstall
+                ? 'Pending installation'
+                : (n.type && n.type.startsWith('2nd') ? '2nd AC service due' : '1st AC service due');
+            const isUrgentDate = isInstall || (n.diff !== undefined && n.diff <= 0);
+            return `<button type="button" class="np-v2-item${rd ? ' read' : ''}" data-act="nread" data-id="${n.id}" data-p="${n.go[0]}">
+                <span class="np-v2-ico ${isInstall ? 'amber' : 'indigo'}">${isInstall ? ic('wrench') : npAcUnitIcon()}</span>
+                <span class="np-v2-body">
+                    <b class="np-v2-it">${esc(shortTitle)}</b>
+                    <span class="np-v2-cust">${esc(n.custName)}</span>
+                    <span class="np-v2-unit">${esc(n.brand)} ${esc(n.model)}</span>
+                </span>
+                <span class="np-v2-meta">
+                    <span class="np-v2-date${isUrgentDate ? ' wa' : ''}">${npMiniCalIcon()}<span>${esc(n.time)}</span></span>
+                </span>
+                <span class="np-v2-dot${rd ? ' hide' : ''}" aria-hidden="true"></span>
+            </button>`;
+        }).join('') || '<div class="empty" style="padding:28px 16px">No notifications</div>'}
+    </div>
+    <div class="np-v2-ft">
+        <button type="button" class="np-v2-all" data-act="nav" data-p="notifications">View all notifications <span aria-hidden="true">→</span></button>
+    </div>`;
+    npPos();
 }
 
 function npToggle() {
@@ -110,44 +188,16 @@ function npToggle() {
     }
     const b = $('#bl');
     if (!b) return;
-    const allN = notifs();
+    b.classList.add('np-active');
+
     const p = document.createElement('div');
     p.id = 'np';
-    p.className = 'np';
+    p.className = 'np np-v2';
     p.setAttribute('role', 'dialog');
     p.setAttribute('aria-label', 'Notifications');
 
-    const filteredN = allN.filter(n => NT === 'All' || n.cat === NT || (NT === 'Unread' && !isRd(n.id)));
-
-    p.innerHTML = `<div class="np-h">
-        <b>Notifications</b>
-        <div style="display:flex;align-items:center;gap:6px">
-            <button class="btn sm" data-act="nall">Mark read</button>
-            <button class="ib sm" data-act="close-np" aria-label="Close" style="font-size:20px;line-height:1;width:28px;height:28px">×</button>
-        </div>
-    </div>
-    <div class="tabs" style="padding:6px 12px 0">
-        ${['All', 'Services', 'Sales'].map(t => `<button type="button" class="${NT === t ? 'on' : ''}" data-act="ntab" data-v="${t}">${t}</button>`).join('')}
-    </div>
-    <div class="np-l">
-        ${filteredN.map(n => `
-            <div class="li${isRd(n.id) ? '' : ' unread'}" data-act="nread" data-id="${n.id}" data-p="${n.go[0]}" style="cursor:pointer;padding:10px 14px">
-                <div style="flex:1;min-width:0">
-                    <div style="display:flex;align-items:center;gap:6px">
-                        <b>${esc(n.t)}</b>
-                        ${isRd(n.id) ? '' : '<span class="b ok">New</span>'}
-                    </div>
-                    <small style="display:block;margin-top:2px">${esc(n.sub)}</small>
-                </div>
-                <small class="mu" style="flex:none">${esc(n.time)}</small>
-            </div>
-        `).join('') || '<div class="empty">No notifications</div>'}
-    </div>
-    <div class="np-f">
-        <button class="btn sm" data-act="nav" data-p="notifications" style="width:100%;justify-content:center">View full notifications page</button>
-    </div>`;
     document.body.append(p);
-    npPos();
+    npRender(p);
 }
 
 const bellBdg = () => {
@@ -160,6 +210,13 @@ function npRef() {
     if (b) b.innerHTML = ic('bell') + bellBdg();
 }
 
+function ntpRelLabel(diff) {
+    if (diff < 0) return { cls: 'er', text: `${Math.abs(diff)} ${Math.abs(diff) === 1 ? 'day' : 'days'} overdue` };
+    if (diff === 0) return { cls: 'wa', text: 'Today' };
+    if (diff === 1) return { cls: 'wa', text: 'Tomorrow' };
+    return { cls: 'mu', text: `In ${diff} days` };
+}
+
 function notifPage() {
     const allN = notifs();
     const unreadCount = allN.filter(n => !isRd(n.id)).length;
@@ -167,51 +224,113 @@ function notifPage() {
     const insCount = allN.filter(n => n.cat === 'Sales').length;
 
     const curF = V.notifFilter || 'All';
+    const curSort = V.notifSort || 'asc';
     const filteredN = allN.filter(n => {
         if (curF === 'Unread') return !isRd(n.id);
         if (curF === 'Services') return n.cat === 'Services';
         if (curF === 'Sales') return n.cat === 'Sales';
         return true;
-    });
+    }).sort((a, b) => curSort === 'asc'
+        ? (a.diff ?? 9999) - (b.diff ?? 9999)
+        : (b.diff ?? -9999) - (a.diff ?? -9999)
+    );
 
-    return `<div class="pg">
-        <div class="ph">
-            <div>
-                <h1>Notifications</h1>
-                <p>Service milestones, upcoming free warranty visits, and pending installation alerts.</p>
+    const waSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.01 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29z"/></svg>`;
+    const sortSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>`;
+    const chevSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
+
+    const tabs = [
+        { id: 'All', label: 'All', cnt: allN.length },
+        { id: 'Unread', label: 'Unread', cnt: unreadCount },
+        { id: 'Services', label: 'Services', cnt: servCount },
+        { id: 'Sales', label: 'Installations', cnt: insCount }
+    ];
+
+    return `<div class="pg ntp-page">
+        <div class="ntp-hd">
+            <div class="ntp-hd-left">
+                <span class="ntp-hd-ico">${ic('bell')}</span>
+                <div>
+                    <h1>Notifications</h1>
+                    <p>Track upcoming installations and free AC services.</p>
+                </div>
             </div>
-            <button class="btn" data-act="nall">${ic('check')} Mark All as Read</button>
+            <button type="button" class="ntp-mark-btn${unreadCount === 0 ? ' caught' : ''}" data-act="nall"${unreadCount === 0 ? ' disabled' : ''}>
+                ${npCheckDoubleIcon()}
+                <span>${unreadCount === 0 ? 'All caught up' : 'Mark all as read'}</span>
+            </button>
         </div>
-        <div class="bar">
-            <div class="chips">
-                <button class="chip${curF === 'All' ? ' on' : ''}" data-act="notif-filter" data-v="All">All (${allN.length})</button>
-                <button class="chip${curF === 'Unread' ? ' on' : ''}" data-act="notif-filter" data-v="Unread">Unread (${unreadCount})</button>
-                <button class="chip${curF === 'Services' ? ' on' : ''}" data-act="notif-filter" data-v="Services">Services (${servCount})</button>
-                <button class="chip${curF === 'Sales' ? ' on' : ''}" data-act="notif-filter" data-v="Sales">Installations (${insCount})</button>
+
+        <div class="ntp-card">
+            <div class="ntp-toolbar">
+                <div class="ntp-tabs" role="tablist">
+                    ${tabs.map(t => `<button type="button" class="ntp-tab${curF === t.id ? ' on' : ''}" data-act="notif-filter" data-v="${t.id}" role="tab" aria-selected="${curF === t.id}">
+                        <span>${t.label}</span>
+                        <span class="ntp-tab-cnt">${t.cnt}</span>
+                    </button>`).join('')}
+                </div>
+                <button type="button" class="ntp-sort-btn" data-act="notif-sort" title="Toggle sort order">
+                    ${sortSvg}
+                    <span>${curSort === 'asc' ? 'Earliest first' : 'Latest first'}</span>
+                    ${chevSvg}
+                </button>
             </div>
-        </div>
-        <div class="panel">
-            ${filteredN.map(n => {
-                const rd = isRd(n.id);
-                const cleanPhone = (n.custPhone || '').replace(/\D/g, '');
-                const waUrl = cleanPhone ? 'https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent('Hello ' + n.custName + ', message from ' + S.set.store + ' regarding your AC ' + n.type + ' due on ' + n.time) : '';
-                return `<div class="li${rd ? '' : ' unread'}" style="cursor:pointer;padding:12px 16px" data-act="nav" data-p="${n.go[0]}">
-                    <div style="flex:1;min-width:0">
-                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                            <b>${esc(n.t)}</b>
-                            ${rd ? '' : '<span class="b ok">New</span>'}
-                            <span class="tag-pill">${esc(n.cat)}</span>
-                            <span class="tag-pill">${esc(n.type)}</span>
-                        </div>
-                        <small style="display:block;margin-top:3px">${esc(n.sub)}</small>
-                        <small class="mu" style="display:block;margin-top:2px">Scheduled: <b>${esc(n.time)}</b>${n.custPhone ? ' · ' + esc(n.custPhone) : ''}</small>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:8px;flex:none">
-                        ${waUrl ? `<a class="btn sm" href="${waUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${ic('msg')} WhatsApp</a>` : ''}
-                        <button class="btn sm" data-act="nav" data-p="${n.go[0]}">Open Sale</button>
-                    </div>
-                </div>`;
-            }).join('') || '<div class="empty">All clear, no notifications matching current filter.</div>'}
+
+            <div class="ntp-tbl-wrap">
+                <table class="ntp-tbl">
+                    <thead>
+                        <tr>
+                            <th>Notification</th>
+                            <th>Customer</th>
+                            <th>Scheduled date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${filteredN.map(n => {
+                            const isInstall = n.cat === 'Sales';
+                            const rd = isRd(n.id);
+                            const shortTitle = isInstall
+                                ? 'Pending installation'
+                                : (n.type && n.type.startsWith('2nd') ? '2nd AC service due' : '1st AC service due');
+                            const rel = ntpRelLabel(n.diff ?? 0);
+                            const cleanPhone = (n.custPhone || '').replace(/\D/g, '');
+                            const waUrl = cleanPhone
+                                ? 'https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent('Hello ' + n.custName + ', message from ' + S.set.store + ' regarding your AC ' + n.type + ' due on ' + n.time)
+                                : '';
+                            return `<tr class="${rd ? 'read' : 'unread'}" data-act="nav" data-p="${n.go[0]}">
+                                <td data-label="Notification">
+                                    <div class="ntp-main-cell">
+                                        <span class="np-v2-ico ${isInstall ? 'amber' : 'indigo'}">${isInstall ? ic('wrench') : npAcUnitIcon()}</span>
+                                        <div class="ntp-cell-txt">
+                                            <b class="ntp-pri">${esc(shortTitle)}</b>
+                                            <span class="ntp-sub">${esc(n.brand)} ${esc(n.model)}</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td data-label="Customer">
+                                    <div class="ntp-cell-txt">
+                                        <b class="ntp-pri">${esc(n.custName)}</b>
+                                        <span class="ntp-sub">${esc(n.custPhone || '—')}</span>
+                                    </div>
+                                </td>
+                                <td data-label="Scheduled date">
+                                    <div class="ntp-cell-txt">
+                                        <b class="ntp-pri">${esc(fdt(n.rawDate))}</b>
+                                        <span class="ntp-rel ${rel.cls}">${esc(rel.text)}</span>
+                                    </div>
+                                </td>
+                                <td class="ntp-acts-cell" data-label="Actions" onclick="event.stopPropagation()">
+                                    <div class="ntp-acts">
+                                        ${waUrl ? `<a class="ntp-wa-btn" href="${waUrl}" target="_blank" rel="noopener">${waSvg}<span>WhatsApp</span></a>` : ''}
+                                        <button type="button" class="ntp-open-btn" data-act="nav" data-p="${n.go[0]}">Open sale <span aria-hidden="true">↗</span></button>
+                                    </div>
+                                </td>
+                            </tr>`;
+                        }).join('') || `<tr><td colspan="4" class="empty" style="padding:36px 16px">All clear — no notifications matching this filter.</td></tr>`}
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>`;
 }
@@ -222,27 +341,60 @@ function feed() {
 
 const adHTML = () => {
     const list = feed();
+    const pulseSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>`;
+    const chevSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`;
+    const order = ['Today', 'Yesterday', 'Earlier'];
+    const grouped = { Today: [], Yesterday: [], Earlier: [] };
+    list.forEach(f => {
+        const g = typeof actGroupOf === 'function' ? actGroupOf(f.time) : 'Earlier';
+        (grouped[g] || grouped.Earlier).push(f);
+    });
+
+    const bodyHtml = order.filter(g => grouped[g].length).map(g => `
+        <div class="ad-grp">
+            <div class="ad-grp-t">${g}</div>
+            <div class="ad-tl">
+                ${grouped[g].map(f => {
+                    const ev = typeof actParseEvent === 'function' ? actParseEvent(f) : { title: f.t, sub: '', person: '', iconCls: 'indigo', iconSvg: pulseSvg };
+                    const detail = [ev.person, ev.sub].filter(Boolean).join(' · ') || '';
+                    const isYesterday = g === 'Yesterday';
+                    const timeTxt = isYesterday ? '' : (f.time || '');
+                    const icoCls = (ev.title || '').toLowerCase().includes('installation') ? 'teal' : (ev.iconCls || 'indigo');
+                    return `<button type="button" class="ad-item" data-act="nav" data-p="${esc(f.p || 'activity')}">
+                        <span class="ad-item-ico ${icoCls}">${ev.iconSvg || pulseSvg}</span>
+                        <span class="ad-item-body">
+                            <span class="ad-item-title">${esc(ev.title || f.t)}</span>
+                            ${detail ? `<span class="ad-item-sub">${esc(detail)}</span>` : ''}
+                            ${timeTxt ? `<span class="ad-item-time">${esc(timeTxt)}</span>` : ''}
+                        </span>
+                        <span class="ad-chev" aria-hidden="true">${chevSvg}</span>
+                    </button>`;
+                }).join('')}
+            </div>
+        </div>
+    `).join('');
+
     return `<div class="ad-h">
-        <b>Recent Activity</b>
-        <button class="ib" data-act="adx" aria-label="Close activity" title="Close" style="font-size:20px;line-height:1">×</button>
+        <div class="ad-h-left">
+            <span class="ad-h-ico">${pulseSvg}</span>
+            <div>
+                <b>Recent activity</b>
+                <small>${list.length} ${list.length === 1 ? 'event' : 'events'} recorded</small>
+            </div>
+        </div>
+        <button type="button" class="ad-x" data-act="adx" aria-label="Close activity" title="Close">×</button>
     </div>
     <div class="ad-l">
-        ${list.map(f => `
-            <div class="li" style="cursor:pointer;padding:10px 14px" data-act="nav" data-p="${f.p || 'sales'}">
-                <div style="flex:1;min-width:0">
-                    <b>${esc(f.t)}</b>
-                    <small class="mu" style="display:block;margin-top:2px">${esc(f.time)} · Event ID: ${esc(f.id)}</small>
-                </div>
-                <span class="tag-pill" style="flex:none">${esc(f.k || 'system')}</span>
-            </div>
-        `).join('') || '<div class="empty">No recent activity</div>'}
+        ${bodyHtml || '<div class="ad-empty">No recent activity yet.</div>'}
     </div>
-    <div class="np-f">
-        <button class="btn sm" data-act="nav" data-p="activity" style="width:100%;justify-content:center">Open full activity page</button>
+    <div class="ad-f">
+        <button type="button" class="ad-view-all" data-act="nav" data-p="activity">View all activity <span aria-hidden="true">→</span></button>
     </div>`;
 };
 
 function adClose() {
+    const ab = $('#ab');
+    if (ab) ab.classList.remove('ad-active');
     const a = $('#ad');
     if (a) {
         a.classList.remove('open');
@@ -269,7 +421,9 @@ function adToggle() {
         return;
     }
     const n = $('#np');
-    if (n) n.remove();
+    if (n) npClose();
+    const ab = $('#ab');
+    if (ab) ab.classList.add('ad-active');
     a.innerHTML = adHTML();
     void a.offsetWidth;
     a.classList.add('open');
@@ -277,48 +431,186 @@ function adToggle() {
     if (b) b.classList.add('open');
 }
 
+function actGroupOf(timeStr) {
+    const t = String(timeStr || '').toLowerCase();
+    if (t.includes('just now') || t.includes('min') || t.includes('hour') || t.includes('today')) return 'Today';
+    if (t.includes('yesterday')) return 'Yesterday';
+    return 'Earlier';
+}
+
+function actParseEvent(f) {
+    const raw = String(f.t || '');
+    const k = f.k || 'system';
+    const bagSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`;
+    const waSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.01 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29z"/></svg>`;
+    const calSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M16 2v4M8 2v4M3 9.5h18"/></svg>`;
+
+    let title = raw;
+    let sub = '';
+    let person = '';
+    let iconCls = 'indigo';
+    let iconSvg = bagSvg;
+    let cta = 'View sale';
+
+    if (/^sale recorded:\s*(.+?)\s+for\s+(.+)$/i.test(raw)) {
+        const m = raw.match(/^sale recorded:\s*(.+?)\s+for\s+(.+)$/i);
+        title = 'Sale recorded';
+        sub = m[1].trim();
+        person = m[2].trim();
+        iconCls = 'indigo';
+        iconSvg = bagSvg;
+        cta = 'View sale';
+    } else if (/whatsapp welcome sent to\s+(.+)/i.test(raw)) {
+        const m = raw.match(/whatsapp welcome sent to\s+(.+)/i);
+        title = 'WhatsApp sent';
+        sub = 'Welcome message';
+        person = m[1].trim();
+        iconCls = 'green';
+        iconSvg = waSvg;
+        cta = 'View message';
+    } else if (/service reminder scheduled for\s+(.+)/i.test(raw)) {
+        const m = raw.match(/service reminder scheduled for\s+(.+)/i);
+        title = 'Reminder scheduled';
+        sub = raw.toLowerCase().includes('2nd') ? 'Second AC service' : 'First AC service';
+        person = m[1].trim();
+        iconCls = 'amber';
+        iconSvg = calSvg;
+        cta = 'View service';
+    } else if (/^(.+?)\s+installed for\s+(.+)$/i.test(raw)) {
+        const m = raw.match(/^(.+?)\s+installed for\s+(.+)$/i);
+        title = 'Installation completed';
+        sub = m[1].trim();
+        person = m[2].trim();
+        iconCls = 'teal';
+        iconSvg = ic('wrench');
+        cta = 'View sale';
+    } else if (k === 'messages' || k === 'whatsapp') {
+        title = 'WhatsApp sent';
+        sub = raw;
+        iconCls = 'green';
+        iconSvg = waSvg;
+        cta = 'View message';
+    } else if (k === 'calendar') {
+        title = 'Service update';
+        sub = raw;
+        iconCls = 'amber';
+        iconSvg = calSvg;
+        cta = 'View service';
+    } else if (k === 'customers') {
+        title = 'Customer added';
+        sub = raw.replace(/^new customer added:\s*/i, '');
+        person = sub;
+        iconCls = 'indigo';
+        iconSvg = ic('users');
+        cta = 'View profile';
+    }
+
+    return {
+        group: actGroupOf(f.time),
+        title,
+        sub,
+        person,
+        iconCls,
+        iconSvg,
+        cta
+    };
+}
+
 function actPage() {
     const list = feed();
     const curF = V.actFilter || 'All';
+    const curDate = V.actDate || 'all';
+    const curQ = (V.actQ || '').toLowerCase().trim();
+
     const salesCount = list.filter(f => f.k === 'sales').length;
     const msgCount = list.filter(f => f.k === 'messages' || f.k === 'whatsapp').length;
     const calCount = list.filter(f => f.k === 'calendar').length;
 
     const filtered = list.filter(f => {
-        if (curF === 'sales') return f.k === 'sales';
-        if (curF === 'messages') return f.k === 'messages' || f.k === 'whatsapp';
-        if (curF === 'calendar') return f.k === 'calendar';
+        if (curF === 'sales' && f.k !== 'sales') return false;
+        if (curF === 'messages' && f.k !== 'messages' && f.k !== 'whatsapp') return false;
+        if (curF === 'calendar' && f.k !== 'calendar') return false;
+        if (curDate !== 'all' && actGroupOf(f.time) !== curDate) return false;
+        if (curQ && !((f.t || '') + ' ' + (f.time || '') + ' ' + (f.k || '')).toLowerCase().includes(curQ)) return false;
         return true;
     });
 
-    return `<div class="pg">
-        <div class="ph">
-            <div>
-                <h1>Activity</h1>
-                <p>Chronological feed of recorded AC sales, customer additions, and WhatsApp automations.</p>
-            </div>
-        </div>
-        <div class="bar">
-            <div class="chips">
-                <button class="chip${curF === 'All' ? ' on' : ''}" data-act="act-filter" data-v="All">All Events (${list.length})</button>
-                <button class="chip${curF === 'sales' ? ' on' : ''}" data-act="act-filter" data-v="sales">Sales (${salesCount})</button>
-                <button class="chip${curF === 'messages' ? ' on' : ''}" data-act="act-filter" data-v="messages">WhatsApp (${msgCount})</button>
-                <button class="chip${curF === 'calendar' ? ' on' : ''}" data-act="act-filter" data-v="calendar">Services (${calCount})</button>
-            </div>
-        </div>
-        <div class="panel">
-            ${filtered.map(f => `
-                <div class="li" style="padding:12px 16px;cursor:pointer" data-act="nav" data-p="${f.p || 'sales'}">
-                    <div style="flex:1;min-width:0">
-                        <b>${esc(f.t)}</b>
-                        <small class="mu" style="display:block;margin-top:2px">${esc(f.time)} · Event ID: ${esc(f.id)}</small>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:8px;flex:none">
-                        <span class="tag-pill">${esc(f.k || 'system')}</span>
-                        <button class="btn sm" data-act="nav" data-p="${f.p || 'sales'}">View →</button>
-                    </div>
+    const groups = ['Today', 'Yesterday', 'Earlier'];
+    const grouped = {};
+    groups.forEach(g => grouped[g] = []);
+    filtered.forEach(f => {
+        const parsed = actParseEvent(f);
+        grouped[parsed.group].push({ f, parsed });
+    });
+
+    const tabs = [
+        { id: 'All', label: 'All events', cnt: list.length },
+        { id: 'sales', label: 'Sales', cnt: salesCount },
+        { id: 'messages', label: 'WhatsApp', cnt: msgCount },
+        { id: 'calendar', label: 'Services', cnt: calCount }
+    ];
+
+    const avPalette = ['av-indigo', 'av-indigo', 'av-amber', 'av-violet', 'av-teal'];
+    let rowIdx = 0;
+
+    return `<div class="pg ntp-page">
+        <div class="ntp-hd">
+            <div class="ntp-hd-left">
+                <span class="ntp-hd-ico">${ic('pulse')}</span>
+                <div>
+                    <h1>Activity</h1>
+                    <p>Track sales, installations, service reminders and WhatsApp messages.</p>
                 </div>
-            `).join('') || '<div class="empty">No activity records yet</div>'}
+            </div>
+            <div class="act-date-wrap">
+                <span class="act-date-ico">${ic('cal')}</span>
+                <select id="act-date-sel" aria-label="Filter by date">
+                    <option value="all"${curDate === 'all' ? ' selected' : ''}>All dates</option>
+                    <option value="Today"${curDate === 'Today' ? ' selected' : ''}>Today</option>
+                    <option value="Yesterday"${curDate === 'Yesterday' ? ' selected' : ''}>Yesterday</option>
+                    <option value="Earlier"${curDate === 'Earlier' ? ' selected' : ''}>Earlier</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="ntp-card">
+            <div class="ntp-toolbar act-toolbar">
+                <div class="ntp-tabs" role="tablist">
+                    ${tabs.map(t => `<button type="button" class="ntp-tab${curF === t.id ? ' on' : ''}" data-act="act-filter" data-v="${t.id}" role="tab" aria-selected="${curF === t.id}">
+                        <span>${t.label}</span>
+                        <span class="ntp-tab-cnt">${t.cnt}</span>
+                    </button>`).join('')}
+                </div>
+                <div class="act-search">
+                    ${ic('search')}
+                    <input id="act-search-input" type="text" placeholder="Search activity" value="${esc(V.actQ || '')}" aria-label="Search activity">
+                </div>
+            </div>
+
+            <div class="act-list">
+                ${groups.filter(g => grouped[g].length > 0).map(g => `
+                    <div class="act-group-hd">${g}</div>
+                    ${grouped[g].map(({ f, parsed }) => {
+                        const avCls = avPalette[rowIdx++ % avPalette.length];
+                        return `<div class="act-row" data-act="nav" data-p="${f.p || 'sales'}">
+                            <div class="act-ev-cell">
+                                <span class="act-ico ${parsed.iconCls}">${parsed.iconSvg}</span>
+                                <div class="ntp-cell-txt">
+                                    <b class="ntp-pri">${esc(parsed.title)}</b>
+                                    ${parsed.sub ? `<span class="ntp-sub">${esc(parsed.sub)}</span>` : ''}
+                                </div>
+                            </div>
+                            <div class="act-person-cell">
+                                ${parsed.person ? `<span class="act-av ${avCls}">${esc(ini(parsed.person))}</span><span class="act-person-name">${esc(parsed.person)}</span>` : '<span class="mu">—</span>'}
+                            </div>
+                            <div class="act-time-cell">${esc(f.time)}</div>
+                            <div class="act-cta-cell">
+                                <span class="act-cta">${esc(parsed.cta)} <span aria-hidden="true">↗</span></span>
+                            </div>
+                        </div>`;
+                    }).join('')}
+                `).join('') || '<div class="empty" style="padding:36px 16px">No activity records matching this filter.</div>'}
+            </div>
         </div>
     </div>`;
 }

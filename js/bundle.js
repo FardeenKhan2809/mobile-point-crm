@@ -1,21 +1,7 @@
 "use strict";
 
 function mpLogo(s = 32) {
-    return `<svg viewBox="0 0 40 40" width="${s}" height="${s}" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex:none;border-radius:10px;overflow:hidden">
-<defs>
-<linearGradient id="mpAcG" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-<stop offset="0%" stop-color="#0284c7"/>
-<stop offset="100%" stop-color="#0369a1"/>
-</linearGradient>
-</defs>
-<rect width="40" height="40" rx="10" fill="url(#mpAcG)"/>
-<rect x="7" y="8" width="26" height="11" rx="2.5" fill="#ffffff" fill-opacity="0.95"/>
-<rect x="9.5" y="14" width="21" height="2" rx="1" fill="#0284c7" fill-opacity="0.35"/>
-<circle cx="29" cy="11.5" r="1.3" fill="#10b981"/>
-<path d="M20 22v12M15 25.5l10 5M25 25.5l-10 5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
-<path d="M18 23.5l2-1.5 2 1.5M18 32.5l2 1.5 2-1.5M15.5 27.5l-.5-2.5 2.5.5M24.5 27.5l.5-2.5-2.5.5M15.5 28.5l-.5 2.5 2.5-.5M24.5 28.5l.5 2.5-2.5-.5" stroke="#7dd3fc" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="20" cy="28" r="2.2" fill="#38bdf8"/>
-</svg>`;
+    return `<img src="assets/main-logo.png" alt="Mobile Point" width="${s}" height="${s}" style="width:${s}px;height:${s}px;flex:none;border-radius:10px;object-fit:cover;display:block">`;
 }
 
 const IC = {
@@ -32,9 +18,11 @@ const IC = {
     list: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
     file: 'M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5',
     team: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21a8 8 0 0 1 16 0',
-    gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M12 2v3M12 19v3M2 12h3M19 12h3',
+    gear: 'M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
     plus: 'M12 5v14M5 12h14',
     menu: 'M3 6h18M3 12h18M3 18h18',
+    panelLeft: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 3v18M15 9l-3 3 3 3',
+    panelLeftOpen: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 3v18M13 9l3 3-3 3',
     search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.3-4.3',
     bell: 'M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M10 21h4',
     moon: 'M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z',
@@ -51,6 +39,7 @@ const IC = {
     refresh: 'M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15',
     trash: 'M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2',
     copy: 'M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M16 4h2a2 2 0 0 1 2 2v4M21 14H11a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2z',
+    whatsapp: 'M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.01 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29z',
     arrowLeft: 'M19 12H5M12 19l-7-7 7-7'
 };
 
@@ -87,6 +76,7 @@ function toast(m, t) {
 
 function modal(h) {
     $('#mdl').innerHTML = `<div class="ov" data-act="ovl"><div class="md" role="dialog" aria-modal="true">${h}</div></div>`;
+    if (typeof nsfInitCustomSelects === 'function') nsfInitCustomSelects($('#mdl'));
     const f = $('#mdl input,#mdl select,#mdl textarea,#mdl .md button');
     f && f.focus();
 }
@@ -988,35 +978,294 @@ P.invoices.open = id => go('invoices/' + id);
 P.users.open = id => go('users/' + id);
 
 
+let DB_SRV_FILTER = 'all';
+
+const MPD_BRAND_COLORS = ['#4F46E5', '#8B5CF6', '#06B6D4', '#10B981', '#F59E0B', '#EC4899'];
+
+function mpdDaysDiff(dateStr) {
+    if (!dateStr) return 9999;
+    return Math.round((new Date(dateStr + 'T00:00:00Z') - new Date(D(0) + 'T00:00:00Z')) / 864e5);
+}
+
+function mpdAcIcon() {
+    return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="9" rx="2"/><path d="M6 10h12M6 17c1 1 2 2 2 3M12 17c0 1.2 0 2 0 3M18 17c-1 1-2 2-2 3"/></svg>`;
+}
+
+function mpdWaIcon() {
+    return `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.01 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29z"/></svg>`;
+}
+
+function mpdBarChart(trendItems, opts = {}) {
+    const mx = Math.max(2, ...trendItems.map(x => x.v));
+    const step = mx <= 4 ? 1 : Math.ceil(mx / 4);
+    const top = step * (mx <= 4 ? mx : 4);
+    const ticks = [];
+    for (let v = top; v >= 0; v -= step) ticks.push(v);
+
+    return `<div class="mpd-barchart">
+        <div class="mpd-bc-plot">
+            <div class="mpd-bc-grid">
+                ${ticks.map(v => `<div class="mpd-bc-line"><em>${v}</em></div>`).join('')}
+            </div>
+            <div class="mpd-bc-bars">
+                ${trendItems.map(m => {
+                    const pct = top > 0 && m.v > 0 ? Math.max(4, (m.v / top) * 100) : 0;
+                    const tipTitle = `${m.label} ${m.ym.slice(0, 4)}`;
+                    const tipVal = `${m.v} ${m.v === 1 ? 'unit' : 'units'}`;
+                    return `<div class="mpd-bc-col" data-ctip-title="${esc(tipTitle)}" data-ctip-label="AC sales" data-ctip-val="${esc(tipVal)}" data-ctip-color="#4F46E5">
+                        ${opts.showValues ? `<span class="mpd-bc-val">${m.v}</span>` : ''}
+                        ${m.v > 0 ? `<div class="mpd-bc-bar" style="height:${pct}%"></div>` : ''}
+                    </div>`;
+                }).join('')}
+            </div>
+        </div>
+        <div class="mpd-bc-labels">
+            ${trendItems.map(m => `<span>${esc(m.label)}</span>`).join('')}
+        </div>
+    </div>`;
+}
+
+function mpdDonut(items, total) {
+    if (!total || !items.length) return '<div class="empty">No sales data yet</div>';
+    const r = 68;
+    const C = 2 * Math.PI * r;
+    const gap = items.length > 1 ? 3 : 0;
+    let off = 0;
+
+    const segs = items.map((x, idx) => {
+        const len = Math.max(0, (x.v / total) * C - gap);
+        const pct = Math.round((x.v / total) * 100);
+        const s = `<circle class="mpd-donut-seg" data-di="${idx}" cx="100" cy="100" r="${r}" fill="none" stroke="${x.c}" stroke-width="26" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 100 100)" data-ctip-title="${esc(x.l)}" data-ctip-label="Share" data-ctip-val="${x.v} ${x.v === 1 ? 'unit' : 'units'} (${pct}%)" data-ctip-color="${x.c}" data-dval="${x.v}" data-dlbl="${esc(x.l)}"/>`;
+        off += (x.v / total) * C;
+        return s;
+    }).join('');
+
+    return `<div class="mpd-donut-wrap" data-total="${total}">
+        <svg class="mpd-donut-svg" viewBox="0 0 200 200" role="img" aria-label="Sales by brand">
+            <circle cx="100" cy="100" r="${r}" fill="none" stroke="var(--bg)" stroke-width="26"/>
+            ${segs}
+            <text class="mpd-dc-main" x="100" y="102" text-anchor="middle">${total} ${total === 1 ? 'unit' : 'units'}</text>
+            <text class="mpd-dc-sub" x="100" y="120" text-anchor="middle" style="font-size:11.5px;font-weight:600;fill:var(--mu)"></text>
+        </svg>
+        <ul class="mpd-donut-leg">
+            ${items.map((x, idx) => {
+                const pct = Math.round((x.v / total) * 100);
+                return `<li data-di="${idx}" data-ctip-title="${esc(x.l)}" data-ctip-label="Share" data-ctip-val="${x.v} ${x.v === 1 ? 'unit' : 'units'} (${pct}%)" data-ctip-color="${x.c}" data-dval="${x.v}" data-dlbl="${esc(x.l)}">
+                    <span class="mpd-donut-dot" style="background:${x.c}"></span>
+                    <span class="mpd-donut-name">${esc(x.l)}</span>
+                    <span class="mpd-donut-val">${x.v} ${x.v === 1 ? 'unit' : 'units'} (${pct}%)</span>
+                </li>`;
+            }).join('')}
+        </ul>
+    </div>`;
+}
+
+function mpdDueUrgency(diffDays) {
+    if (diffDays < 0) return { cls: 'er', label: `${Math.abs(diffDays)}d overdue` };
+    if (diffDays === 0) return { cls: 'er', label: 'Due today' };
+    if (diffDays <= 30) return { cls: 'wa', label: `In ${diffDays} ${diffDays === 1 ? 'day' : 'days'}` };
+    return null;
+}
+
+function dashDrawer(saleId, srvType) {
+    const s = sale(saleId);
+    if (!s) return;
+    const c = cust(s.cid) || {};
+    const p = S.products.find(x => x.id === s.pid) || {};
+    const installed = s.installDate && s.installDate <= D(0);
+    const focusSrv = srvType === '2' ? 2 : srvType === '1' ? 1 : 0;
+    const custName = s.custName || c.name || 'Customer';
+    const initials = custName.trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+    const waPhone = s.custPhone || c.phone || '';
+    const altPhone = s.custAltPhone || c.altPhone || '';
+    const waDigits = String(waPhone).replace(/\D/g, '');
+    const waHref = waDigits ? `https://wa.me/${waDigits.length === 10 ? '91' + waDigits : waDigits}` : '';
+    const rawAddr = s.custAddress || c.address || '';
+    const pin = s.custPincode || c.pincode || '';
+    const fullAddr = rawAddr ? (pin && !rawAddr.includes(pin) ? `${rawAddr}, ${pin}` : rawAddr) : (s.custLocality || c.locality || '—');
+    const rawBranch = s.shopName || S.set.store || '';
+    const shortBranch = rawBranch
+        .replace(/^Mobile Point\s*(AC\s*Care)?\s*[-–]?\s*/i, '')
+        .replace(/^AC\s*Care\s*[-–]?\s*/i, '')
+        .replace(/\s*\(main\s*branch\)\s*$/i, '')
+        .replace(/\s+branch$/i, '')
+        .trim() || rawBranch;
+    const tech = s.technician || `${s.brand} authorised team`;
+
+    const srvMeta = (dt, status) => {
+        if (status === 'Completed') return { cls: 'ok', lbl: 'Completed' };
+        if (dt && dt < D(0)) return { cls: 'bad', lbl: 'Overdue' };
+        if (dt && dt <= D(30)) return { cls: 'warn', lbl: 'Due soon' };
+        return { cls: 'up', lbl: 'Upcoming' };
+    };
+    const m1 = srvMeta(s.srv1Date, s.srv1Status);
+    const m2 = srvMeta(s.srv2Date, s.srv2Status);
+
+    const wrenchSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`;
+    const checkCircSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>`;
+    const userSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg>`;
+    const pinSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`;
+    const acSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="9" rx="2"/><path d="M6 10h12M7 18c0-1 1-1.5 1-2.5M12 19c0-1 1-1.5 1-2.5M17 18c0-1 1-1.5 1-2.5"/></svg>`;
+    const copySvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+    const calSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`;
+    const fileSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>`;
+    const moreSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>`;
+
+    const existing = $('#mpd-drawer-root');
+    if (existing) existing.remove();
+
+    const root = document.createElement('div');
+    root.id = 'mpd-drawer-root';
+    root.className = 'mpd-drawer-ov';
+    root.dataset.act = 'dash-drawer-ovl';
+    root.innerHTML = `<aside class="mpd-drawer mpdr" role="dialog" aria-modal="true" aria-label="Customer and AC details">
+        <div class="mpdr-hd">
+            <div class="mpdr-hd-l">
+                <span class="mpdr-av">${esc(initials)}</span>
+                <div class="mpdr-hd-txt">
+                    <h3>${esc(custName)}</h3>
+                    <small>${esc(s.id)} · ${fdt(s.date)}</small>
+                </div>
+            </div>
+            <button type="button" class="mpdr-x" data-act="dash-drawer-close" aria-label="Close drawer">×</button>
+        </div>
+
+        <div class="mpdr-body">
+            <div class="mpdr-inst ${installed ? 'ok' : 'pend'}">
+                <div class="mpdr-inst-top">
+                    <span class="mpdr-inst-lbl">${installed ? checkCircSvg : wrenchSvg}<b>${installed ? 'Installation completed' : 'Installation pending'}</b></span>
+                    <span class="mpdr-inst-dt">${s.installDate ? fdt(s.installDate) : 'Not scheduled'}</span>
+                </div>
+                <dl class="mpdr-inst-kv">
+                    <dt>Technician</dt><dd>${esc(tech)}</dd>
+                    <dt>Branch</dt><dd>${esc(shortBranch)}</dd>
+                </dl>
+            </div>
+
+            <section class="mpdr-sec">
+                <div class="mpdr-sec-hd">
+                    <div class="mpdr-sec-t">${userSvg}<span>Customer details</span></div>
+                    ${waHref ? `<a class="mpdr-wa" href="${esc(waHref)}" target="_blank" rel="noopener">${mpdWaIcon()}<span>WhatsApp</span></a>` : ''}
+                </div>
+                <div class="mpdr-phones">
+                    <div class="mpdr-phone-col">
+                        <span class="mpdr-lbl">WhatsApp</span>
+                        <b>${esc(waPhone || '—')}</b>
+                    </div>
+                    ${altPhone ? `<div class="mpdr-phone-col mpdr-phone-div">
+                        <span class="mpdr-lbl">Alternate</span>
+                        <b>${esc(altPhone)}</b>
+                    </div>` : ''}
+                </div>
+                <div class="mpdr-addr">
+                    ${pinSvg}
+                    <span>${esc(fullAddr)}</span>
+                </div>
+            </section>
+
+            <section class="mpdr-sec">
+                <div class="mpdr-ac-hd">
+                    <span class="mpdr-ac-ico">${acSvg}</span>
+                    <div>
+                        <h4>${esc(s.brand)} ${esc(s.model)}</h4>
+                        <small>${esc([p.capacity, p.star].filter(Boolean).join(' · ') || 'Split AC')}</small>
+                    </div>
+                </div>
+                <dl class="mpdr-ac-kv">
+                    <dt>Serial number</dt>
+                    <dd>
+                        <span class="mpdr-sn-pill">
+                            <span>${esc(s.sn || '—')}</span>
+                            ${s.sn ? `<button type="button" class="pd-copy-btn" data-act="pd-copy-sn" data-sn="${esc(s.sn)}" title="Copy serial number" aria-label="Copy serial number">${copySvg}</button>` : ''}
+                        </span>
+                    </dd>
+                    <dt>Warranty</dt>
+                    <dd>${esc(p.warranty || '1 year comprehensive + 10 years compressor')}</dd>
+                </dl>
+            </section>
+
+            <section class="mpdr-sec mpdr-sec-last">
+                <div class="mpdr-sec-t mpdr-srv-hd">${calSvg}<span>Free service schedule</span></div>
+                <div class="mpdr-srv-list">
+                    <div class="mpdr-srv-row${focusSrv === 1 ? ' focus' : ''}">
+                        <span class="mpdr-srv-num">1</span>
+                        <span class="mpdr-srv-name">First service</span>
+                        <span class="mpdr-srv-dt">${fdt(s.srv1Date)}</span>
+                        <span class="mpdr-srv-pill ${m1.cls}">${m1.lbl}</span>
+                        <button type="button" class="stg-ico-btn mpdr-more" data-act="sd-srv-more" data-id="${esc(s.id)}" data-type="1" aria-label="First service options">${moreSvg}</button>
+                    </div>
+                    <div class="mpdr-srv-row${focusSrv === 2 ? ' focus' : ''}">
+                        <span class="mpdr-srv-num">2</span>
+                        <span class="mpdr-srv-name">Second service</span>
+                        <span class="mpdr-srv-dt">${fdt(s.srv2Date)}</span>
+                        <span class="mpdr-srv-pill ${m2.cls}">${m2.lbl}</span>
+                        <button type="button" class="stg-ico-btn mpdr-more" data-act="sd-srv-more" data-id="${esc(s.id)}" data-type="2" aria-label="Second service options">${moreSvg}</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="mpdr-ft">
+            ${s.invId
+                ? `<button type="button" class="mpd-btn mpd-btn-out mpdr-inv-btn" data-act="nav" data-p="invoices/${esc(s.invId)}">${fileSvg}<span>Invoice ${esc(s.invId)}</span></button>`
+                : `<button type="button" class="mpd-btn mpd-btn-out mpdr-inv-btn" data-act="dash-drawer-close">Close</button>`}
+            <button type="button" class="mpd-btn mpd-btn-pri mpdr-open-btn" data-act="dash-open-sale" data-id="${esc(s.id)}">Open full sale <span aria-hidden="true">↗</span></button>
+        </div>
+    </aside>`;
+    document.body.appendChild(root);
+}
+
+function closeDashDrawer() {
+    const el = $('#mpd-drawer-root');
+    if (el) el.remove();
+}
+
 function overview() {
+    const todayObj = new Date();
+    const todayDate = `${todayObj.toLocaleDateString('en-IN', { weekday: 'short' })}, ${todayObj.getDate()} ${todayObj.toLocaleDateString('en-IN', { month: 'short' })} ${todayObj.getFullYear()}`;
     const totalSales = S.sales.length;
-    const totalCust = S.customers.length;
-    const pendingInstall = S.sales.filter(s => !s.installDate || s.installDate >= D(0)).length;
-    const srv1Due = S.sales.filter(s => {
-        if (s.srv1Status === 'Completed') return false;
-        const diff = Math.round((new Date(s.srv1Date + 'T00:00:00Z') - new Date(D(0) + 'T00:00:00Z')) / 864e5);
-        return diff <= 30;
-    }).length;
-    const srv2Due = S.sales.filter(s => {
-        if (s.srv2Status === 'Completed') return false;
-        const diff = Math.round((new Date(s.srv2Date + 'T00:00:00Z') - new Date(D(0) + 'T00:00:00Z')) / 864e5);
-        return diff <= 30;
-    }).length;
+    const pendingInstall = S.sales.filter(s => !s.installDate || s.installDate > D(0)).length;
+
+    const allPendingServices = [];
+    S.sales.forEach(s => {
+        const c = cust(s.cid) || {};
+        if (s.srv1Status !== 'Completed') {
+            allPendingServices.push({ sale: s, cust: c, num: '1', type: '1st Free Service', date: s.srv1Date, diff: mpdDaysDiff(s.srv1Date), status: s.srv1Status });
+        }
+        if (s.srv2Status !== 'Completed') {
+            allPendingServices.push({ sale: s, cust: c, num: '2', type: '2nd Free Service', date: s.srv2Date, diff: mpdDaysDiff(s.srv2Date), status: s.srv2Status });
+        }
+    });
+    allPendingServices.sort((a, b) => a.date > b.date ? 1 : -1);
+
+    const overdueCount = allPendingServices.filter(u => u.diff < 0).length;
+    const todayCount = allPendingServices.filter(u => u.diff === 0).length;
+    const next7Count = allPendingServices.filter(u => u.diff >= 0 && u.diff <= 7).length;
+    const next30Count = allPendingServices.filter(u => u.diff >= 0 && u.diff <= 30).length;
+    const due30Total = allPendingServices.filter(u => u.diff <= 30).length;
+
+    let visibleServices = allPendingServices;
+    if (DB_SRV_FILTER === 'overdue') visibleServices = allPendingServices.filter(u => u.diff < 0);
+    else if (DB_SRV_FILTER === 'today') visibleServices = allPendingServices.filter(u => u.diff === 0);
+    else if (DB_SRV_FILTER === '7d') visibleServices = allPendingServices.filter(u => u.diff >= 0 && u.diff <= 7);
+    else if (DB_SRV_FILTER === '30d') visibleServices = allPendingServices.filter(u => u.diff <= 30);
+
+    const srvDone = S.sales.reduce((acc, s) => acc + (s.srv1Status === 'Completed' ? 1 : 0) + (s.srv2Status === 'Completed' ? 1 : 0), 0);
+    const srvTotal = totalSales * 2;
+
+    const latestSales = [...S.sales].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 5);
 
     const brandCounts = {};
-    S.sales.forEach(s => {
-        brandCounts[s.brand] = (brandCounts[s.brand] || 0) + 1;
-    });
-    const donutItems = Object.entries(brandCounts).map(([brand, count], idx) => ({
-        l: brand,
-        v: count,
-        c: rcol(idx)
-    })).sort((a, b) => b.v - a.v);
+    S.sales.forEach(s => { brandCounts[s.brand] = (brandCounts[s.brand] || 0) + 1; });
+    const donutItems = Object.entries(brandCounts)
+        .sort((a, b) => b[1] - a[1])
+        .map(([brand, count], idx) => ({ l: brand, v: count, c: MPD_BRAND_COLORS[idx % MPD_BRAND_COLORS.length] }));
 
     const monthBuckets = {};
     const last6Months = [];
     for (let i = 5; i >= 0; i--) {
         const d = new Date();
+        d.setDate(1);
         d.setMonth(d.getMonth() - i);
         const ym = d.toISOString().slice(0, 7);
         const label = d.toLocaleDateString('en-IN', { month: 'short' });
@@ -1027,310 +1276,442 @@ function overview() {
         const ym = (s.date || '').slice(0, 7);
         if (monthBuckets[ym] !== undefined) monthBuckets[ym]++;
     });
-    const trendItems = last6Months.map(m => ({
-        l: m.label,
-        fl: m.ym,
-        v: monthBuckets[m.ym] || 0,
-        t: m.label + ' Sales'
-    }));
+    const trendItems = last6Months.map(m => ({ ...m, v: monthBuckets[m.ym] || 0 }));
+    const rangeLabel = last6Months.length
+        ? `${last6Months[0].label} – ${last6Months[last6Months.length - 1].label} ${last6Months[last6Months.length - 1].ym.slice(0, 4)}`
+        : 'Last 6 months';
 
-    const srv1Done = S.sales.filter(s => s.srv1Status === 'Completed').length;
-    const srv2Done = S.sales.filter(s => s.srv2Status === 'Completed').length;
-    const totalSrvDone = srv1Done + srv2Done;
-    const totalSrvScheduled = S.sales.length * 2;
-    const complianceRate = totalSrvScheduled > 0 ? Math.round((totalSrvDone / totalSrvScheduled) * 100) : 100;
+    const filterTabs = [
+        { id: 'all', label: 'All', count: allPendingServices.length },
+        { id: 'overdue', label: 'Overdue', count: overdueCount, er: true },
+        { id: 'today', label: 'Today', count: todayCount },
+        { id: '7d', label: 'Next 7 days', count: next7Count },
+        { id: '30d', label: 'Next 30 days', count: due30Total }
+    ];
 
-    const upcomingServices = [];
-    S.sales.forEach(s => {
-        const c = cust(s.cid);
-        if (s.srv1Status !== 'Completed') {
-            upcomingServices.push({ sale: s, cust: c, type: '1st Free Service (3-5 Mo)', date: s.srv1Date, status: s.srv1Status });
-        }
-        if (s.srv2Status !== 'Completed') {
-            upcomingServices.push({ sale: s, cust: c, type: '2nd Free Service (<11 Mo)', date: s.srv2Date, status: s.srv2Status });
-        }
-    });
-    upcomingServices.sort((a, b) => a.date > b.date ? 1 : -1);
-
-    return `<div class="pg">
-    <div class="db-header">
-        <div class="db-header-info">
-            <div class="db-header-title">
-                <h1>Dashboard</h1>
-                <span class="db-status-pill"><i></i>Live Operations</span>
-            </div>
-            <p class="db-header-sub">${esc(S.set.store)} · AC Sales, Warranty Service Schedules &amp; Automated Care</p>
+    return `<div class="pg mpd-page">
+    <div class="mpd-hd">
+        <div class="mpd-hd-title">
+            <h1>Dashboard</h1>
+            <p class="mpd-hd-date">${esc(todayDate)}</p>
         </div>
-        <div class="db-header-acts">
-            <button class="btn" data-act="nav" data-p="calendar">${ic('cal')} Service Calendar</button>
-            <button class="btn pri" data-act="nav" data-p="sales/new">${ic('plus')} Record AC Sale</button>
+        <div class="mpd-hd-acts">
+            <button class="mpd-btn mpd-btn-out" data-act="nav" data-p="customers/new">${ic('plus')} Add customer</button>
+            <button class="mpd-btn mpd-btn-pri" data-act="nav" data-p="sales/new">${ic('plus')} Record AC sale</button>
         </div>
     </div>
 
-    <div class="kp k4" style="margin-bottom:20px">
-        <div class="k clickable" data-act="nav" data-p="sales">
-            <div class="k-top"><span>Total AC Sales</span><div class="k-ico">${ic('cart')}</div></div>
-            <div class="k-mid"><b>${totalSales}</b><span class="k-badge ok">Active</span></div>
-            <small>Units recorded in system registry</small>
-        </div>
-        <div class="k clickable" data-act="nav" data-p="sales">
-            <div class="k-top"><span>Pending Installations</span><div class="k-ico amber">${ic('wrench')}</div></div>
-            <div class="k-mid"><b style="color:var(--wa)">${pendingInstall}</b><span class="k-badge ${pendingInstall > 0 ? 'wa' : 'ok'}">${pendingInstall > 0 ? 'Pending' : 'Done'}</span></div>
-            <small>Units awaiting brand OEM technician</small>
-        </div>
-        <div class="k clickable" data-act="nav" data-p="calendar">
-            <div class="k-top"><span>1st Service Due</span><div class="k-ico amber">${ic('bell')}</div></div>
-            <div class="k-mid"><b style="color:var(--wa)">${srv1Due}</b><span class="k-badge ${srv1Due > 0 ? 'wa' : 'ok'}">${srv1Due > 0 ? '30 Days' : 'Clear'}</span></div>
-            <small>Complimentary 3 to 5 month window</small>
-        </div>
-        <div class="k clickable" data-act="nav" data-p="reports">
-            <div class="k-top"><span>Warranty Compliance</span><div class="k-ico green">${ic('check')}</div></div>
-            <div class="k-mid"><b style="color:var(--ok)">${complianceRate}%</b><span class="k-badge ok">${totalSrvDone}/${totalSrvScheduled}</span></div>
-            <small>Free service milestones completed</small>
-        </div>
+    <div class="mpd-kpis">
+        <button class="mpd-kpi" data-act="dash-kpi" data-target="sales" data-filter="All">
+            <div class="mpd-kpi-meta">
+                <span class="mpd-kpi-lbl">AC units sold</span>
+                <b class="mpd-kpi-val">${totalSales}</b>
+                <span class="mpd-kpi-sub">${esc(rangeLabel)}</span>
+            </div>
+            <div class="mpd-kpi-ico indigo">${ic('cart')}</div>
+        </button>
+
+        <button class="mpd-kpi" data-act="dash-kpi" data-target="sales" data-filter="Pending Install">
+            <div class="mpd-kpi-meta">
+                <span class="mpd-kpi-lbl">Pending installation</span>
+                <b class="mpd-kpi-val">${pendingInstall}</b>
+                <span class="mpd-kpi-sub">Awaiting technician</span>
+            </div>
+            <div class="mpd-kpi-ico amber">${ic('wrench')}</div>
+        </button>
+
+        <button class="mpd-kpi" data-act="dash-kpi" data-target="calendar" data-filter="pending">
+            <div class="mpd-kpi-meta">
+                <span class="mpd-kpi-lbl">Services due</span>
+                <b class="mpd-kpi-val">${due30Total}</b>
+                <span class="mpd-kpi-sub">${overdueCount > 0 ? overdueCount + ' overdue · ' : ''}Next 30 days</span>
+            </div>
+            <div class="mpd-kpi-ico ${overdueCount > 0 ? 'red' : 'indigo'}">${ic('bell')}</div>
+        </button>
+
+        <button class="mpd-kpi" data-act="dash-kpi" data-target="calendar" data-filter="completed">
+            <div class="mpd-kpi-meta">
+                <span class="mpd-kpi-lbl">Free services completed</span>
+                <b class="mpd-kpi-val">${srvDone}/${srvTotal}</b>
+                <span class="mpd-kpi-sub">Across ${totalSales} ${totalSales === 1 ? 'unit' : 'units'}</span>
+            </div>
+            <div class="mpd-kpi-ico green">${ic('check')}</div>
+        </button>
     </div>
 
-    <div class="panel pad" style="margin-bottom:20px">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-            <div>
-                <h2 style="margin:0 0 2px;font-size:16px">Quick Actions &amp; Workflows</h2>
-                <small class="mu">Fast shortcuts to record sales, register buyers, and launch campaigns</small>
+    <div class="mpd-ops">
+        <section class="mpd-card">
+            <div class="mpd-card-hd">
+                <h2>Upcoming services</h2>
+                <button class="mpd-link" data-act="dash-kpi" data-target="calendar" data-filter="all">View calendar ↗</button>
             </div>
-            <button class="btn sm" data-act="new">${ic('plus')} Action Menu</button>
-        </div>
-        <div class="qa-card-grid">
-            <div class="qa-item blue" data-act="nav" data-p="sales/new">
-                <div class="qa-ico blue">${ic('plus')}</div>
-                <div class="qa-meta">
-                    <b>Record AC Sale</b>
-                    <small>Customer, AC specs &amp; serial #</small>
-                </div>
-                <span class="qa-badge">Sale</span>
+            <div class="mpd-filters" role="tablist" aria-label="Filter upcoming services">
+                ${filterTabs.map(f => {
+                    const activeCls = DB_SRV_FILTER === f.id ? (f.er ? ' on-er' : ' on') : '';
+                    const erBadge = f.er && f.count > 0 ? ' is-er' : '';
+                    return `<button class="mpd-fpill${activeCls}${erBadge}" data-act="dash-srv-filter" data-v="${f.id}" role="tab" aria-selected="${DB_SRV_FILTER === f.id}">${esc(f.label)}<span class="mpd-fpill-cnt">${f.count}</span></button>`;
+                }).join('')}
             </div>
-            <div class="qa-item green" data-act="nav" data-p="customers/new">
-                <div class="qa-ico green">${ic('users')}</div>
-                <div class="qa-meta">
-                    <b>Add Customer</b>
-                    <small>Name, WhatsApp &amp; address</small>
-                </div>
-                <span class="qa-badge">Buyer</span>
+            <div class="mpd-tbl-wrap">
+                <table class="mpd-srv-tbl">
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>AC unit</th>
+                            <th>Due date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${visibleServices.slice(0, 5).map((u, idx) => {
+                            const urg = mpdDueUrgency(u.diff);
+                            const name = u.cust.name || u.sale.custName;
+                            const loc = u.cust.locality || u.sale.custLocality || 'Vadodara';
+                            return `<tr data-act="dash-drawer" data-id="${u.sale.id}" data-type="${u.num}">
+                                <td data-label="Customer">
+                                    <div class="mpd-cust-cell">
+                                        <span class="mpd-av mpd-av-${idx % 5}">${esc(ini(name))}</span>
+                                        <div>
+                                            <b class="mpd-cell-pri">${esc(name)}</b>
+                                            <span class="mpd-cell-sub">${esc(loc)}</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td data-label="AC unit">
+                                    <div class="mpd-ac-wrap">
+                                        <b class="mpd-cell-pri">${esc(u.sale.brand)}</b>
+                                        <span class="mpd-cell-sub">${esc(u.sale.model)}</span>
+                                    </div>
+                                </td>
+                                <td data-label="Due date">
+                                    <div class="mpd-due-wrap">
+                                        <b class="mpd-cell-pri">${fd(u.date)}</b>
+                                        ${urg ? `<span class="mpd-urgent ${urg.cls}">${esc(urg.label)}</span>` : ''}
+                                    </div>
+                                </td>
+                                <td class="mpd-act-cell" data-label="Action" onclick="event.stopPropagation()">
+                                    <button class="mpd-wa-btn" data-act="wa-remind" data-id="${u.sale.id}" data-type="${u.num}">${mpdWaIcon()} Remind</button>
+                                </td>
+                            </tr>`;
+                        }).join('') || `<tr><td colspan="4" class="empty">No services matching this filter</td></tr>`}
+                    </tbody>
+                </table>
             </div>
-            <div class="qa-item amber" data-act="nav" data-p="calendar">
-                <div class="qa-ico amber">${ic('cal')}</div>
-                <div class="qa-meta">
-                    <b>Service Calendar</b>
-                    <small>1st &amp; 2nd service milestones</small>
-                </div>
-                <span class="qa-badge">Dates</span>
-            </div>
-            <div class="qa-item purple" data-act="nav" data-p="automations/broadcasts/new">
-                <div class="qa-ico purple">${ic('zap')}</div>
-                <div class="qa-meta">
-                    <b>WhatsApp Broadcast</b>
-                    <small>Instant message to buyers</small>
-                </div>
-                <span class="qa-badge">Blast</span>
-            </div>
-        </div>
-    </div>
+        </section>
 
-    <div class="dgr" style="margin-bottom:20px">
-        <div class="panel">
-            <div class="hd" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-                <div>
-                    <h2>Monthly AC Sales Trend</h2>
-                    <span class="mu" style="font-size:12px">${trendItems.reduce((a, b) => a + b.v, 0)} units recorded across 6 months</span>
-                </div>
-                <button class="btn sm" data-act="nav" data-p="reports">Detailed Reports</button>
+        <section class="mpd-card">
+            <div class="mpd-card-hd">
+                <h2>Recent sales</h2>
+                <button class="mpd-link" data-act="dash-kpi" data-target="sales" data-filter="All">View all</button>
             </div>
-            ${dchart(trendItems, { fmt: n => n + ' units', ax: v => String(v) })}
-        </div>
-
-        <div class="panel">
-            <div class="hd" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-                <div>
-                    <h2>Brand Market Share</h2>
-                    <span class="mu" style="font-size:12px">${donutItems.length} active AC brands in store</span>
-                </div>
-                <button class="btn sm" data-act="nav" data-p="products">AC Catalog</button>
-            </div>
-            ${donut(donutItems, n => n + ' units', 'Total ACs')}
-        </div>
-    </div>
-
-    <div class="db-grid">
-        <div class="panel">
-            <div class="hd" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-                <div>
-                    <h2>Upcoming AC Services</h2>
-                    <span class="mu" style="font-size:12px">Free warranty milestones &amp; technician reminders</span>
-                </div>
-                <div style="display:flex;align-items:center;gap:6px">
-                    <span class="tag-pill" style="font-weight:600;color:var(--ac)"><i style="width:6px;height:6px;border-radius:50%;background:var(--ac);display:inline-block;margin-right:4px"></i>${upcomingServices.length} Milestones</span>
-                    <button class="btn sm" data-act="nav" data-p="calendar">${ic('cal')} Calendar</button>
-                </div>
-            </div>
-            <div class="srv-list">
-                ${upcomingServices.slice(0, 6).map(u => {
-                    const diffDays = Math.round((new Date(u.date + 'T00:00:00Z') - new Date(D(0) + 'T00:00:00Z')) / 864e5);
-                    const dueText = diffDays === 0 ? 'Due Today' : diffDays > 0 ? `In ${diffDays}d` : `${Math.abs(diffDays)}d Overdue`;
-                    const dueCls = diffDays < 0 ? 'er' : diffDays <= 30 ? 'wa' : 'ok';
-                    return `<div class="srv-card" data-act="nav" data-p="sales/${u.sale.id}">
-                        <div class="srv-card-top">
-                            <div class="srv-cust">
-                                <span class="av sm">${esc(ini(u.cust.name))}</span>
-                                <div class="srv-cust-info">
-                                    <b class="srv-cust-name">${esc(u.cust.name)}</b>
-                                    <span class="srv-cust-sub">${esc(u.cust.phone)} · ${esc(u.cust.locality || 'Vadodara')}</span>
-                                </div>
-                            </div>
-                            <div class="srv-badge-wrap">
-                                ${srvBadge(u.status, u.date)}
-                                <span class="srv-countdown ${dueCls}">${dueText}</span>
-                            </div>
-                        </div>
-                        <div class="srv-card-body">
-                            <div class="srv-ac-info">
-                                <span class="srv-brand-pill">${esc(u.sale.brand)}</span>
-                                <span class="srv-model">${esc(u.sale.model)}</span>
-                                <span class="srv-sn">S/N: ${esc(u.sale.sn)}</span>
-                            </div>
-                            <div class="srv-sched-info">
-                                <span class="srv-type-pill ${u.type.startsWith('1st') ? 'srv1' : 'srv2'}">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/></svg>
-                                    ${esc(u.type)}
-                                </span>
-                                <span class="srv-date">${ic('cal')} Due: <b>${fd(u.date)}</b></span>
-                            </div>
-                        </div>
-                        <div class="srv-card-foot" onclick="event.stopPropagation()">
-                            <span class="srv-technician"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> OEM Brand Technician</span>
-                            <button class="btn sm wa-btn" data-act="wa-remind" data-id="${u.sale.id}" data-type="${u.type.startsWith('1st') ? '1' : '2'}">
-                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                                Send WhatsApp Reminder
-                            </button>
-                        </div>
-                    </div>`;
-                }).join('') || '<div class="empty">No services due at this moment</div>'}
-            </div>
-        </div>
-
-        <div class="panel">
-            <div class="hd" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-                <div>
-                    <h2>Recent AC Sales</h2>
-                    <span class="mu" style="font-size:12px">Latest registered installations &amp; invoices</span>
-                </div>
-                <button class="btn sm" data-act="nav" data-p="sales">View All Sales</button>
-            </div>
-            <div class="sale-list">
-                ${S.sales.slice(0, 6).map(s => `
-                    <div class="sale-card" data-act="nav" data-p="sales/${s.id}">
-                        <div class="sale-card-top">
-                            <div class="sale-cust">
-                                <span class="av sm" style="background:color-mix(in srgb,var(--ok) 14%,var(--sf));color:var(--ok)">${esc(ini(s.custName))}</span>
-                                <div>
-                                    <b class="sale-cust-name">${esc(s.custName)}</b>
-                                    <span class="sale-cust-sub">${fd(s.date)} · ${esc(s.custLocality || s.shopName)}</span>
-                                </div>
-                            </div>
-                            <span class="b ok">Recorded</span>
-                        </div>
-                        <div class="sale-card-body">
-                            <div style="display:flex;align-items:center;gap:6px">
-                                <span class="srv-brand-pill">${esc(s.brand)}</span>
-                                <span style="font-weight:600;color:var(--tx)">${esc(s.model)}</span>
-                            </div>
-                            <small class="mu" style="font-family:monospace">S/N: ${esc(s.sn)}</small>
-                            ${(s.images || []).length > 0 ? `<span class="tag-pill">${s.images.length} photos</span>` : '<span class="mu" style="font-size:11px">No photos</span>'}
-                        </div>
+            <div class="mpd-sale-list">
+                ${latestSales.map(s => `<div class="mpd-sale-row" data-act="dash-drawer" data-id="${s.id}" data-type="0">
+                    <div class="mpd-ac-ico">${mpdAcIcon()}</div>
+                    <div class="mpd-sale-info">
+                        <b class="mpd-cell-pri">${esc(s.custName)}</b>
+                        <span class="mpd-cell-sub">${esc(s.brand)}</span>
                     </div>
-                `).join('') || '<div class="empty">No sales recorded yet</div>'}
+                    <span class="mpd-sale-date">${fd(s.date)}</span>
+                </div>`).join('') || '<div class="empty">No sales recorded yet</div>'}
             </div>
-        </div>
+        </section>
+    </div>
+
+    <div class="mpd-analytics">
+        <section class="mpd-card">
+            <div class="mpd-card-hd">
+                <h2>Sales by month</h2>
+            </div>
+            ${mpdBarChart(trendItems)}
+        </section>
+
+        <section class="mpd-card">
+            <div class="mpd-card-hd">
+                <h2>Sales by brand</h2>
+            </div>
+            ${mpdDonut(donutItems, totalSales)}
+        </section>
     </div>
 </div>`;
 }
 
 
+let CUL_TAB = 'all';
+let CUL_Q = '';
+let CUL_LOC = 'all';
+let CUL_SORT = 'none';
+
+function customersListPage() {
+    const allCusts = S.customers || [];
+    const localities = [...new Set(allCusts.map(c => c.locality).filter(Boolean))].sort();
+    const activeCount = allCusts.filter(c => c.active !== false).length;
+    const inactiveCount = allCusts.length - activeCount;
+    const totalAcUnits = (S.sales || []).length;
+
+    const term = CUL_Q.toLowerCase().trim();
+    let rows = allCusts.filter(c => {
+        const isActive = c.active !== false;
+        if (CUL_TAB === 'active' && !isActive) return false;
+        if (CUL_TAB === 'inactive' && isActive) return false;
+        if (CUL_LOC !== 'all' && c.locality !== CUL_LOC) return false;
+        if (term) {
+            const hay = [c.name, c.phone, c.altPhone, c.address, c.locality, c.landmark, c.pincode].join(' ').toLowerCase();
+            if (!hay.includes(term)) return false;
+        }
+        return true;
+    });
+
+    if (CUL_SORT === 'asc') rows = [...rows].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    else if (CUL_SORT === 'desc') rows = [...rows].sort((a, b) => (b.name || '').localeCompare(a.name || ''));
+
+    const waSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.01 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29z"/></svg>`;
+    const phoneSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
+    const chevRight = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`;
+    const sortArrow = CUL_SORT === 'desc' ? '↓' : '↑';
+
+    const tabs = [
+        { id: 'all', label: 'All', cnt: allCusts.length },
+        { id: 'active', label: 'Active', cnt: activeCount },
+        { id: 'inactive', label: 'Inactive', cnt: inactiveCount }
+    ];
+
+    return `<div class="pg acp-page">
+    <div class="ntp-hd">
+        <div class="ntp-hd-left">
+            <span class="ntp-hd-ico">${ic('users')}</span>
+            <div>
+                <h1>Customers</h1>
+                <p>${allCusts.length} ${allCusts.length === 1 ? 'customer' : 'customers'} &bull; ${totalAcUnits} AC ${totalAcUnits === 1 ? 'unit' : 'units'}</p>
+            </div>
+        </div>
+        <button type="button" class="mpd-btn mpd-btn-pri" data-act="nav" data-p="customers/new">${ic('plus')} Add customer</button>
+    </div>
+
+    <div class="acp-card">
+        <div class="cul-toolbar">
+            <div class="ntp-tabs" role="tablist">
+                ${tabs.map(t => `<button type="button" class="ntp-tab${CUL_TAB === t.id ? ' on' : ''}" data-act="cul-tab" data-v="${t.id}" role="tab" aria-selected="${CUL_TAB === t.id}">
+                    <span>${t.label}</span>
+                    <span class="ntp-tab-cnt">${t.cnt}</span>
+                </button>`).join('')}
+            </div>
+            <div class="cul-tools-right">
+                <div class="cul-search">
+                    ${ic('search')}
+                    <input id="cul-search-input" type="text" placeholder="Search name, phone or PIN" value="${esc(CUL_Q)}" aria-label="Search customers">
+                </div>
+                <select id="cul-loc-sel" class="cul-loc-sel" aria-label="Filter by locality">
+                    <option value="all"${CUL_LOC === 'all' ? ' selected' : ''}>All localities</option>
+                    ${localities.map(l => `<option value="${esc(l)}"${CUL_LOC === l ? ' selected' : ''}>${esc(l)}</option>`).join('')}
+                </select>
+            </div>
+        </div>
+
+        <div class="cul-tbl-wrap">
+            <table class="cul-tbl">
+                <thead>
+                    <tr>
+                        <th><button type="button" class="cul-sort-th" data-act="cul-sort">Customer <span>${sortArrow}</span></button></th>
+                        <th>Contact numbers</th>
+                        <th>Address</th>
+                        <th class="num">AC units</th>
+                        <th class="num">Status</th>
+                        <th class="chev-col"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${rows.map((c, idx) => {
+                        const unitCount = (S.sales || []).filter(s => s.cid === c.id).length;
+                        const isActive = c.active !== false;
+                        const locLine = [c.locality, c.pincode].filter(Boolean).join(' • ');
+                        return `<tr data-act="nav" data-p="customers/${c.id}">
+                            <td data-label="Customer">
+                                <div class="cul-name-cell">
+                                    <span class="cul-av cul-av-${idx % 6}">${esc(ini(c.name))}</span>
+                                    <b class="acp-pri">${esc(c.name)}</b>
+                                </div>
+                            </td>
+                            <td data-label="Contact numbers">
+                                <div class="cul-phones">
+                                    <span class="cul-phone-line wa">${waSvg}<span>${esc(c.phone || '—')}</span></span>
+                                    ${c.altPhone ? `<span class="cul-phone-line alt">${phoneSvg}<span>${esc(c.altPhone)}</span></span>` : ''}
+                                </div>
+                            </td>
+                            <td data-label="Address">
+                                <div>
+                                    <b class="cul-addr-pri">${esc(locLine || '—')}</b>
+                                    <span class="cul-addr-sub">${esc(c.address || '—')}</span>
+                                </div>
+                            </td>
+                            <td class="num" data-label="AC units"><b>${unitCount}</b></td>
+                            <td class="num" data-label="Status">
+                                <span class="cul-status ${isActive ? 'on' : 'off'}"><i></i>${isActive ? 'Active' : 'Inactive'}</span>
+                            </td>
+                            <td class="chev-col"><span class="acp-chev" aria-hidden="true">${chevRight}</span></td>
+                        </tr>`;
+                    }).join('') || `<tr><td colspan="6" class="empty" style="padding:36px 16px">No customers matching these filters.</td></tr>`}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>`;
+}
+
 function custPage(id) {
     const c = cust(id);
     if (!c.id) return nf('customers', 'Customer');
-    const ss = S.sales.filter(s => s.cid === id);
-    const ms = S.msgs.filter(m => m.cid === id);
+    const ss = (S.sales || []).filter(s => s.cid === id);
+    const ms = (S.msgs || []).filter(m => m.cid === id);
     const cleanPhone = (c.phone || '').replace(/\D/g, '');
+    const isActive = c.active !== false;
+    const mapsQuery = [c.address, c.landmark, c.locality, 'Vadodara', c.pincode].filter(Boolean).join(', ');
+    const mapsUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(mapsQuery);
 
-    return `<div class="pg">
-    <nav class="bc mu">
-        <button class="lnk" data-act="nav" data-p="customers">Customers</button> / ${esc(c.name)}
-    </nav>
-    <div class="ph">
-        <div>
-            <h1>${esc(c.name)}</h1>
-            <p>${esc(c.locality || '')} · WhatsApp: ${esc(c.phone)} · Customer Record</p>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <a class="btn" href="https://wa.me/${cleanPhone}?text=${encodeURIComponent('Hello ' + c.name + ', greeting from ' + S.set.store)}" target="_blank" rel="noopener">${ic('msg')} WhatsApp</a>
-            <button class="btn" data-act="nav" data-p="sales/new">${ic('plus')} New Sale</button>
-            <button class="btn pri" data-act="nav" data-p="customers/edit/${id}">Edit Customer</button>
+    const waSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.01 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29z"/></svg>`;
+    const phoneSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
+    const userSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>`;
+    const pinSvg = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`;
+    const acSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="9" rx="2"/><path d="M5.5 10.5h13M7.5 17c.8.8.8 1.8 0 2.5M12 17c.8.8.8 1.8 0 2.5M16.5 17c.8.8.8 1.8 0 2.5"/></svg>`;
+    const calSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M16 2v4M8 2v4M3 9.5h18"/></svg>`;
+    const editSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`;
+    const copySvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+    const ticksSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg>`;
+
+    const srvMeta = (status, dt) => {
+        if (status === 'Completed') return { cls: 'ok', pill: 'Completed' };
+        if (!dt) return { cls: '', pill: '' };
+        const diff = Math.round((new Date(dt + 'T00:00:00Z') - new Date(D(0) + 'T00:00:00Z')) / 864e5);
+        if (diff < 0) return { cls: 'er', pill: `${Math.abs(diff)}d overdue` };
+        if (diff === 0) return { cls: 'er', pill: 'Due today' };
+        if (diff <= 30) return { cls: 'wa', pill: `In ${diff} days` };
+        return { cls: '', pill: '' };
+    };
+
+    const locLine = [c.locality, 'Vadodara', c.pincode].filter(Boolean).join(', ');
+
+    return `<div class="pg cd-page">
+    <div class="nsf-top">
+        <nav class="nsf-bc">
+            <button type="button" data-act="nav" data-p="customers">Customers</button>
+            <span>/</span>
+            <span>Customer details</span>
+        </nav>
+        <div class="cd-hd">
+            <div class="cd-title-grp">
+                <span class="cd-av">${esc(ini(c.name))}</span>
+                <h1>${esc(c.name)}</h1>
+                <span class="cul-status ${isActive ? 'on' : 'off'}"><i></i>${isActive ? 'Active' : 'Inactive'}</span>
+            </div>
+            <div class="cd-hd-acts">
+                <a class="cd-wa-hd" href="https://wa.me/${cleanPhone}?text=${encodeURIComponent('Hello ' + c.name + ', greeting from ' + S.set.store)}" target="_blank" rel="noopener">${waSvg}<span>WhatsApp</span></a>
+                <button type="button" class="mpd-btn mpd-btn-out" data-act="nav" data-p="customers/edit/${id}">${editSvg} Edit customer</button>
+                <button type="button" class="mpd-btn mpd-btn-pri" data-act="nav" data-p="sales/new">${ic('plus')} New sale</button>
+            </div>
         </div>
     </div>
 
-    <div class="cw2">
-        <div class="panel pad">
-            <h2>Customer Details</h2>
-            <dl class="kv" style="margin-top:12px">
-                <dt>Full Name</dt>
-                <dd><b>${esc(c.name)}</b></dd>
-                <dt>WhatsApp No.</dt>
-                <dd><b>${esc(c.phone)}</b></dd>
-                <dt>Alternate No.</dt>
-                <dd>${esc(c.altPhone || '—')}</dd>
-                <dt>Locality / Area</dt>
-                <dd><b>${esc(c.locality || '—')}</b></dd>
-                <dt>Landmark</dt>
-                <dd>${esc(c.landmark || '—')}</dd>
-                <dt>Complete Address</dt>
-                <dd>${esc(c.address)}</dd>
-                <dt>Area PIN Code</dt>
-                <dd>${esc(c.pincode || '—')}</dd>
-                <dt>Account Status</dt>
-                <dd>${B(c.active ? 'Active' : 'Inactive')}</dd>
-            </dl>
-        </div>
-
-        <div style="display:flex;flex-direction:column;gap:20px">
-            <div class="panel">
-                <div class="hd">
-                    <h2>Purchased AC Units (${ss.length})</h2>
-                </div>
-                ${ss.map(s => `
-                    <div class="li" style="cursor:pointer" data-act="nav" data-p="sales/${s.id}">
-                        <div>
-                            <b>${esc(s.brand)} ${esc(s.model)}</b>
-                            <small class="mu">S/N: ${esc(s.sn)} · Sold: ${fd(s.date)}</small>
-                            <small style="display:block">1st Service: ${fd(s.srv1Date)} | 2nd Service: ${fd(s.srv2Date)}</small>
-                        </div>
-                        ${srvBadge(s.srv1Status, s.srv1Date)}
-                    </div>
-                `).join('') || '<div class="empty">No AC purchases recorded yet</div>'}
+    <div class="cd-grid">
+        <section class="cd-card">
+            <div class="cd-card-hd">
+                <div class="cd-card-t">${userSvg}<h2>Contact details</h2></div>
             </div>
-
-            <div class="panel">
-                <div class="hd">
-                    <h2>WhatsApp Messages History (${ms.length})</h2>
-                </div>
-                ${ms.map(m => `
-                    <div class="li">
-                        <div>
-                            <b>${esc(m.tpl)}</b>
-                            <small class="mu">${fd(m.time)}</small>
-                            ${m.text ? `<small style="display:block;margin-top:2px">${esc(m.text)}</small>` : ''}
-                        </div>
-                        ${B(m.status)}
+            <div class="cd-contact-body">
+                <div class="cd-info-row">
+                    <span class="cd-info-ico wa">${waSvg}</span>
+                    <div>
+                        <span class="cd-info-lbl">WhatsApp</span>
+                        <b class="cd-info-val">${esc(c.phone || '—')}</b>
                     </div>
-                `).join('') || '<div class="empty">No automated messages recorded</div>'}
+                </div>
+                ${c.altPhone ? `<div class="cd-info-row">
+                    <span class="cd-info-ico ph">${phoneSvg}</span>
+                    <div>
+                        <span class="cd-info-lbl">Alternate number</span>
+                        <b class="cd-info-val">${esc(c.altPhone)}</b>
+                    </div>
+                </div>` : ''}
+                <div class="cd-div"></div>
+                <div class="cd-info-row">
+                    <span class="cd-info-ico pin">${pinSvg}</span>
+                    <div>
+                        <span class="cd-info-lbl" style="font-size:15px;font-weight:700;color:var(--tx)">Address</span>
+                        <div class="cd-addr-text">
+                            ${esc(c.address || '—')}${locLine ? `<br>${esc(locLine)}` : ''}
+                        </div>
+                        ${c.landmark ? `<div class="cd-landmark">
+                            <span class="cd-info-lbl">Landmark</span>
+                            <span style="display:block;font-size:14px;font-weight:600;color:var(--tx);margin-top:2px">${esc(c.landmark)}</span>
+                        </div>` : ''}
+                        <a class="cd-maps-link" href="${mapsUrl}" target="_blank" rel="noopener">Open in Maps <span aria-hidden="true">↗</span></a>
+                    </div>
+                </div>
             </div>
+        </section>
+
+        <div class="cd-right-stack">
+            <section class="cd-card">
+                <div class="cd-card-hd">
+                    <div class="cd-card-t">${acSvg}<h2>Purchased AC units</h2><span class="cd-cnt-pill">${ss.length}</span></div>
+                    ${ss.length === 1 ? `<button type="button" class="pd-act-link" data-act="nav" data-p="sales/${ss[0].id}">View sale ↗</button>` : ''}
+                </div>
+                ${ss.map(s => {
+                    const m1 = srvMeta(s.srv1Status, s.srv1Date);
+                    const m2 = srvMeta(s.srv2Status, s.srv2Date);
+                    return `<div class="cd-unit-block">
+                        <div class="cd-unit-head">
+                            <div>
+                                <h3 class="cd-unit-title">${esc(s.brand)} ${esc(s.model)}</h3>
+                                <div class="cd-unit-meta">
+                                    <span>Serial no. <b style="color:var(--tx)">${esc(s.sn)}</b></span>
+                                    <button type="button" class="pd-copy-btn" data-act="pd-copy-sn" data-sn="${esc(s.sn)}" title="Copy serial number" aria-label="Copy ${esc(s.sn)}">${copySvg}</button>
+                                    <span>|</span>
+                                    <span>Purchased ${esc(fdt(s.date))}</span>
+                                </div>
+                            </div>
+                            ${ss.length > 1 ? `<button type="button" class="pd-act-link" data-act="nav" data-p="sales/${s.id}">View sale ↗</button>` : ''}
+                        </div>
+                        <div class="cd-srv-grid">
+                            <div class="cd-srv-box ${m1.cls}">
+                                <div class="cd-srv-left">
+                                    ${calSvg}
+                                    <div>
+                                        <small>First service</small>
+                                        <b>${esc(fdt(s.srv1Date))}</b>
+                                    </div>
+                                </div>
+                                ${m1.pill ? `<span class="cd-srv-pill ${m1.cls}">${esc(m1.pill)}</span>` : ''}
+                            </div>
+                            <div class="cd-srv-box ${m2.cls}">
+                                <div class="cd-srv-left">
+                                    ${calSvg}
+                                    <div>
+                                        <small>Second service</small>
+                                        <b>${esc(fdt(s.srv2Date))}</b>
+                                    </div>
+                                </div>
+                                ${m2.pill ? `<span class="cd-srv-pill ${m2.cls}">${esc(m2.pill)}</span>` : ''}
+                            </div>
+                        </div>
+                    </div>`;
+                }).join('') || '<div class="empty" style="padding:28px 20px">No AC purchases recorded yet.</div>'}
+            </section>
+
+            <section class="cd-card">
+                <div class="cd-card-hd">
+                    <div class="cd-card-t wa">${waSvg}<h2>WhatsApp history</h2><span class="cd-cnt-pill">${ms.length}</span></div>
+                </div>
+                ${ms.map(m => `<div class="cd-msg-row">
+                    <div class="cd-msg-txt">
+                        <b>${esc(m.tpl || 'WhatsApp message')}</b>
+                        ${m.text ? `<small>${esc(m.text)}</small>` : ''}
+                    </div>
+                    <div class="cd-msg-meta">
+                        <span class="cd-msg-date">${esc(fdt(m.time))}</span>
+                        <span class="cd-msg-ticks" aria-hidden="true">${ticksSvg}</span>
+                        <span class="cd-msg-status">${esc(m.status || 'Delivered')}</span>
+                    </div>
+                </div>`).join('') || '<div class="empty" style="padding:28px 20px">No WhatsApp messages recorded yet.</div>'}
+            </section>
         </div>
     </div>
 </div>`;
@@ -1341,63 +1722,95 @@ function custFormPage(id) {
     if (id && !c) return nf('customers', 'Customer');
     DIRTY = false;
 
-    return `<div class="pg">
-    <nav class="bc mu">
-        <button class="lnk" data-act="nav" data-p="customers">Customers</button> / ${c ? esc(c.name) + ' / Edit' : 'Add Customer'}
-    </nav>
-    <div class="ph">
-        <div>
-            <h1>${c ? 'Edit Customer' : 'Add Minimal Customer Record'}</h1>
-            <p>Customer name, complete address with landmark and area PIN code (including locality), WhatsApp &amp; alternate number.</p>
+    const stripPrefix = v => String(v || '').replace(/^\+?91[\s-]*/, '').trim();
+    const userIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>`;
+    const pinIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`;
+    const waSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.01 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29z"/></svg>`;
+    const phoneSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
+    const userPlusSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-3.5 3.1-6 7-6s7 2.5 7 6M19 8v6M16 11h6"/></svg>`;
+
+    return `<div class="pg nsf-page">
+    <div class="nsf-top">
+        <nav class="nsf-bc">
+            <button type="button" data-act="nav" data-p="customers">Customers</button>
+            <span>/</span>
+            <span>${c ? esc(c.name) + ' / Edit' : 'Add customer'}</span>
+        </nav>
+        <div class="nsf-title-row">
+            <h1>${c ? 'Edit customer' : 'Add customer'}</h1>
+            <span class="nsf-req-note"><span class="nsf-req">*</span> Required fields</span>
         </div>
     </div>
 
     <form id="cust-form" novalidate onsubmit="return false">
         <input type="hidden" name="cust_id" value="${c ? esc(c.id) : ''}">
-        <div class="fgrid">
-            <div class="panel pad">
-                <h2>Contact Information *</h2>
-                <div class="fg">
-                    <label>Customer Full Name *
-                        <input name="name" value="${esc(c ? c.name : '')}" placeholder="Full Name" required>
-                    </label>
-                    <label>WhatsApp Number (Primary) *
-                        <input name="phone" value="${esc(c ? c.phone : '')}" placeholder="+91 98250 XXXXX" required>
-                    </label>
-                    <label>Alternate Number
-                        <input name="altPhone" value="${esc(c ? (c.altPhone || '') : '')}" placeholder="Optional secondary contact number">
-                    </label>
-                    <label class="row">
-                        <input type="checkbox" name="active" ${(c ? c.active : true) ? 'checked' : ''}>
-                        Active Customer Record
-                    </label>
-                </div>
-            </div>
 
-            <div class="panel pad">
-                <h2>Complete Address Details *</h2>
-                <div class="fg">
-                    <label>Complete Address (House/Flat, Building, Street) *
-                        <textarea name="address" rows="3" placeholder="Complete physical address" required>${esc(c ? c.address : '')}</textarea>
-                    </label>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
-                        <label>Locality / Area (e.g. Alkapuri, Manjalpur) *
-                            <input name="locality" value="${esc(c ? (c.locality || '') : '')}" placeholder="Locality or Area" required>
-                        </label>
-                        <label>Landmark
-                            <input name="landmark" value="${esc(c ? (c.landmark || '') : '')}" placeholder="e.g. Near Water Tank, Opp. Mall">
-                        </label>
+        <div class="ncf-grid">
+            <section class="nsf-card">
+                <div class="nsf-card-hd">
+                    <div class="nsf-card-t">
+                        <span class="ncf-ico-box">${userIcon}</span>
+                        <h2>Contact details</h2>
                     </div>
-                    <label>Area PIN Code *
+                </div>
+
+                <label class="nsf-field"><span>Full name <span class="nsf-req">*</span></span>
+                    <input name="name" value="${esc(c ? c.name : '')}" placeholder="Enter customer name" required>
+                </label>
+
+                <label class="nsf-field"><span>WhatsApp number <span class="nsf-req">*</span></span>
+                    <div class="ncf-phone-group">
+                        <span class="ncf-phone-pre wa">${waSvg}<span>+91</span></span>
+                        <input name="phone" type="tel" value="${esc(c ? stripPrefix(c.phone) : '')}" placeholder="Enter 10-digit number" required>
+                    </div>
+                </label>
+
+                <label class="nsf-field"><span>Alternate number <span class="ncf-opt">(optional)</span></span>
+                    <div class="ncf-phone-group">
+                        <span class="ncf-phone-pre ph">${phoneSvg}<span>+91</span></span>
+                        <input name="altPhone" type="tel" value="${esc(c ? stripPrefix(c.altPhone) : '')}" placeholder="Enter 10-digit number">
+                    </div>
+                </label>
+
+                <label class="ncf-toggle-row">
+                    <span>Active customer</span>
+                    <span class="ncf-switch">
+                        <input type="checkbox" name="active" ${(c ? c.active : true) ? 'checked' : ''}>
+                        <span class="ncf-slider"></span>
+                    </span>
+                </label>
+            </section>
+
+            <section class="nsf-card">
+                <div class="nsf-card-hd">
+                    <div class="nsf-card-t">
+                        <span class="ncf-ico-box">${pinIcon}</span>
+                        <h2>Address details</h2>
+                    </div>
+                </div>
+
+                <label class="nsf-field"><span>Street address <span class="nsf-req">*</span></span>
+                    <textarea name="address" rows="3" placeholder="Flat or house number, building and street" required>${esc(c ? c.address : '')}</textarea>
+                </label>
+
+                <div class="ncf-addr-row">
+                    <label class="nsf-field"><span>Locality / Area <span class="nsf-req">*</span></span>
+                        <input name="locality" value="${esc(c ? (c.locality || '') : '')}" placeholder="e.g. Alkapuri" required>
+                    </label>
+                    <label class="nsf-field"><span>PIN code <span class="nsf-req">*</span></span>
                         <input name="pincode" value="${esc(c ? (c.pincode || '') : '')}" placeholder="e.g. 390007" required>
                     </label>
                 </div>
-            </div>
+
+                <label class="nsf-field"><span>Landmark <span class="ncf-opt">(optional)</span></span>
+                    <input name="landmark" value="${esc(c ? (c.landmark || '') : '')}" placeholder="e.g. Opposite Reliance Mall">
+                </label>
+            </section>
         </div>
 
-        <div class="sticky" style="margin-top:20px">
-            <button type="button" class="btn" data-act="nav" data-p="customers">Cancel</button>
-            <button type="button" class="btn pri" data-act="cust-save">${c ? 'Save Changes' : 'Create Customer'}</button>
+        <div class="ncf-actions">
+            <button type="button" class="mpd-btn mpd-btn-out" data-act="nav" data-p="customers">Cancel</button>
+            <button type="button" class="mpd-btn mpd-btn-pri" data-act="cust-save">${userPlusSvg} ${c ? 'Save changes' : 'Create customer'}</button>
         </div>
     </form>
 </div>`;
@@ -1409,8 +1822,16 @@ function handleCustSave() {
     const fd = new FormData(f);
     const custId = fd.get('cust_id');
     const name = (fd.get('name') || '').trim();
-    const phone = (fd.get('phone') || '').trim();
-    const altPhone = (fd.get('altPhone') || '').trim();
+    const fmtPhone = v => {
+        const clean = (v || '').trim();
+        if (!clean) return '';
+        if (clean.startsWith('+')) return clean;
+        const digits = clean.replace(/\D/g, '');
+        if (digits.length === 10) return '+91 ' + digits.slice(0, 5) + ' ' + digits.slice(5);
+        return '+91 ' + clean;
+    };
+    const phone = fmtPhone(fd.get('phone'));
+    const altPhone = fmtPhone(fd.get('altPhone'));
     const address = (fd.get('address') || '').trim();
     const locality = (fd.get('locality') || '').trim();
     const landmark = (fd.get('landmark') || '').trim();
@@ -1457,84 +1878,312 @@ function handleCustSave() {
 }
 
 
-function prodPage(id) {
-    const p = S.products.find(x => x.id === id);
-    if (!p) return nf('products', 'AC Product');
-    const ss = S.sales.filter(s => s.pid === id || (s.brand === p.brand && s.model === p.model));
-    const inStock = (p.units || []).filter(u => u.st !== 'Sold');
-    const soldUnits = (p.units || []).filter(u => u.st === 'Sold');
+let ACP_Q = '';
+let ACP_BRAND = 'all';
+let ACP_CAP = 'all';
+let ACP_STOCK = 'all';
 
-    return `<div class="pg">
-    <nav class="bc mu">
-        <button class="lnk" data-act="nav" data-p="products">AC Products</button> / ${esc(p.brand)} ${esc(p.model)}
-    </nav>
-    <div class="ph">
-        <div>
-            <h1>${esc(p.brand)} ${esc(p.model)}</h1>
-            <p>${esc(p.name)} · ${esc(p.capacity)} · ${esc(p.star)} · Minimal AC Specs (No Price)</p>
+function productsListPage() {
+    const allProds = S.products || [];
+    const brands = [...new Set(allProds.map(p => p.brand).filter(Boolean))].sort();
+    const caps = [...new Set(allProds.map(p => p.capacity).filter(Boolean))].sort();
+
+    let totalInStock = 0;
+    let totalSold = 0;
+    allProds.forEach(p => {
+        const units = p.units || [];
+        totalInStock += units.filter(u => u.st !== 'Sold').length;
+        totalSold += units.filter(u => u.st === 'Sold').length;
+    });
+
+    const term = ACP_Q.toLowerCase().trim();
+    const filtered = allProds.filter(p => {
+        if (ACP_BRAND !== 'all' && p.brand !== ACP_BRAND) return false;
+        if (ACP_CAP !== 'all' && p.capacity !== ACP_CAP) return false;
+        const inStockCnt = (p.units || []).filter(u => u.st !== 'Sold').length;
+        if (ACP_STOCK === 'in' && inStockCnt === 0) return false;
+        if (ACP_STOCK === 'out' && inStockCnt > 0) return false;
+        if (term) {
+            const hay = [
+                p.brand,
+                p.model,
+                p.name,
+                p.capacity,
+                p.star,
+                p.invType,
+                p.condenser,
+                p.gas,
+                ...(p.units || []).map(u => u.sn)
+            ].join(' ').toLowerCase();
+            if (!hay.includes(term)) return false;
+        }
+        return true;
+    });
+
+    const acSvg = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="9" rx="2"/><path d="M5.5 10.5h13M7.5 17c.8.8.8 1.8 0 2.5M12 17c.8.8.8 1.8 0 2.5M16.5 17c.8.8.8 1.8 0 2.5"/></svg>`;
+    const starSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>`;
+    const chevRight = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`;
+
+    return `<div class="pg acp-page">
+    <div class="ntp-hd">
+        <div class="ntp-hd-left">
+            <span class="ntp-hd-ico">${acSvg}</span>
+            <div>
+                <h1>AC Products</h1>
+                <p>${allProds.length} models &bull; ${totalInStock} units in stock &bull; ${totalSold} sold</p>
+            </div>
         </div>
-        <div style="display:flex;gap:8px">
-            <button class="btn" data-act="nav" data-p="sales/new">${ic('plus')} Record Sale of this AC</button>
-            <button class="btn pri" data-act="nav" data-p="products/edit/${id}">Edit Model</button>
-        </div>
+        <button type="button" class="mpd-btn mpd-btn-pri" data-act="nav" data-p="products/new">${ic('plus')} Add AC model</button>
     </div>
 
-    <div class="cw2">
-        <div class="panel pad">
-            <h2>AC Specifications (Minimal)</h2>
-            <dl class="kv" style="margin-top:12px">
-                <dt>Brand Name</dt>
-                <dd><b>${esc(p.brand)}</b></dd>
-                <dt>Model Number</dt>
-                <dd><b>${esc(p.model)}</b></dd>
-                <dt>Capacity / Tonnage</dt>
-                <dd>${esc(p.capacity || '1.5 Ton')}</dd>
-                <dt>Energy Star Rating</dt>
-                <dd><b>${esc(p.star || '5 Star')}</b></dd>
-                <dt>Inverter Type</dt>
-                <dd>${esc(p.invType || 'Inverter')}</dd>
-                <dt>Condenser Coil</dt>
-                <dd>${esc(p.condenser || '100% Copper')}</dd>
-                <dt>Refrigerant Gas</dt>
-                <dd>${esc(p.gas || 'R32')}</dd>
-                <dt>Manufacturer Warranty</dt>
-                <dd>${esc(p.warranty || '1 Year Comp + 10 Years Compressor')}</dd>
-            </dl>
+    <div class="acp-card">
+        <div class="acp-toolbar">
+            <div class="acp-search">
+                ${ic('search')}
+                <input id="acp-search-input" type="text" placeholder="Search brand, model or serial number" value="${esc(ACP_Q)}" aria-label="Search AC products">
+            </div>
+            <div class="acp-sel-wrap has-ico">
+                <span class="acp-sel-ico">${ic('search')}</span>
+                <select id="acp-brand-sel" aria-label="Filter by brand">
+                    <option value="all"${ACP_BRAND === 'all' ? ' selected' : ''}>All brands</option>
+                    ${brands.map(b => `<option value="${esc(b)}"${ACP_BRAND === b ? ' selected' : ''}>${esc(b)}</option>`).join('')}
+                </select>
+            </div>
+            <div class="acp-sel-wrap">
+                <select id="acp-cap-sel" aria-label="Filter by capacity">
+                    <option value="all"${ACP_CAP === 'all' ? ' selected' : ''}>Capacity</option>
+                    ${caps.map(c => `<option value="${esc(c)}"${ACP_CAP === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}
+                </select>
+            </div>
+            <div class="acp-sel-wrap">
+                <select id="acp-stock-sel" aria-label="Filter by stock status">
+                    <option value="all"${ACP_STOCK === 'all' ? ' selected' : ''}>Stock status</option>
+                    <option value="in"${ACP_STOCK === 'in' ? ' selected' : ''}>In stock</option>
+                    <option value="out"${ACP_STOCK === 'out' ? ' selected' : ''}>Out of stock</option>
+                </select>
+            </div>
         </div>
 
-        <div style="display:flex;flex-direction:column;gap:20px">
-            <div class="panel pad">
-                <h2>Product Serial Numbers</h2>
-                <div style="margin-top:10px">
-                    <b>In-Stock Units (${inStock.length}):</b>
-                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px">
-                        ${inStock.map(u => `<span class="tag-pill" style="font-weight:600">${esc(u.sn)}</span>`).join('') || '<span class="mu">No units currently in stock</span>'}
-                    </div>
-
-                    <b>Sold Units (${soldUnits.length}):</b>
-                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
-                        ${soldUnits.map(u => `<span class="tag-pill mu">${esc(u.sn)} (Sold)</span>`).join('') || '<span class="mu">No units sold yet</span>'}
-                    </div>
-                </div>
-            </div>
-
-            <div class="panel">
-                <div class="hd">
-                    <h2>Recorded Sales of this AC (${ss.length})</h2>
-                </div>
-                ${ss.map(s => `
-                    <div class="li" style="cursor:pointer" data-act="nav" data-p="sales/${s.id}">
-                        <div>
-                            <b>${esc(s.custName)}</b>
-                            <small class="mu">${fd(s.date)} · S/N: ${esc(s.sn)}</small>
-                        </div>
-                        <span class="b ok">Sold</span>
-                    </div>
-                `).join('') || '<div class="empty">No sales recorded yet for this model</div>'}
-            </div>
+        <div class="acp-tbl-wrap">
+            <table class="acp-tbl">
+                <thead>
+                    <tr>
+                        <th>Brand &amp; model</th>
+                        <th>Capacity</th>
+                        <th>Rating</th>
+                        <th>Type</th>
+                        <th>Condenser &amp; gas</th>
+                        <th class="num">In stock</th>
+                        <th class="num">Sold</th>
+                        <th class="chev-col"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${filtered.map(p => {
+                        const units = p.units || [];
+                        const inStockCnt = units.filter(u => u.st !== 'Sold').length;
+                        const soldCnt = units.filter(u => u.st === 'Sold').length;
+                        const capLabel = String(p.capacity || '—').toLowerCase();
+                        const starLabel = String(p.star || '—').toLowerCase();
+                        return `<tr data-act="nav" data-p="products/${p.id}">
+                            <td data-label="Brand & model">
+                                <div>
+                                    <b class="acp-pri">${esc(p.brand)}</b>
+                                    <span class="acp-sub">${esc(p.model)}</span>
+                                </div>
+                            </td>
+                            <td data-label="Capacity">${esc(capLabel)}</td>
+                            <td data-label="Rating"><span class="acp-rating">${starSvg}<span>${esc(starLabel)}</span></span></td>
+                            <td data-label="Type">${esc(p.invType || 'Inverter')}</td>
+                            <td data-label="Condenser & gas">
+                                <div>
+                                    <span>${esc(p.condenser || '100% Copper')}</span>
+                                    <span class="acp-sub">${esc(p.gas || 'R32')}</span>
+                                </div>
+                            </td>
+                            <td class="num" data-label="In stock"><span class="acp-stock-pill ${inStockCnt > 0 ? 'ok' : 'out'}">${inStockCnt}</span></td>
+                            <td class="num" data-label="Sold"><b>${soldCnt}</b></td>
+                            <td class="chev-col"><span class="acp-chev" aria-hidden="true">${chevRight}</span></td>
+                        </tr>`;
+                    }).join('') || `<tr><td colspan="8" class="empty" style="padding:36px 16px">No AC models matching these filters.</td></tr>`}
+                </tbody>
+            </table>
         </div>
     </div>
 </div>`;
+}
+
+let PD_TAB = 'all';
+let PD_SN_Q = '';
+
+function prodPage(id) {
+    const p = S.products.find(x => x.id === id);
+    if (!p) return nf('products', 'AC Product');
+
+    const salesForProd = S.sales.filter(s => s.pid === id || (s.brand === p.brand && s.model === p.model));
+    const allUnits = (p.units || []).map(u => {
+        const matchedSale = salesForProd.find(s => s.sn === u.sn);
+        const isSold = u.st === 'Sold' || !!matchedSale;
+        return { sn: u.sn, isSold, sale: matchedSale || null };
+    });
+    // Sort in-stock units first to match the mockup
+    allUnits.sort((a, b) => Number(a.isSold) - Number(b.isSold));
+
+    const inStockCount = allUnits.filter(u => !u.isSold).length;
+    const soldCount = allUnits.filter(u => u.isSold).length;
+
+    const term = PD_SN_Q.toLowerCase().trim();
+    const visibleUnits = allUnits.filter(u => {
+        if (PD_TAB === 'in' && u.isSold) return false;
+        if (PD_TAB === 'sold' && !u.isSold) return false;
+        if (term) {
+            const hay = (u.sn + ' ' + (u.sale ? u.sale.custName : '')).toLowerCase();
+            if (!hay.includes(term)) return false;
+        }
+        return true;
+    });
+
+    const capLabel = String(p.capacity || '1.5 Ton').toLowerCase();
+    const starLabel = String(p.star || '5 Star').toLowerCase();
+    const warrantyClean = String(p.warranty || '1 year comprehensive · 10 years compressor').replace(/\s*\+\s*/g, ' · ');
+
+    const slidersSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>`;
+    const barcodeSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5v14M7 5v14M11 5v14M15 5v14M19 5v14M22 5v14"/></svg>`;
+    const starSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>`;
+    const shieldSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`;
+    const editSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`;
+    const copySvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+
+    const tabs = [
+        { id: 'all', label: 'All units', cnt: allUnits.length },
+        { id: 'in', label: 'In stock', cnt: inStockCount },
+        { id: 'sold', label: 'Sold', cnt: soldCount }
+    ];
+
+    return `<div class="pg pd-page">
+    <div class="nsf-top">
+        <nav class="nsf-bc">
+            <button type="button" data-act="nav" data-p="products">AC Products</button>
+            <span>/</span>
+            <span>Model details</span>
+        </nav>
+        <div class="pd-hd">
+            <div>
+                <h1>${esc(p.brand)} ${esc(p.model)}</h1>
+                <p class="pd-hd-sub">${esc(capLabel)} &bull; ${esc(starLabel)} &bull; ${esc(p.invType || 'Inverter')}</p>
+            </div>
+            <div class="pd-hd-acts">
+                <button type="button" class="mpd-btn mpd-btn-out" data-act="nav" data-p="products/edit/${id}">${editSvg} Edit model</button>
+                <button type="button" class="mpd-btn mpd-btn-pri" data-act="pd-record-sale" data-pid="${esc(p.id)}">${ic('plus')} Record sale</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="pd-grid">
+        <section class="pd-card">
+            <div class="pd-card-hd">
+                <div class="pd-card-t">${slidersSvg}<h2>Specifications</h2></div>
+            </div>
+            <dl class="pd-specs-list">
+                <div class="pd-spec-row"><dt>Brand</dt><dd>${esc(p.brand)}</dd></div>
+                <div class="pd-spec-row"><dt>Model number</dt><dd>${esc(p.model)}</dd></div>
+                <div class="pd-spec-row"><dt>Capacity</dt><dd>${esc(capLabel)}</dd></div>
+                <div class="pd-spec-row"><dt>Energy rating</dt><dd><span class="acp-rating">${starSvg}<span>${esc(starLabel)}</span></span></dd></div>
+                <div class="pd-spec-row"><dt>Type</dt><dd>${esc(p.invType || 'Inverter')}</dd></div>
+                <div class="pd-spec-row"><dt>Condenser</dt><dd>${esc(p.condenser || '100% Copper')}</dd></div>
+                <div class="pd-spec-row"><dt>Refrigerant</dt><dd>${esc(p.gas || 'R32')}</dd></div>
+            </dl>
+            <div class="pd-warranty">
+                ${shieldSvg}
+                <div>
+                    <b>Manufacturer warranty</b>
+                    <small>${esc(warrantyClean)}</small>
+                </div>
+            </div>
+        </section>
+
+        <section class="pd-card">
+            <div class="pd-card-hd">
+                <div class="pd-card-t">${barcodeSvg}<h2>Unit inventory</h2></div>
+                <div class="pd-sn-search">
+                    ${ic('search')}
+                    <input id="pd-sn-search-input" type="text" placeholder="Search serial number" value="${esc(PD_SN_Q)}" aria-label="Search serial number">
+                </div>
+            </div>
+            <div class="pd-tabs" role="tablist">
+                ${tabs.map(t => `<button type="button" class="pd-tab${PD_TAB === t.id ? ' on' : ''}" data-act="pd-tab" data-v="${t.id}" role="tab" aria-selected="${PD_TAB === t.id}">
+                    <span>${t.label}</span>
+                    <span class="ntp-tab-cnt">${t.cnt}</span>
+                </button>`).join('')}
+            </div>
+            <div class="pd-tbl-wrap">
+                <table class="pd-tbl">
+                    <thead>
+                        <tr>
+                            <th>Serial number</th>
+                            <th>Status</th>
+                            <th>Customer</th>
+                            <th>Sale date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${visibleUnits.map(u => `<tr>
+                            <td data-label="Serial number">
+                                <span class="pd-sn-cell">
+                                    <b>${esc(u.sn)}</b>
+                                    <button type="button" class="pd-copy-btn" data-act="pd-copy-sn" data-sn="${esc(u.sn)}" title="Copy serial number" aria-label="Copy ${esc(u.sn)}">${copySvg}</button>
+                                </span>
+                            </td>
+                            <td data-label="Status">
+                                ${u.isSold
+                                    ? '<span class="pd-status-pill sold"><i></i>Sold</span>'
+                                    : '<span class="pd-status-pill in"><i></i>In stock</span>'}
+                            </td>
+                            <td data-label="Customer">${u.sale ? `<b>${esc(u.sale.custName)}</b>` : '<span class="mu">—</span>'}</td>
+                            <td data-label="Sale date">${u.sale ? esc(fdt(u.sale.date)) : '<span class="mu">—</span>'}</td>
+                            <td data-label="Action">
+                                ${u.isSold && u.sale
+                                    ? `<button type="button" class="pd-act-link" data-act="nav" data-p="sales/${u.sale.id}">View sale ↗</button>`
+                                    : `<button type="button" class="pd-act-link" data-act="pd-record-sale" data-pid="${esc(p.id)}" data-sn="${esc(u.sn)}">Record sale ↗</button>`}
+                            </td>
+                        </tr>`).join('') || `<tr><td colspan="5" class="empty" style="padding:32px 16px">No serial units matching this filter.</td></tr>`}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>`;
+}
+
+let PF_SERIALS = [];
+let PF_BRAND_CUSTOM = false;
+
+function pfRenderChips() {
+    const chipsEl = $('#pf-chip-list');
+    const hiddenEl = $('#pf-serials-hidden');
+    const pillEl = $('#pf-unit-count');
+    if (hiddenEl) hiddenEl.value = PF_SERIALS.join(', ');
+    if (pillEl) pillEl.textContent = PF_SERIALS.length + (PF_SERIALS.length === 1 ? ' unit' : ' units');
+    if (!chipsEl) return;
+    chipsEl.innerHTML = PF_SERIALS.map((sn, i) => `
+        <span class="pf-chip">
+            <span>${esc(sn)}</span>
+            <button type="button" data-act="pf-del-sn" data-idx="${i}" aria-label="Remove ${esc(sn)}">×</button>
+        </span>
+    `).join('');
+}
+
+function pfAddSerials(raw) {
+    const parts = String(raw || '').split(/[,\n\r]+/).map(s => s.trim()).filter(Boolean);
+    let added = 0;
+    parts.forEach(sn => {
+        if (!PF_SERIALS.includes(sn)) {
+            PF_SERIALS.push(sn);
+            added++;
+        }
+    });
+    if (added > 0) pfRenderChips();
 }
 
 function prodFormPage(id) {
@@ -1542,82 +2191,160 @@ function prodFormPage(id) {
     if (id && !e) return nf('products', 'AC Product');
     DIRTY = false;
 
-    return `<div class="pg">
-    <nav class="bc mu">
-        <button class="lnk" data-act="nav" data-p="products">AC Products</button> / ${e ? esc(e.brand) + ' ' + esc(e.model) + ' / Edit' : 'Add AC Model'}
-    </nav>
-    <div class="ph">
-        <div>
-            <h1>${e ? 'Edit AC Model' : 'Add Minimal AC Model'}</h1>
-            <p>Brand, model number, specifications and serial numbers. Strictly no pricing fields.</p>
+    PF_SERIALS = e ? (e.units || []).map(u => u.sn).filter(Boolean) : [];
+    PF_BRAND_CUSTOM = false;
+
+    const knownBrands = [...new Set([
+        'Daikin', 'LG', 'Voltas', 'Hitachi', 'Blue Star', 'Lloyd', 'Carrier', 'Panasonic', 'Godrej', 'Samsung', 'O General', 'Mitsubishi Electric', 'Whirlpool', 'Haier',
+        ...(S.products || []).map(x => x.brand).filter(Boolean)
+    ])].sort();
+    const curBrand = e ? e.brand : (knownBrands.includes('Daikin') ? 'Daikin' : knownBrands[0]);
+    const capOpts = ['1.0 Ton', '1.5 Ton', '2.0 Ton', '0.8 Ton', '2.5 Ton'];
+    const starOpts = ['5 Star', '4 Star', '3 Star', '2 Star', '1 Star'];
+    const invOpts = ['Inverter', 'Dual Inverter', 'Triple Inverter', 'Fixed Speed'];
+    const coilOpts = ['100% Copper', '100% Copper Ocean Black', 'Copper Gold Fin', 'Aluminium'];
+    const gasOpts = ['R32', 'R410A', 'R290'];
+    const curCap = e ? e.capacity : '1.0 Ton';
+    const curStar = e ? e.star : '5 Star';
+    const curInv = e ? e.invType : 'Inverter';
+    const curCoil = e ? (e.condenser || '100% Copper') : '100% Copper';
+    const curGas = e ? (e.gas || 'R32') : 'R32';
+    const curWarranty = e ? (e.warranty || '1 yr comprehensive + 10 yrs compressor') : '1 yr comprehensive + 10 yrs compressor';
+
+    const acSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="9" rx="2"/><path d="M5.5 10.5h13M7.5 17c.8.8.8 1.8 0 2.5M12 17c.8.8.8 1.8 0 2.5M16.5 17c.8.8.8 1.8 0 2.5"/></svg>`;
+    const slidersSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>`;
+    const barcodeSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5v14M7 5v14M11 5v14M15 5v14M19 5v14M22 5v14"/></svg>`;
+    const starSvg = `<svg class="pf-star-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>`;
+    const searchLead = `<svg class="nsf-lead-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`;
+
+    return `<div class="pg nsf-page">
+    <div class="nsf-top">
+        <nav class="nsf-bc">
+            <button type="button" data-act="nav" data-p="products">AC Products</button>
+            <span>/</span>
+            <span>${e ? esc(e.brand) + ' ' + esc(e.model) + ' / Edit' : 'Add model'}</span>
+        </nav>
+        <div class="nsf-title-row">
+            <h1>${e ? 'Edit AC model' : 'Add AC model'}</h1>
+            <span class="nsf-req-note"><span class="nsf-req">*</span> Required fields</span>
         </div>
     </div>
 
     <form id="prod-form" novalidate onsubmit="return false">
         <input type="hidden" name="prod_id" value="${e ? esc(e.id) : ''}">
-        <div class="fgrid">
-            <div class="panel pad">
-                <h2>AC Identification *</h2>
-                <div class="fg">
-                    <label>Brand Name *
-                        <input name="brand" value="${esc(e ? e.brand : '')}" placeholder="e.g. Daikin, LG, Voltas, Hitachi" required>
-                    </label>
-                    <label>Product Model Number *
-                        <input name="model" value="${esc(e ? e.model : '')}" placeholder="e.g. FTKF35TV16U" required>
-                    </label>
-                    <label>Display / Commercial Name
-                        <input name="name" value="${esc(e ? e.name : '')}" placeholder="e.g. Daikin FTKF35 1.0T Inverter">
-                    </label>
-                </div>
-            </div>
 
-            <div class="panel pad">
-                <h2>Technical Specifications</h2>
-                <div class="fg">
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
-                        <label>Capacity / Tonnage
-                            <select name="capacity">
-                                ${['1.0 Ton', '1.5 Ton', '2.0 Ton', '0.8 Ton', '2.5 Ton'].map(c => `<option ${(e && e.capacity === c) ? 'selected' : ''}>${c}</option>`).join('')}
-                            </select>
-                        </label>
-                        <label>Star Rating
-                            <select name="star">
-                                ${['5 Star', '3 Star', '4 Star', '2 Star', '1 Star'].map(c => `<option ${(e && e.star === c) ? 'selected' : ''}>${c}</option>`).join('')}
-                            </select>
-                        </label>
-                    </div>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
-                        <label>Inverter Type
-                            <select name="invType">
-                                ${['Inverter', 'Dual Inverter', 'Fixed Speed', 'Triple Inverter'].map(c => `<option ${(e && e.invType === c) ? 'selected' : ''}>${c}</option>`).join('')}
-                            </select>
-                        </label>
-                        <label>Condenser Coil
-                            <input name="condenser" value="${esc(e ? e.condenser : '100% Copper')}" placeholder="e.g. 100% Copper">
-                        </label>
-                    </div>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
-                        <label>Refrigerant Gas
-                            <input name="gas" value="${esc(e ? e.gas : 'R32')}" placeholder="e.g. R32, R410A">
-                        </label>
-                        <label>Warranty Terms
-                            <input name="warranty" value="${esc(e ? e.warranty : '1 Year Comp + 10 Years Compressor')}" placeholder="e.g. 1 Yr Comp + 10 Yr Compressor">
-                        </label>
+        <div class="pf-grid">
+            <section class="nsf-card">
+                <div class="nsf-card-hd">
+                    <div class="nsf-card-t">
+                        <span class="ncf-ico-box">${acSvg}</span>
+                        <h2>Model details</h2>
                     </div>
                 </div>
-            </div>
 
-            <div class="panel pad" style="grid-column:1/-1">
-                <h2>Serial Numbers (comma separated)</h2>
-                <label>Opening Serial Numbers
-                    <input name="serials" value="${esc(e ? (e.units || []).map(u => u.sn).join(', ') : '')}" placeholder="e.g. DK-71001, DK-71002, DK-71003">
+                <div class="nsf-field">
+                    <div class="pf-lbl-row">
+                        <span>Brand <span class="nsf-req">*</span></span>
+                        <button type="button" class="nsf-link-btn" data-act="pf-toggle-brand">${ic('plus')} New brand</button>
+                    </div>
+                    <div id="pf-brand-sel-wrap" class="nsf-search-sel">
+                        ${searchLead}
+                        <select name="brand_select" id="pf-brand-select" aria-label="Select brand">
+                            ${knownBrands.map(b => `<option value="${esc(b)}"${b === curBrand ? ' selected' : ''}>${esc(b)}</option>`).join('')}
+                        </select>
+                    </div>
+                    <input name="brand" id="pf-brand-input" value="${esc(curBrand)}" placeholder="Enter new brand name" style="display:none" required>
+                </div>
+
+                <label class="nsf-field"><span>Model number <span class="nsf-req">*</span></span>
+                    <input name="model" value="${esc(e ? e.model : '')}" placeholder="e.g. FTKF35TV16U" required>
                 </label>
-            </div>
+
+                <label class="nsf-field"><span>Display name</span>
+                    <input name="name" value="${esc(e ? e.name : '')}" placeholder="e.g. Daikin FTKF35 1.0T Inverter">
+                </label>
+            </section>
+
+            <section class="nsf-card">
+                <div class="nsf-card-hd">
+                    <div class="nsf-card-t">
+                        <span class="ncf-ico-box">${slidersSvg}</span>
+                        <h2>Technical specifications</h2>
+                    </div>
+                </div>
+
+                <div class="nsf-row2">
+                    <label class="nsf-field"><span>Capacity</span>
+                        <select name="capacity">
+                            ${capOpts.map(c => `<option value="${esc(c)}"${c === curCap ? ' selected' : ''}>${esc(c.toLowerCase())}</option>`).join('')}
+                        </select>
+                    </label>
+                    <label class="nsf-field"><span>Energy rating</span>
+                        <div class="pf-star-sel">
+                            ${starSvg}
+                            <select name="star">
+                                ${starOpts.map(s => `<option value="${esc(s)}"${s === curStar ? ' selected' : ''}>${esc(s.toLowerCase())}</option>`).join('')}
+                            </select>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="nsf-row2">
+                    <label class="nsf-field"><span>Inverter type</span>
+                        <select name="invType">
+                            ${invOpts.map(t => `<option value="${esc(t)}"${t === curInv ? ' selected' : ''}>${esc(t)}</option>`).join('')}
+                        </select>
+                    </label>
+                    <label class="nsf-field"><span>Condenser coil</span>
+                        <select name="condenser">
+                            ${[...new Set([...coilOpts, curCoil])].map(c => `<option value="${esc(c)}"${c === curCoil ? ' selected' : ''}>${esc(c)}</option>`).join('')}
+                        </select>
+                    </label>
+                </div>
+
+                <div class="nsf-row2">
+                    <label class="nsf-field"><span>Refrigerant</span>
+                        <select name="gas">
+                            ${[...new Set([...gasOpts, curGas])].map(g => `<option value="${esc(g)}"${g === curGas ? ' selected' : ''}>${esc(g)}</option>`).join('')}
+                        </select>
+                    </label>
+                    <label class="nsf-field"><span>Warranty terms</span>
+                        <input name="warranty" value="${esc(curWarranty)}" placeholder="1 yr comprehensive + 10 yrs compressor">
+                    </label>
+                </div>
+            </section>
         </div>
 
-        <div class="sticky" style="margin-top:20px">
-            <button type="button" class="btn" data-act="nav" data-p="products">Cancel</button>
-            <button type="button" class="btn pri" data-act="prod-save">${e ? 'Save Model' : 'Create AC Model'}</button>
+        <section class="nsf-card" style="margin-top:18px">
+            <div class="nsf-card-hd">
+                <div class="nsf-card-t">
+                    <span class="ncf-ico-box">${barcodeSvg}</span>
+                    <h2>Opening stock <span class="ncf-opt" style="font-weight:500;font-size:15px">(optional)</span></h2>
+                </div>
+                <span class="pf-count-pill" id="pf-unit-count">${PF_SERIALS.length} ${PF_SERIALS.length === 1 ? 'unit' : 'units'}</span>
+            </div>
+
+            <div class="nsf-field">
+                <span>Serial numbers</span>
+                <div class="pf-chip-box" id="pf-chip-box">
+                    <span id="pf-chip-list" style="display:contents">
+                        ${PF_SERIALS.map((sn, i) => `
+                            <span class="pf-chip">
+                                <span>${esc(sn)}</span>
+                                <button type="button" data-act="pf-del-sn" data-idx="${i}" aria-label="Remove ${esc(sn)}">×</button>
+                            </span>
+                        `).join('')}
+                    </span>
+                    <input id="pf-sn-input" class="pf-chip-input" type="text" placeholder="Enter another serial number...">
+                    <input type="hidden" name="serials" id="pf-serials-hidden" value="${esc(PF_SERIALS.join(', '))}">
+                </div>
+            </div>
+            <p class="pf-chip-help">Press Enter to add a unit, or paste multiple serial numbers separated by commas.</p>
+        </section>
+
+        <div class="ncf-actions">
+            <button type="button" class="mpd-btn mpd-btn-out" data-act="nav" data-p="products">Cancel</button>
+            <button type="button" class="mpd-btn mpd-btn-pri" data-act="prod-save">${ic('plus')} ${e ? 'Save changes' : 'Create AC model'}</button>
         </div>
     </form>
 </div>`;
@@ -1626,9 +2353,14 @@ function prodFormPage(id) {
 function handleProdSave() {
     const f = $('#prod-form');
     if (!f) return;
+    const snPending = $('#pf-sn-input');
+    if (snPending && snPending.value.trim()) {
+        pfAddSerials(snPending.value);
+        snPending.value = '';
+    }
     const fd = new FormData(f);
     const prodId = fd.get('prod_id');
-    const brand = (fd.get('brand') || '').trim();
+    const brand = (PF_BRAND_CUSTOM ? (fd.get('brand') || '') : (fd.get('brand_select') || fd.get('brand') || '')).trim();
     const model = (fd.get('model') || '').trim();
     const name = (fd.get('name') || (brand + ' ' + model)).trim();
     const capacity = fd.get('capacity') || '1.5 Ton';
@@ -1685,119 +2417,264 @@ function handleProdSave() {
 
 let SQ = '';
 let SF = 'All';
+let SM_DATE = 'all';
+let SM_BRANCH = 'all';
+let SM_INST = 'all';
+let SM_SRV = 'all';
 let SALE_CUST_MODE = 'existing';
 let SALE_PROD_MODE = 'existing';
 
+function smShortBranch(name) {
+    if (!name) return '—';
+    const cleaned = String(name)
+        .replace(/^Mobile Point AC Care\s*[-–—]\s*/i, '')
+        .replace(/\s+Branch$/i, '')
+        .trim();
+    return cleaned || 'Main';
+}
+
+function smDaysDiff(dt) {
+    if (!dt) return 9999;
+    return Math.round((new Date(dt + 'T00:00:00Z') - new Date(D(0) + 'T00:00:00Z')) / 864e5);
+}
+
+function smSrvCell(status, dt) {
+    if (!dt) return '<span class="mu">—</span>';
+    if (status === 'Completed') {
+        return `<span class="sm-srv-badge ok"><b>${esc(fdt(dt))}</b><small>Completed</small></span>`;
+    }
+    const diff = smDaysDiff(dt);
+    if (diff < 0) return `<span class="sm-srv-badge er"><b>${esc(fdt(dt))}</b><small>${Math.abs(diff)}d overdue</small></span>`;
+    if (diff === 0) return `<span class="sm-srv-badge er"><b>${esc(fdt(dt))}</b><small>Today</small></span>`;
+    if (diff <= 30) return `<span class="sm-srv-badge wa"><b>${esc(fdt(dt))}</b><small>In ${diff} ${diff === 1 ? 'day' : 'days'}</small></span>`;
+    return `<span class="sm-srv-date">${esc(fdt(dt))}</span>`;
+}
+
+function smCloseMenu() {
+    const m = $('#sm-row-menu');
+    if (m) m.remove();
+}
+
+function smOpenMenu(btn, saleId) {
+    const existing = $('#sm-row-menu');
+    if (existing) {
+        const same = existing.dataset.id === saleId;
+        existing.remove();
+        if (same) return;
+    }
+    const s = sale(saleId);
+    if (!s) return;
+
+    const menu = document.createElement('div');
+    menu.id = 'sm-row-menu';
+    menu.className = 'sm-menu';
+    menu.dataset.id = saleId;
+    menu.setAttribute('role', 'menu');
+
+    const eyeSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    const editSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`;
+    const imgSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg>`;
+    const invSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/></svg>`;
+    const waSvg = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.01 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29z"/></svg>`;
+    const histSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>`;
+
+    menu.innerHTML = `
+        <button type="button" data-act="sm-act" data-op="view" data-id="${s.id}">${eyeSvg} View sale</button>
+        <button type="button" data-act="sm-act" data-op="edit" data-id="${s.id}">${editSvg} Edit sale</button>
+        <button type="button" data-act="sm-act" data-op="docs" data-id="${s.id}">${imgSvg} View documents</button>
+        <button type="button" data-act="sm-act" data-op="inv" data-id="${s.id}">${invSvg} Download invoice</button>
+        <div class="sm-menu-div"></div>
+        <button type="button" data-act="sm-act" data-op="inst" data-id="${s.id}">${ic('wrench')} Update installation</button>
+        <button type="button" class="wa" data-act="sm-act" data-op="wa" data-id="${s.id}">${waSvg} Send WhatsApp reminder</button>
+        <button type="button" data-act="sm-act" data-op="hist" data-id="${s.id}">${histSvg} View service history</button>
+    `;
+
+    document.body.appendChild(menu);
+    const r = btn.getBoundingClientRect();
+    const mw = 224;
+    const mh = menu.offsetHeight || 290;
+    const left = Math.max(12, Math.min(r.right - mw, innerWidth - mw - 12));
+    const top = (r.bottom + mh + 12 > innerHeight) ? Math.max(12, r.top - mh - 6) : r.bottom + 6;
+    menu.style.left = left + 'px';
+    menu.style.top = top + 'px';
+}
+
 function salesPage() {
-    let list = S.sales;
-    if (SF === 'Installed') list = list.filter(s => s.installDate && s.installDate <= D(0));
-    else if (SF === 'Pending Install') list = list.filter(s => !s.installDate || s.installDate > D(0));
-    else if (SF === '1st Service Due') {
-        list = list.filter(s => {
-            if (s.srv1Status === 'Completed') return false;
-            const diff = Math.round((new Date(s.srv1Date + 'T00:00:00Z') - new Date(D(0) + 'T00:00:00Z')) / 864e5);
-            return diff <= 30;
-        });
-    } else if (SF === '2nd Service Due') {
-        list = list.filter(s => {
-            if (s.srv2Status === 'Completed') return false;
-            const diff = Math.round((new Date(s.srv2Date + 'T00:00:00Z') - new Date(D(0) + 'T00:00:00Z')) / 864e5);
-            return diff <= 30;
-        });
+    const allSales = S.sales || [];
+    const totalSales = allSales.length;
+    const installedCount = allSales.filter(s => s.installDate && s.installDate <= D(0)).length;
+    const pendingInstallCount = totalSales - installedCount;
+    const due30Count = allSales.reduce((acc, s) => {
+        const d1 = s.srv1Status !== 'Completed' && smDaysDiff(s.srv1Date) <= 30 ? 1 : 0;
+        const d2 = s.srv2Status !== 'Completed' && smDaysDiff(s.srv2Date) <= 30 ? 1 : 0;
+        return acc + d1 + d2;
+    }, 0);
+
+    if (SF === 'Installed') { SM_INST = 'installed'; SF = 'All'; }
+    else if (SF === 'Pending Install') { SM_INST = 'pending'; SF = 'All'; }
+    else if (SF === '1st Service Due' || SF === '2nd Service Due') { SM_SRV = 'due30'; SF = 'All'; }
+
+    const branches = [...new Set(allSales.map(s => smShortBranch(s.shopName)).filter(Boolean))].sort();
+
+    let list = [...allSales];
+    if (SM_DATE === '30d') list = list.filter(s => Math.abs(smDaysDiff(s.date)) <= 30);
+    else if (SM_DATE === '90d') list = list.filter(s => Math.abs(smDaysDiff(s.date)) <= 90);
+    else if (SM_DATE === 'year') list = list.filter(s => (s.date || '').startsWith(D(0).slice(0, 4)));
+
+    if (SM_BRANCH !== 'all') list = list.filter(s => smShortBranch(s.shopName) === SM_BRANCH);
+    if (SM_INST === 'installed') list = list.filter(s => s.installDate && s.installDate <= D(0));
+    else if (SM_INST === 'pending') list = list.filter(s => !s.installDate || s.installDate > D(0));
+
+    if (SM_SRV === 'due30') {
+        list = list.filter(s =>
+            (s.srv1Status !== 'Completed' && smDaysDiff(s.srv1Date) <= 30) ||
+            (s.srv2Status !== 'Completed' && smDaysDiff(s.srv2Date) <= 30)
+        );
+    } else if (SM_SRV === 'overdue') {
+        list = list.filter(s =>
+            (s.srv1Status !== 'Completed' && smDaysDiff(s.srv1Date) < 0) ||
+            (s.srv2Status !== 'Completed' && smDaysDiff(s.srv2Date) < 0)
+        );
+    } else if (SM_SRV === 'completed') {
+        list = list.filter(s => s.srv1Status === 'Completed' || s.srv2Status === 'Completed');
     }
 
     if (SQ.trim()) {
         const q = SQ.toLowerCase().trim();
         list = list.filter(s =>
-            s.id.toLowerCase().includes(q) ||
-            s.custName.toLowerCase().includes(q) ||
-            s.custPhone.includes(q) ||
-            s.brand.toLowerCase().includes(q) ||
-            s.model.toLowerCase().includes(q) ||
-            s.sn.toLowerCase().includes(q) ||
-            (s.custLocality || '').toLowerCase().includes(q)
+            [s.id, s.custName, s.custPhone, s.brand, s.model, s.sn, s.custLocality, s.shopName].join(' ').toLowerCase().includes(q)
         );
     }
 
-    return `<div class="pg">
-    <div class="ph">
-        <div>
-            <h1>Sales Management</h1>
-            <p>Record, view, and manage customer AC sales, documents, and 1st & 2nd service schedules.</p>
+    list.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.id || '').localeCompare(a.id || ''));
+
+    const bagSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`;
+    const checkCircleSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>`;
+    const calSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M16 2v4M8 2v4M3 9.5h18"/></svg>`;
+    const moreSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>`;
+
+    return `<div class="pg sm-page">
+    <div class="ntp-hd">
+        <div class="ntp-hd-left">
+            <span class="ntp-hd-ico">${bagSvg}</span>
+            <div>
+                <h1>Sales management</h1>
+            </div>
         </div>
-        <button class="btn pri" data-act="nav" data-p="sales/new">${ic('plus')} Record New Sale</button>
-    </div>
-
-    <div class="kp k4" style="margin-bottom:16px">
-        <div class="k"><span>Total Sales</span><b>${S.sales.length}</b></div>
-        <div class="k"><span>Installed Units</span><b>${S.sales.filter(s => s.installDate && s.installDate <= D(0)).length}</b></div>
-        <div class="k"><span>1st Service Due</span><b style="color:var(--wa)">${S.sales.filter(s => s.srv1Status !== 'Completed').length}</b></div>
-        <div class="k"><span>2nd Service Due</span><b style="color:var(--wa)">${S.sales.filter(s => s.srv2Status !== 'Completed').length}</b></div>
-    </div>
-
-    <div class="bar">
-        <div class="sb">${ic('search')}<input id="sq" placeholder="Search sales by customer, phone, model, serial #..." value="${esc(SQ)}" aria-label="Search sales"></div>
-        <div class="chips">
-            ${['All', 'Installed', 'Pending Install', '1st Service Due', '2nd Service Due'].map(c => `
-                <button class="chip${SF === c ? ' on' : ''}" data-act="sales-chip" data-v="${c}">${c}</button>
-            `).join('')}
+        <div class="sm-hd-acts">
+            <div class="act-date-wrap">
+                <span class="act-date-ico">${calSvg}</span>
+                <select id="sm-date-sel" aria-label="Filter by date range">
+                    <option value="all"${SM_DATE === 'all' ? ' selected' : ''}>All dates</option>
+                    <option value="30d"${SM_DATE === '30d' ? ' selected' : ''}>Last 30 days</option>
+                    <option value="90d"${SM_DATE === '90d' ? ' selected' : ''}>Last 90 days</option>
+                    <option value="year"${SM_DATE === 'year' ? ' selected' : ''}>This year</option>
+                </select>
+            </div>
+            <button type="button" class="mpd-btn mpd-btn-pri" data-act="nav" data-p="sales/new">${ic('plus')} Record sale</button>
         </div>
     </div>
 
-    <div class="panel">
-        <div class="tw">
-            <table class="tbl">
+    <div class="sm-kpis">
+        <button type="button" class="sm-kpi${SM_INST === 'all' && SM_SRV === 'all' ? ' on' : ''}" data-act="sm-kpi" data-k="all">
+            <span class="sm-kpi-ico indigo">${bagSvg}</span>
+            <span class="sm-kpi-meta">
+                <span class="sm-kpi-lbl">Total sales</span>
+                <b class="sm-kpi-val">${totalSales}</b>
+            </span>
+        </button>
+        <button type="button" class="sm-kpi${SM_INST === 'installed' ? ' on' : ''}" data-act="sm-kpi" data-k="installed">
+            <span class="sm-kpi-ico green">${checkCircleSvg}</span>
+            <span class="sm-kpi-meta">
+                <span class="sm-kpi-lbl">Installed</span>
+                <b class="sm-kpi-val">${installedCount}</b>
+            </span>
+        </button>
+        <button type="button" class="sm-kpi${SM_INST === 'pending' ? ' on' : ''}" data-act="sm-kpi" data-k="pending">
+            <span class="sm-kpi-ico amber">${ic('wrench')}</span>
+            <span class="sm-kpi-meta">
+                <span class="sm-kpi-lbl">Pending installation</span>
+                <b class="sm-kpi-val">${pendingInstallCount}</b>
+            </span>
+        </button>
+        <button type="button" class="sm-kpi${SM_SRV === 'due30' ? ' on' : ''}" data-act="sm-kpi" data-k="due30">
+            <span class="sm-kpi-ico indigo">${calSvg}</span>
+            <span class="sm-kpi-meta">
+                <span class="sm-kpi-lbl">Services due in 30 days</span>
+                <b class="sm-kpi-val">${due30Count}</b>
+            </span>
+        </button>
+    </div>
+
+    <div class="acp-card">
+        <div class="sm-toolbar">
+            <div class="sm-search">
+                ${ic('search')}
+                <input id="sq" placeholder="Search customer, phone, model or serial" value="${esc(SQ)}" aria-label="Search sales">
+            </div>
+            <div class="sm-filters-right">
+                <select id="sm-branch-sel" class="sm-sel" aria-label="Filter by branch">
+                    <option value="all"${SM_BRANCH === 'all' ? ' selected' : ''}>All branches</option>
+                    ${branches.map(b => `<option value="${esc(b)}"${SM_BRANCH === b ? ' selected' : ''}>${esc(b)}</option>`).join('')}
+                </select>
+                <select id="sm-inst-sel" class="sm-sel" aria-label="Filter by installation status">
+                    <option value="all"${SM_INST === 'all' ? ' selected' : ''}>Installation</option>
+                    <option value="installed"${SM_INST === 'installed' ? ' selected' : ''}>Installed</option>
+                    <option value="pending"${SM_INST === 'pending' ? ' selected' : ''}>Pending</option>
+                </select>
+                <select id="sm-srv-sel" class="sm-sel" aria-label="Filter by service status">
+                    <option value="all"${SM_SRV === 'all' ? ' selected' : ''}>Service status</option>
+                    <option value="due30"${SM_SRV === 'due30' ? ' selected' : ''}>Due in 30 days</option>
+                    <option value="overdue"${SM_SRV === 'overdue' ? ' selected' : ''}>Overdue</option>
+                    <option value="completed"${SM_SRV === 'completed' ? ' selected' : ''}>Completed</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="sm-tbl-wrap">
+            <table class="sm-tbl">
                 <thead>
                     <tr>
-                        <th>Sale # / Date</th>
+                        <th>Sale ↓</th>
                         <th>Customer</th>
-                        <th>AC Unit & Serial #</th>
-                        <th>Shop Name</th>
+                        <th>AC model &amp; serial</th>
+                        <th>Branch</th>
                         <th>Installation</th>
-                        <th>1st Service Due (3-5 Mo)</th>
-                        <th>2nd Service Due (&lt;11 Mo)</th>
-                        <th>Docs</th>
-                        <th style="text-align:right">Actions</th>
+                        <th>1st service</th>
+                        <th>2nd service</th>
+                        <th></th>
                     </tr>
                 </thead>
                 <tbody>
-                    ${list.map(s => `
-                        <tr style="cursor:pointer" data-act="nav" data-p="sales/${s.id}">
-                            <td data-label="Sale # / Date">
-                                <b>${esc(s.id)}</b>
-                                <small class="mu" style="display:block">${fd(s.date)}</small>
+                    ${list.map(s => {
+                        const isInstalled = s.installDate && s.installDate <= D(0);
+                        return `<tr data-act="nav" data-p="sales/${s.id}">
+                            <td data-label="Sale">
+                                <span class="sm-id-link">${esc(s.id)}</span>
+                                <span class="sm-sub">${esc(fdt(s.date))}</span>
                             </td>
                             <td data-label="Customer">
-                                <b>${esc(s.custName)}</b>
-                                <small class="mu" style="display:block">${esc(s.custPhone)} · ${esc(s.custLocality || '')}</small>
+                                <b class="sm-pri">${esc(s.custName)}</b>
+                                <span class="sm-sub">${esc(s.custPhone || '—')}</span>
                             </td>
-                            <td data-label="AC Unit & Serial #">
-                                <b>${esc(s.brand)} ${esc(s.model)}</b>
-                                <small class="mu" style="display:block">S/N: ${esc(s.sn)}</small>
+                            <td data-label="AC model & serial">
+                                <b class="sm-pri">${esc(s.brand)} ${esc(s.model)}</b>
+                                <span class="sm-sub">${esc(s.sn || '—')}</span>
                             </td>
-                            <td data-label="Shop Name"><small>${esc(s.shopName || S.set.store)}</small></td>
+                            <td data-label="Branch">${esc(smShortBranch(s.shopName))}</td>
                             <td data-label="Installation">
-                                ${s.installDate ? `<b>${fd(s.installDate)}</b>` : '<span class="b wa">Pending</span>'}
-                            </td>
-                            <td data-label="1st Service Due">
-                                <div><b>${fd(s.srv1Date)}</b></div>
-                                ${srvBadge(s.srv1Status, s.srv1Date)}
-                            </td>
-                            <td data-label="2nd Service Due">
-                                <div><b>${fd(s.srv2Date)}</b></div>
-                                ${srvBadge(s.srv2Status, s.srv2Date)}
-                            </td>
-                            <td data-label="Docs">
-                                ${(s.images || []).length > 0 ? `<span class="tag-pill">${s.images.length} photos</span>` : '<span class="mu">None</span>'}
-                            </td>
-                            <td data-label="Actions" onclick="event.stopPropagation()">
-                                <div style="display:flex;gap:4px">
-                                    <button class="btn sm" data-act="nav" data-p="sales/${s.id}">View</button>
-                                    <button class="btn sm" data-act="nav" data-p="sales/edit/${s.id}">Edit</button>
+                                <div class="sm-inst">
+                                    <span class="sm-inst-st ${isInstalled ? 'ok' : 'wa'}"><i></i>${isInstalled ? 'Installed' : 'Pending'}</span>
+                                    <span class="sm-sub">${s.installDate ? esc(fd(s.installDate)) : 'Not set'}</span>
                                 </div>
                             </td>
-                        </tr>
-                    `).join('') || '<tr><td colspan="9" class="empty">No sales records found matching filter</td></tr>'}
+                            <td data-label="1st service">${smSrvCell(s.srv1Status, s.srv1Date)}</td>
+                            <td data-label="2nd service">${smSrvCell(s.srv2Status, s.srv2Date)}</td>
+                            <td data-label="Actions" onclick="event.stopPropagation()">
+                                <button type="button" class="sm-more-btn" data-act="sm-more" data-id="${esc(s.id)}" aria-label="More actions">${moreSvg}</button>
+                            </td>
+                        </tr>`;
+                    }).join('') || `<tr><td colspan="8" class="empty" style="padding:36px 16px">No sales matching these filters.</td></tr>`}
                 </tbody>
             </table>
         </div>
@@ -1816,197 +2693,238 @@ function saleFormPage(id) {
         SALE_PROD_MODE = 'existing';
     } else {
         SALE_IMAGES = [];
+        SALE_CUST_MODE = 'existing';
+        SALE_PROD_MODE = 'existing';
     }
 
-    const c = s ? cust(s.cid) : (S.customers[0] || {});
-    const p = s ? (S.products.find(x => x.id === s.pid) || S.products[0]) : (S.products[0] || {});
+    const c = s ? (cust(s.cid) || {}) : (S.customers[0] || {});
+    const p = s ? (S.products.find(x => x.id === s.pid) || S.products[0] || {}) : (S.products[0] || {});
 
     const purchaseDate = s ? s.date : D(0);
     const installDate = s ? (s.installDate || '') : D(1);
-    const shopName = s ? s.shopName : (S.set.store || 'Mobile Point AC Care - Alkapuri Branch');
-    const srv1 = s ? s.srv1Date : cdd(purchaseDate, 120);
-    const srv2 = s ? s.srv2Date : cdd(purchaseDate, 330);
+    const defaultShop = S.set.store || 'Mobile Point AC Care';
+    const shopOptions = [...new Set([
+        defaultShop,
+        ...(S.sales || []).map(x => x.shopName).filter(Boolean),
+        s ? s.shopName : ''
+    ].filter(Boolean))];
+    const shopName = s ? s.shopName : defaultShop;
+    const srv1 = s ? s.srv1Date : cdd(purchaseDate, S.set.srv1Days || 120);
+    const srv2 = s ? s.srv2Date : cdd(purchaseDate, S.set.srv2Days || 330);
+    const remindDays = S.set.remindDays || 14;
 
-    return `<div class="pg">
-    <nav class="bc mu">
-        <button class="lnk" data-act="nav" data-p="sales">Sales</button> / ${s ? esc(s.id) + ' / Edit' : 'Record New Sale'}
-    </nav>
-    <div class="ph">
-        <div>
-            <h1>${s ? 'Edit AC Sale' : 'Record New AC Sale'}</h1>
-            <p>Customer details, AC model & serial, installation, documentation, and service scheduling.</p>
+    const cPhone = s ? s.custPhone : (c.phone || '');
+    const cAddr = s ? s.custAddress : (c.address || '');
+    const cLocLine = [s ? s.custLocality : c.locality, 'Vadodara', s ? s.custPincode : c.pincode].filter(Boolean).join(', ');
+
+    const custIcon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>`;
+    const acIcon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="9" rx="2"/><path d="M5.5 10.5h13M7.5 17c.8.8.8 1.8 0 2.5M12 17c.8.8.8 1.8 0 2.5M16.5 17c.8.8.8 1.8 0 2.5"/></svg>`;
+    const calIcon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M16 2v4M8 2v4M3 9.5h18"/></svg>`;
+    const calCheckIcon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M16 2v4M8 2v4M3 9.5h18M9 15l2 2 4-4"/></svg>`;
+    const clipIcon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>`;
+    const cloudUpIcon = `<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24"/><path d="M12 12v9"/><path d="m8 16 4-4 4 4"/></svg>`;
+    const barcodeIcon = `<svg class="nsf-lead-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 5v14M6.5 5v14M10 5v14M14 5v14M17.5 5v14M21 5v14"/></svg>`;
+    const phoneMini = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
+    const pinMini = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`;
+    const editMini = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`;
+    const waSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.01 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29z"/></svg>`;
+    const searchLead = `<svg class="nsf-lead-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`;
+
+    return `<div class="pg nsf-page">
+    <div class="nsf-top">
+        <nav class="nsf-bc">
+            <button type="button" data-act="nav" data-p="sales">Sales</button>
+            <span>/</span>
+            <span>${s ? esc(s.id) + ' / Edit' : 'New sale'}</span>
+        </nav>
+        <div class="nsf-title-row">
+            <h1>${s ? 'Edit AC sale' : 'Record new AC sale'}</h1>
+            <span class="nsf-req-note"><span class="nsf-req">*</span> Required fields</span>
         </div>
     </div>
 
     <form id="sale-form" novalidate onsubmit="return false">
         <input type="hidden" name="sale_id" value="${s ? esc(s.id) : ''}">
-        <div class="fgrid">
 
-            <div class="panel pad">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
-                    <h2>Customer Details *</h2>
-                    <div class="seg-b">
-                        <button type="button" class="${SALE_CUST_MODE === 'existing' ? 'on' : ''}" data-act="sale-cmode" data-v="existing">Select Existing</button>
-                        <button type="button" class="${SALE_CUST_MODE === 'new' ? 'on' : ''}" data-act="sale-cmode" data-v="new">+ New Customer</button>
-                    </div>
+        <div class="nsf-grid">
+            <section class="nsf-card">
+                <div class="nsf-card-hd">
+                    <div class="nsf-card-t">${custIcon}<h2>Customer</h2></div>
+                    <button type="button" class="nsf-link-btn" data-act="nsf-toggle-cust">${ic('plus')} New customer</button>
                 </div>
 
-                <div id="sale-cust-existing-box" style="display:${SALE_CUST_MODE === 'existing' ? 'block' : 'none'};margin-bottom:12px">
-                    <label>Choose Existing Customer
-                        <select name="existing_cid" id="sale-cust-select">
-                            ${S.customers.map(cx => `
-                                <option value="${cx.id}" ${(s ? s.cid === cx.id : cx.id === c.id) ? 'selected' : ''}>
-                                    ${esc(cx.name)} · ${esc(cx.phone)} (${esc(cx.locality || cx.address)})` +
-                                `</option>
-                            `).join('')}
-                        </select>
-                    </label>
+                <div id="sale-cust-existing-box" class="nsf-search-sel">
+                    ${searchLead}
+                    <select name="existing_cid" id="sale-cust-select" aria-label="Select customer">
+                        ${S.customers.map(cx => `<option value="${cx.id}" ${(s ? s.cid === cx.id : cx.id === c.id) ? 'selected' : ''}>${esc(cx.name)}</option>`).join('')}
+                    </select>
                 </div>
 
-                <div class="fg">
-                    <label>Customer Name *
-                        <input name="cust_name" id="sc_name" value="${esc(s ? s.custName : c.name || '')}" placeholder="Full Name" required>
-                    </label>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
-                        <label>WhatsApp Number *
-                            <input name="cust_phone" id="sc_phone" value="${esc(s ? s.custPhone : c.phone || '')}" placeholder="+91 98250 XXXXX" required>
-                        </label>
-                        <label>Alternate Number
-                            <input name="cust_alt_phone" id="sc_alt" value="${esc(s ? (s.custAltPhone || '') : c.altPhone || '')}" placeholder="Optional second number">
-                        </label>
+                <div class="nsf-summary-box" id="sale-cust-summary">
+                    <div class="nsf-summary-lines">
+                        <div class="nsf-sum-row">${phoneMini}<span id="sc-sum-phone">${esc(cPhone || '—')}</span></div>
+                        <div class="nsf-sum-row">${pinMini}<span><span id="sc-sum-addr">${esc(cAddr || '—')}</span>${cLocLine ? `<br><span id="sc-sum-loc" class="mu">${esc(cLocLine)}</span>` : '<br><span id="sc-sum-loc" class="mu"></span>'}</span></div>
                     </div>
-                    <label>Complete Address (including Flat/House/Street) *
-                        <textarea name="cust_address" id="sc_addr" rows="2" placeholder="Full residential or commercial address" required>${esc(s ? s.custAddress : c.address || '')}</textarea>
+                    <button type="button" class="nsf-link-btn" data-act="nsf-edit-cust">${editMini} Edit details</button>
+                </div>
+
+                <div id="sale-cust-fields" class="nsf-inline-fields" style="display:none">
+                    <label class="nsf-field"><span>Customer name <span class="nsf-req">*</span></span>
+                        <input name="cust_name" id="sc_name" value="${esc(s ? s.custName : c.name || '')}" placeholder="Full name" required>
                     </label>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px">
-                        <label>Locality / Area *
-                            <input name="cust_locality" id="sc_loc" value="${esc(s ? (s.custLocality || '') : c.locality || '')}" placeholder="e.g. Alkapuri" required>
+                    <div class="nsf-row2">
+                        <label class="nsf-field"><span>WhatsApp number <span class="nsf-req">*</span></span>
+                            <input name="cust_phone" id="sc_phone" value="${esc(cPhone)}" placeholder="+91 98250 XXXXX" required>
                         </label>
-                        <label>Landmark
-                            <input name="cust_landmark" id="sc_land" value="${esc(s ? (s.custLandmark || '') : c.landmark || '')}" placeholder="e.g. Opp. Reliance Mall">
-                        </label>
-                        <label>Area PIN Code *
-                            <input name="cust_pincode" id="sc_pin" value="${esc(s ? (s.custPincode || '') : c.pincode || '')}" placeholder="e.g. 390007" required>
+                        <label class="nsf-field"><span>Alternate number</span>
+                            <input name="cust_alt_phone" id="sc_alt" value="${esc(s ? (s.custAltPhone || '') : c.altPhone || '')}" placeholder="Optional">
                         </label>
                     </div>
-                </div>
-            </div>
-
-            <div class="panel pad">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
-                    <h2>AC Product Details *</h2>
-                    <div class="seg-b">
-                        <button type="button" class="${SALE_PROD_MODE === 'existing' ? 'on' : ''}" data-act="sale-pmode" data-v="existing">From Catalog</button>
-                        <button type="button" class="${SALE_PROD_MODE === 'new' ? 'on' : ''}" data-act="sale-pmode" data-v="new">+ Enter New Model</button>
+                    <label class="nsf-field"><span>Complete address <span class="nsf-req">*</span></span>
+                        <textarea name="cust_address" id="sc_addr" rows="2" placeholder="Flat, house, street, building" required>${esc(cAddr)}</textarea>
+                    </label>
+                    <div class="nsf-row3">
+                        <label class="nsf-field"><span>Locality <span class="nsf-req">*</span></span>
+                            <input name="cust_locality" id="sc_loc" value="${esc(s ? (s.custLocality || '') : c.locality || '')}" placeholder="Alkapuri" required>
+                        </label>
+                        <label class="nsf-field"><span>Landmark</span>
+                            <input name="cust_landmark" id="sc_land" value="${esc(s ? (s.custLandmark || '') : c.landmark || '')}" placeholder="Near mall">
+                        </label>
+                        <label class="nsf-field"><span>PIN code <span class="nsf-req">*</span></span>
+                            <input name="cust_pincode" id="sc_pin" value="${esc(s ? (s.custPincode || '') : c.pincode || '')}" placeholder="390007" required>
+                        </label>
                     </div>
                 </div>
+            </section>
 
-                <div id="sale-prod-existing-box" style="display:${SALE_PROD_MODE === 'existing' ? 'block' : 'none'};margin-bottom:12px">
-                    <label>Select AC from Catalog
-                        <select name="existing_pid" id="sale-prod-select">
-                            ${S.products.map(px => `
-                                <option value="${px.id}" data-brand="${esc(px.brand)}" data-model="${esc(px.model)}" ${(s ? s.pid === px.id : px.id === p.id) ? 'selected' : ''}>
-                                    ${esc(px.brand)} ${esc(px.model)} · ${esc(px.capacity)} ${esc(px.star)} (${esc(px.invType)})` +
-                                `</option>
-                            `).join('')}
-                        </select>
-                    </label>
+            <section class="nsf-card">
+                <div class="nsf-card-hd">
+                    <div class="nsf-card-t">${acIcon}<h2>AC product</h2></div>
+                    <button type="button" class="nsf-link-btn" data-act="nsf-toggle-prod">${ic('plus')} New model</button>
                 </div>
 
-                <div class="fg">
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
-                        <label>Brand Name *
-                            <input name="prod_brand" id="sp_brand" value="${esc(s ? s.brand : p.brand || 'Daikin')}" placeholder="e.g. Daikin, LG, Voltas" required>
+                <div id="sale-prod-existing-box" class="nsf-search-sel">
+                    ${searchLead}
+                    <select name="existing_pid" id="sale-prod-select" aria-label="Select AC product">
+                        ${S.products.map(px => `<option value="${px.id}" data-brand="${esc(px.brand)}" data-model="${esc(px.model)}" data-cap="${esc(px.capacity || '')}" data-star="${esc(px.star || '')}" data-inv="${esc(px.invType || 'Inverter')}" ${(s ? s.pid === px.id : px.id === p.id) ? 'selected' : ''}>${esc(px.brand)} ${esc(px.model)}</option>`).join('')}
+                    </select>
+                </div>
+
+                <div class="nsf-spec-strip" id="sp-spec-strip">
+                    <span>${esc(p.capacity || '1.5 Ton')}</span>
+                    <span>•</span>
+                    <span>${esc(p.star || '5 Star')}</span>
+                    <span>•</span>
+                    <span>${esc(p.invType || 'Inverter')}</span>
+                </div>
+
+                <label class="nsf-field"><span>Serial number <span class="nsf-req">*</span></span>
+                    <div class="nsf-search-sel">
+                        ${barcodeIcon}
+                        <input name="prod_sn" id="sp_sn" value="${esc(s ? s.sn : '')}" placeholder="Enter serial number" required>
+                    </div>
+                </label>
+
+                <div id="sale-prod-fields" class="nsf-inline-fields" style="display:none">
+                    <div class="nsf-row2">
+                        <label class="nsf-field"><span>Brand <span class="nsf-req">*</span></span>
+                            <input name="prod_brand" id="sp_brand" value="${esc(s ? s.brand : p.brand || 'Daikin')}" placeholder="e.g. Daikin" required>
                         </label>
-                        <label>Product Model Number *
+                        <label class="nsf-field"><span>Model number <span class="nsf-req">*</span></span>
                             <input name="prod_model" id="sp_model" value="${esc(s ? s.model : p.model || '')}" placeholder="e.g. FTKF35TV16U" required>
                         </label>
                     </div>
-                    <label>Product Serial Number *
-                        <input name="prod_sn" id="sp_sn" value="${esc(s ? s.sn : '')}" placeholder="e.g. DK-71001 or scan serial plate" required>
-                    </label>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
-                        <label>Capacity / Tonnage
+                    <div class="nsf-row2">
+                        <label class="nsf-field"><span>Capacity</span>
                             <input name="prod_cap" id="sp_cap" value="${esc(p.capacity || '1.5 Ton')}" placeholder="e.g. 1.5 Ton">
                         </label>
-                        <label>Star Rating
+                        <label class="nsf-field"><span>Star rating</span>
                             <select name="prod_star" id="sp_star">
                                 <option ${p.star === '5 Star' ? 'selected' : ''}>5 Star</option>
-                                <option ${p.star === '3 Star' ? 'selected' : ''}>3 Star</option>
                                 <option ${p.star === '4 Star' ? 'selected' : ''}>4 Star</option>
+                                <option ${p.star === '3 Star' ? 'selected' : ''}>3 Star</option>
                                 <option ${p.star === '2 Star' ? 'selected' : ''}>2 Star</option>
                             </select>
                         </label>
                     </div>
-                    <small class="mu">If a new model number is entered, it will be automatically added to the AC product catalog.</small>
                 </div>
-            </div>
+            </section>
 
-            <div class="panel pad">
-                <h2>Purchase & Shop Information</h2>
-                <div class="fg">
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
-                        <label>Date of Purchase *
-                            <input name="sale_date" id="sale-date-input" type="date" value="${purchaseDate}" required>
-                        </label>
-                        <label>Installation Date
-                            <input name="install_date" type="date" value="${installDate}">
-                        </label>
-                    </div>
-                    <label>Your Shop Name *
-                        <input name="shop_name" value="${esc(shopName)}" placeholder="e.g. Mobile Point AC Care - Alkapuri Branch" required>
+            <section class="nsf-card">
+                <div class="nsf-card-hd">
+                    <div class="nsf-card-t">${calIcon}<h2>Purchase &amp; installation</h2></div>
+                </div>
+
+                <div class="nsf-row2">
+                    <label class="nsf-field"><span>Purchase date <span class="nsf-req">*</span></span>
+                        <input name="sale_date" id="sale-date-input" type="date" value="${purchaseDate}" required>
                     </label>
-                    <label>Internal Notes / Remarks
-                        <textarea name="sale_notes" rows="2" placeholder="e.g. Terrace installation, customer phone number verified">${esc(s ? s.notes : '')}</textarea>
+                    <label class="nsf-field">Installation date
+                        <input name="install_date" type="date" value="${installDate}">
                     </label>
                 </div>
-            </div>
 
-            <div class="panel pad">
-                <h2>Multiple Image Uploads</h2>
-                <p class="mu" style="margin-bottom:10px">Upload invoice bills, warranty cards, installation photos, and serial number plates.</p>
+                <label class="nsf-field"><span>Shop <span class="nsf-req">*</span></span>
+                    <select name="shop_name" required>
+                        ${shopOptions.map(sh => `<option value="${esc(sh)}" ${sh === shopName ? 'selected' : ''}>${esc(sh)}</option>`).join('')}
+                    </select>
+                </label>
 
-                <div class="upz" id="sale-upz" style="margin-bottom:12px">
-                    ${ic('camera')}
-                    <b>Click or drag &amp; drop images here</b>
-                    <small>Multiple images supported (JPG, PNG, WebP)</small>
+                <label class="nsf-field">Internal notes
+                    <textarea name="sale_notes" rows="2" placeholder="Add a note for your team...">${esc(s ? s.notes : '')}</textarea>
+                </label>
+            </section>
+
+            <section class="nsf-card">
+                <div class="nsf-card-hd">
+                    <div class="nsf-card-t">${clipIcon}<h2>Documents &amp; photos</h2></div>
+                    <span class="nsf-opt-lbl">Optional</span>
+                </div>
+                <p class="nsf-desc">Add invoices, warranty cards, installation photos or serial plates.</p>
+
+                <div class="nsf-upz" id="sale-upz">
+                    <span class="nsf-upz-ico">${cloudUpIcon}</span>
+                    <b>Drag images here or <span>browse</span></b>
+                    <small>JPG, PNG or WebP · Multiple files allowed</small>
                     <input type="file" id="sale-file-input" multiple accept="image/*" style="display:none">
                 </div>
 
-                <div id="sale-img-preview-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:10px">
+                <div id="sale-img-preview-grid" class="nsf-thumbs" style="display:${SALE_IMAGES.length ? 'grid' : 'none'}">
                     ${renderImageThumbnails()}
                 </div>
-            </div>
-
-            <div class="panel pad" style="grid-column:1/-1;background:color-mix(in srgb,var(--acs) 25%,var(--sf))">
-                <h2>Automated Free Service Milestones (2 per Year)</h2>
-                <p class="mu">Calculated automatically based on the purchase date. Reminders will trigger via WhatsApp.</p>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:12px">
-                    <div class="panel pad" style="background:var(--sf)">
-                        <div style="display:flex;justify-content:space-between;align-items:center">
-                            <b>1st Free Service Milestone</b>
-                            <span class="b wa">3 to 5 Months</span>
-                        </div>
-                        <p style="margin:8px 0 4px">Scheduled Due Date: <b id="srv1-preview-date">${fd(srv1)}</b></p>
-                        <small class="mu">Target: 120 days post purchase. WhatsApp reminder triggers 14 days prior.</small>
-                    </div>
-
-                    <div class="panel pad" style="background:var(--sf)">
-                        <div style="display:flex;justify-content:space-between;align-items:center">
-                            <b>2nd Free Service Milestone</b>
-                            <span class="b wa">Before 11 Months</span>
-                        </div>
-                        <p style="margin:8px 0 4px">Scheduled Due Date: <b id="srv2-preview-date">${fd(srv2)}</b></p>
-                        <small class="mu">Target: 330 days post purchase. WhatsApp reminder triggers 14 days prior.</small>
-                    </div>
-                </div>
-            </div>
-
+            </section>
         </div>
 
-        <div class="sticky" style="margin-top:20px">
-            <button type="button" class="btn" data-act="nav" data-p="sales">Cancel</button>
-            <button type="button" class="btn pri" data-act="sale-save">${s ? 'Save Changes' : 'Record Sale & Schedule Services'}</button>
+        <section class="nsf-sched-card" style="margin-top:18px">
+            <div class="nsf-card-hd" style="margin-bottom:0">
+                <div class="nsf-card-t">${calCheckIcon}<h2>Free service schedule</h2></div>
+            </div>
+            <div class="nsf-sched-row">
+                <div class="nsf-step">
+                    <span class="nsf-step-num">1</span>
+                    <div>
+                        <small>First service</small>
+                        <b id="srv1-preview-date">${fdt(srv1)}</b>
+                    </div>
+                </div>
+                <span class="nsf-step-line" aria-hidden="true"></span>
+                <div class="nsf-step">
+                    <span class="nsf-step-num">2</span>
+                    <div>
+                        <small>Second service</small>
+                        <b id="srv2-preview-date">${fdt(srv2)}</b>
+                    </div>
+                </div>
+                <div class="nsf-sched-note">
+                    ${waSvg}
+                    <span>Reminders ${remindDays} days before each service</span>
+                </div>
+            </div>
+        </section>
+
+        <div class="nsf-footer" style="margin-top:18px">
+            <button type="button" class="mpd-btn mpd-btn-out" data-act="nav" data-p="sales">Cancel</button>
+            <button type="button" class="mpd-btn mpd-btn-pri" data-act="sale-save">${ic('check')} ${s ? 'Save changes' : 'Record sale & schedule services'}</button>
         </div>
     </form>
 </div>`;
@@ -2025,124 +2943,207 @@ function renderImageThumbnails() {
 }
 
 
+function sdSrvState(status, dt) {
+    if (status === 'Completed') return { cls: 'ok', pill: 'Completed', pillCls: 'ok' };
+    if (!dt) return { cls: '', pill: 'Upcoming', pillCls: 'up' };
+    const diff = smDaysDiff(dt);
+    if (diff < 0) return { cls: 'er', pill: `${Math.abs(diff)}d overdue`, pillCls: 'er' };
+    if (diff === 0) return { cls: 'er', pill: 'Due today', pillCls: 'er' };
+    if (diff <= 30) return { cls: 'wa', pill: `Due in ${diff} ${diff === 1 ? 'day' : 'days'}`, pillCls: 'wa' };
+    return { cls: '', pill: 'Upcoming', pillCls: 'up' };
+}
+
+function sdOpenSrvMenu(btn, saleId, type) {
+    const existing = $('#sm-row-menu');
+    if (existing) {
+        const same = existing.dataset.id === saleId + '-' + type;
+        existing.remove();
+        if (same) return;
+    }
+    const s = sale(saleId);
+    if (!s) return;
+    const isDone = (type === '1' ? s.srv1Status : s.srv2Status) === 'Completed';
+    const waSvg = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.01 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29z"/></svg>`;
+
+    const menu = document.createElement('div');
+    menu.id = 'sm-row-menu';
+    menu.className = 'sm-menu';
+    menu.dataset.id = saleId + '-' + type;
+    menu.innerHTML = `
+        <button type="button" class="wa" data-act="sd-srv-wa" data-id="${s.id}" data-type="${type}">${waSvg} Send reminder</button>
+        <button type="button" data-act="sd-srv-mark" data-id="${s.id}" data-type="${type}">${ic('check')} ${isDone ? 'Mark incomplete' : 'Mark complete'}</button>
+        <button type="button" data-act="nav" data-p="calendar">${ic('cal')} Open service calendar</button>
+    `;
+    document.body.appendChild(menu);
+    const r = btn.getBoundingClientRect();
+    const mw = 210;
+    const mh = menu.offsetHeight || 130;
+    menu.style.left = Math.max(12, Math.min(r.right - mw, innerWidth - mw - 12)) + 'px';
+    menu.style.top = (r.bottom + mh + 12 > innerHeight ? Math.max(12, r.top - mh - 6) : r.bottom + 6) + 'px';
+}
+
 function saleDetailPage(id) {
     const s = sale(id);
     if (!s) return nf('sales', 'Sale Record');
-    const c = cust(s.cid);
+    const c = cust(s.cid) || {};
     const p = S.products.find(x => x.id === s.pid) || { brand: s.brand, model: s.model, capacity: '1.5 Ton', star: '5 Star' };
     const cleanPhone = (s.custPhone || c.phone || '').replace(/\D/g, '');
+    const isInstalled = s.installDate && s.installDate <= D(0);
+    const doneCount = (s.srv1Status === 'Completed' ? 1 : 0) + (s.srv2Status === 'Completed' ? 1 : 0);
 
-    return `<div class="pg">
-    <nav class="bc mu">
-        <button class="lnk" data-act="nav" data-p="sales">Sales</button> / ${esc(s.id)}
-    </nav>
+    const st1 = sdSrvState(s.srv1Status, s.srv1Date);
+    const st2 = sdSrvState(s.srv2Status, s.srv2Date);
 
-    <div class="ph">
-        <div>
-            <h1>Sale ${esc(s.id)}</h1>
-            <p>Sold on ${fd(s.date)} · Shop: ${esc(s.shopName || S.set.store)}</p>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <a class="btn" href="https://wa.me/${cleanPhone}?text=${encodeURIComponent('Hello ' + s.custName + ', message from ' + S.set.store)}" target="_blank" rel="noopener">${ic('msg')} WhatsApp Customer</a>
-            <button class="btn" data-act="nav" data-p="invoices/${s.invId}">${ic('file')} View Invoice</button>
-            <button class="btn pri" data-act="nav" data-p="sales/edit/${s.id}">Edit Sale</button>
+    const waSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.01 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29z"/></svg>`;
+    const phoneSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
+    const pinSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`;
+    const acSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="9" rx="2"/><path d="M5.5 10.5h13M7.5 17c.8.8.8 1.8 0 2.5M12 17c.8.8.8 1.8 0 2.5M16.5 17c.8.8.8 1.8 0 2.5"/></svg>`;
+    const calCheckSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M16 2v4M8 2v4M3 9.5h18M9 15l2 2 4-4"/></svg>`;
+    const clipSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>`;
+    const noteSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z"/><path d="M15 3v6h6"/></svg>`;
+    const editSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`;
+    const copySvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+    const starSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>`;
+    const uploadSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>`;
+    const moreSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>`;
+
+    // Consolidate address cleanly without duplicating landmark
+    const baseAddr = (s.custAddress || c.address || '').trim();
+    const locStr = [s.custLocality || c.locality, 'Vadodara', s.custPincode || c.pincode].filter(Boolean).join(', ');
+    const imgs = s.images || [];
+
+    return `<div class="pg sd-page">
+    <div class="nsf-top">
+        <nav class="nsf-bc">
+            <button type="button" data-act="nav" data-p="sales">Sales</button>
+            <span>/</span>
+            <span>Sale details</span>
+        </nav>
+        <div class="cd-hd">
+            <div>
+                <div class="cd-title-grp">
+                    <h1>${esc(s.id)}</h1>
+                    <span class="cul-status ${isInstalled ? 'on' : 'off'}"${!isInstalled ? ' style="background:#FFF3E0;color:#B45309"' : ''}><i></i>${isInstalled ? 'Installed' : 'Pending'}</span>
+                </div>
+                <p class="pd-hd-sub">${esc(fdt(s.date))} &bull; ${esc(s.shopName || S.set.store)}</p>
+            </div>
+            <div class="cd-hd-acts">
+                <a class="cd-wa-hd" href="https://wa.me/${cleanPhone}?text=${encodeURIComponent('Hello ' + s.custName + ', message from ' + S.set.store)}" target="_blank" rel="noopener">${waSvg}<span>WhatsApp</span></a>
+                <button type="button" class="mpd-btn mpd-btn-out" data-act="nav" data-p="invoices/${s.invId}">${ic('file')} View invoice</button>
+                <button type="button" class="mpd-btn mpd-btn-pri" data-act="nav" data-p="sales/edit/${s.id}">${editSvg} Edit sale</button>
+            </div>
         </div>
     </div>
 
-    <div class="cw2">
-
-        <div style="display:flex;flex-direction:column;gap:20px">
-            <div class="panel pad">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-                    <h2>Customer Information</h2>
-                    <button class="btn sm" data-act="nav" data-p="customers/${s.cid}">Profile</button>
+    <div class="sd-grid">
+        <div class="sd-col">
+            <section class="sd-card">
+                <div class="sd-cust-hd">
+                    <div class="sd-cust-name">
+                        <span class="cd-av" style="width:40px;height:40px;font-size:14px">${esc(ini(s.custName))}</span>
+                        <b>${esc(s.custName)}</b>
+                    </div>
+                    <button type="button" class="pd-act-link" data-act="nav" data-p="customers/${s.cid}">View profile ↗</button>
                 </div>
-                <dl class="kv">
-                    <dt>Customer Name</dt>
-                    <dd><b>${esc(s.custName)}</b></dd>
-                    <dt>WhatsApp No.</dt>
-                    <dd><b>${esc(s.custPhone)}</b></dd>
-                    <dt>Alternate No.</dt>
-                    <dd>${esc(s.custAltPhone || '—')}</dd>
-                    <dt>Locality</dt>
-                    <dd>${esc(s.custLocality || '—')}</dd>
-                    <dt>Landmark</dt>
-                    <dd>${esc(s.custLandmark || '—')}</dd>
-                    <dt>Complete Address</dt>
-                    <dd>${esc(s.custAddress)}</dd>
-                    <dt>PIN Code</dt>
-                    <dd>${esc(s.custPincode || '—')}</dd>
-                </dl>
-            </div>
+                <div class="sd-contact-list">
+                    <div class="sd-contact-row wa">${waSvg}<span>${esc(s.custPhone || '—')}</span></div>
+                    ${s.custAltPhone ? `<div class="sd-contact-row alt">${phoneSvg}<span>${esc(s.custAltPhone)}<span class="sd-alt-tag">Alternate</span></span></div>` : ''}
+                    <div class="sd-contact-row pin">${pinSvg}<span>${esc(baseAddr || '—')}${locStr ? `<br><span class="mu">${esc(locStr)}</span>` : ''}</span></div>
+                </div>
+            </section>
 
-            <div class="panel pad">
-                <h2>AC Product Details (Zero Price Record)</h2>
-                <dl class="kv">
-                    <dt>Brand Name</dt>
-                    <dd><b>${esc(s.brand)}</b></dd>
-                    <dt>Model Number</dt>
-                    <dd><b>${esc(s.model)}</b></dd>
-                    <dt>Serial Number</dt>
-                    <dd><span class="tag-pill" style="font-weight:700">${esc(s.sn)}</span></dd>
-                    <dt>Capacity</dt>
-                    <dd>${esc(p.capacity || '1.5 Ton')}</dd>
-                    <dt>Star Rating</dt>
-                    <dd>${esc(p.star || '5 Star')}</dd>
-                    <dt>Installation Date</dt>
-                    <dd>${s.installDate ? fd(s.installDate) : '<span class="b wa">Pending</span>'}</dd>
-                    <dt>Shop Name</dt>
-                    <dd>${esc(s.shopName || S.set.store)}</dd>
+            <section class="sd-card">
+                <div class="sd-card-t">${acSvg}<h2>AC details</h2></div>
+                <h3 class="sd-ac-title">${esc(s.brand)} ${esc(s.model)}</h3>
+                <dl class="sd-kv">
+                    <div class="sd-kv-row"><dt>Serial number</dt><dd><span>${esc(s.sn)}</span><button type="button" class="pd-copy-btn" data-act="pd-copy-sn" data-sn="${esc(s.sn)}" title="Copy serial number" aria-label="Copy ${esc(s.sn)}">${copySvg}</button></dd></div>
+                    <div class="sd-kv-row"><dt>Capacity</dt><dd>${esc(String(p.capacity || '1.5 Ton').toLowerCase())}</dd></div>
+                    <div class="sd-kv-row"><dt>Energy rating</dt><dd><span class="acp-rating">${starSvg}<span>${esc(String(p.star || '5 Star').toLowerCase())}</span></span></dd></div>
+                    <div class="sd-kv-row"><dt>Installed on</dt><dd>${s.installDate ? esc(fdt(s.installDate)) : '<span style="color:#B45309">Pending</span>'}</dd></div>
                 </dl>
-            </div>
-
-            ${s.notes ? `<div class="panel pad"><h2>Internal Notes</h2><p class="mu">${esc(s.notes)}</p></div>` : ''}
+            </section>
         </div>
 
-        <div style="display:flex;flex-direction:column;gap:20px">
-            <div class="panel pad">
-                <h2>2 Free AC Services Schedule</h2>
-                <p class="mu" style="margin-bottom:14px">Company OEM technicians are dispatched for service visits.</p>
-
-                <div class="panel pad" style="margin-bottom:12px;background:color-mix(in srgb,var(--acs) 15%,var(--sf))">
-                    <div style="display:flex;justify-content:space-between;align-items:center">
-                        <b>1st Free Service (3 to 5 Months)</b>
-                        ${srvBadge(s.srv1Status, s.srv1Date)}
-                    </div>
-                    <p style="margin:8px 0 4px">Due Date: <b>${fdt(s.srv1Date)}</b></p>
-                    <p class="mu" style="font-size:12px">${s.srv1DoneDate ? 'Completed on ' + fd(s.srv1DoneDate) : 'Recommended between 90 to 150 days of purchase'}</p>
-                    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-                        <button class="btn sm" data-act="wa-remind" data-id="${s.id}" data-type="1">${ic('zap')} Send WhatsApp Reminder</button>
-                        <button class="btn sm" data-act="mark-srv" data-id="${s.id}" data-type="1">${s.srv1Status === 'Completed' ? 'Mark Incomplete' : 'Mark Completed'}</button>
-                    </div>
+        <div class="sd-col">
+            <section class="sd-card">
+                <div class="sd-card-hd">
+                    <div class="sd-card-t">${calCheckSvg}<h2>Free service schedule</h2></div>
+                    <span class="sd-progress-lbl">${doneCount} of 2 completed</span>
                 </div>
+                <p class="sd-srv-sub">Service visits are handled by the manufacturer's technicians.</p>
 
-                <div class="panel pad" style="background:color-mix(in srgb,var(--acs) 15%,var(--sf))">
-                    <div style="display:flex;justify-content:space-between;align-items:center">
-                        <b>2nd Free Service (Before 11 Months)</b>
-                        ${srvBadge(s.srv2Status, s.srv2Date)}
-                    </div>
-                    <p style="margin:8px 0 4px">Due Date: <b>${fdt(s.srv2Date)}</b></p>
-                    <p class="mu" style="font-size:12px">${s.srv2DoneDate ? 'Completed on ' + fd(s.srv2DoneDate) : 'Must be performed before 330 days of purchase'}</p>
-                    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-                        <button class="btn sm" data-act="wa-remind" data-id="${s.id}" data-type="2">${ic('zap')} Send WhatsApp Reminder</button>
-                        <button class="btn sm" data-act="mark-srv" data-id="${s.id}" data-type="2">${s.srv2Status === 'Completed' ? 'Mark Incomplete' : 'Mark Completed'}</button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="panel pad">
-                <h2>Uploaded Documents &amp; Photos</h2>
-                <p class="mu" style="margin-bottom:10px">Invoices, warranty cards, installation photos, and serial number plates.</p>
-                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px">
-                    ${(s.images && s.images.length > 0) ? s.images.map((img, idx) => `
-                        <div style="position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;border:1px solid var(--bd);background:var(--bg);cursor:pointer" data-act="img-lightbox-view" data-src="${encodeURIComponent(img)}">
-                            <img src="${img}" alt="Doc ${idx + 1}" style="width:100%;height:100%;object-fit:cover;display:block">
+                <div class="sd-timeline">
+                    <div class="sd-tl-item">
+                        <div class="sd-tl-rail">
+                            <span class="sd-tl-num${s.srv1Status === 'Completed' ? ' ok' : ''}">${s.srv1Status === 'Completed' ? '✓' : '1'}</span>
+                            <span class="sd-tl-line"></span>
                         </div>
-                    `).join('') : '<p class="mu" style="grid-column:1/-1">No documents uploaded for this sale.</p>'}
-                </div>
-            </div>
-        </div>
+                        <div class="sd-srv-card ${st1.cls}">
+                            <div>
+                                <div class="sd-srv-info-top">
+                                    <b>First free service</b>
+                                    <span class="sd-srv-pill ${st1.pillCls}">${esc(st1.pill)}</span>
+                                </div>
+                                <b class="sd-srv-date-lg">${esc(fdt(s.srv1Date))}</b>
+                                <span class="sd-srv-window">${s.srv1DoneDate ? 'Completed on ' + esc(fdt(s.srv1DoneDate)) : '3–5 months after purchase'}</span>
+                            </div>
+                            <div class="sd-srv-acts">
+                                <button type="button" class="mpd-wa-btn" data-act="wa-remind" data-id="${s.id}" data-type="1">${waSvg} Send reminder</button>
+                                <button type="button" class="sd-mark-btn" data-act="mark-srv" data-id="${s.id}" data-type="1">${ic('check')} ${s.srv1Status === 'Completed' ? 'Undo' : 'Mark complete'}</button>
+                            </div>
+                        </div>
+                    </div>
 
+                    <div class="sd-tl-item">
+                        <div class="sd-tl-rail">
+                            <span class="sd-tl-num${s.srv2Status === 'Completed' ? ' ok' : ''}">${s.srv2Status === 'Completed' ? '✓' : '2'}</span>
+                        </div>
+                        <div class="sd-srv-card ${st2.cls}">
+                            <div>
+                                <div class="sd-srv-info-top">
+                                    <b>Second free service</b>
+                                    <span class="sd-srv-pill ${st2.pillCls}">${esc(st2.pill)}</span>
+                                </div>
+                                <b class="sd-srv-date-lg">${esc(fdt(s.srv2Date))}</b>
+                                <span class="sd-srv-window">${s.srv2DoneDate ? 'Completed on ' + esc(fdt(s.srv2DoneDate)) : 'Before 11 months'}</span>
+                            </div>
+                            <div class="sd-srv-acts">
+                                <button type="button" class="sd-srv-more" data-act="sd-srv-more" data-id="${s.id}" data-type="2" aria-label="More service actions">${moreSvg}</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="sd-card">
+                <div class="sd-card-hd">
+                    <div class="sd-card-t">${clipSvg}<h2>Documents &amp; photos</h2></div>
+                    <button type="button" class="sd-upload-btn" data-act="sd-upload-trigger">${uploadSvg} Upload files</button>
+                    <input type="file" id="sd-file-input" data-sale-id="${esc(s.id)}" multiple accept="image/*" style="display:none">
+                </div>
+                ${imgs.length > 0
+                    ? `<div class="sd-docs-grid">${imgs.map((img, idx) => `<div class="sd-doc-thumb">
+                        <img src="${img}" alt="Doc ${idx + 1}" data-act="img-lightbox-view" data-src="${encodeURIComponent(img)}">
+                        <button type="button" class="sd-doc-del" data-act="sd-doc-del" data-id="${esc(s.id)}" data-idx="${idx}" title="Remove file">×</button>
+                    </div>`).join('')}</div>`
+                    : '<p class="sd-empty-line">No files yet. Add invoices, warranty cards or installation photos.</p>'}
+            </section>
+
+            <section class="sd-card">
+                <div class="sd-card-hd">
+                    <div class="sd-card-t">${noteSvg}<h2>Internal notes</h2></div>
+                    <button type="button" class="pd-act-link" data-act="sd-note-toggle">${s.notes ? 'Edit note' : '+ Add note'}</button>
+                </div>
+                <p class="sd-note-text" id="sd-note-view"${!s.notes ? ' style="color:var(--mu)"' : ''}>${s.notes ? esc(s.notes) : 'No internal notes added yet.'}</p>
+                <div class="sd-note-editor" id="sd-note-editor" style="display:none">
+                    <textarea id="sd-note-input" placeholder="Add a note for your team...">${esc(s.notes || '')}</textarea>
+                    <div class="sd-note-acts">
+                        <button type="button" class="btn sm" data-act="sd-note-cancel">Cancel</button>
+                        <button type="button" class="btn sm pri" data-act="sd-note-save" data-id="${esc(s.id)}">Save note</button>
+                    </div>
+                </div>
+            </section>
+        </div>
     </div>
 </div>`;
 }
@@ -2334,28 +3335,437 @@ function handleSaleSave() {
 }
 
 
+function nsfCloseAllDropdowns(except) {
+    document.querySelectorAll('.nsf-dd.open').forEach(dd => {
+        if (dd !== except) dd.classList.remove('open');
+    });
+}
+
+function nsfInitCustomSelects(scope) {
+    const root = scope || document;
+    const selects = [...root.querySelectorAll('select')].filter(s => !s.dataset.nsfEnhanced && !s.multiple);
+    if (!selects.length) return;
+
+    const chevSvg = `<svg class="nsf-dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
+    const chkSvg = `<svg class="nsf-dd-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
+
+    const SEARCHABLE_IDS = new Set([
+        'sale-cust-select', 'sale-prod-select', 'pf-brand-select',
+        'acp-brand-sel', 'cul-loc-sel', 'sm-branch-sel', 'inv-branch-sel'
+    ]);
+
+    selects.forEach(sel => {
+        sel.dataset.nsfEnhanced = '1';
+
+        const inSearchSel = !!sel.closest('.nsf-search-sel');
+        const inActDate = !!sel.closest('.act-date-wrap');
+        const inAcpWrap = !!sel.closest('.acp-sel-wrap');
+        const inAcpIco = !!sel.closest('.acp-sel-wrap.has-ico');
+        const inPfStar = !!sel.closest('.pf-star-sel');
+        const isToolbarCompact = sel.classList.contains('sm-sel') || sel.classList.contains('sc-sel') || sel.classList.contains('cul-loc-sel') || inActDate;
+        const isSmallHeight = sel.classList.contains('sc-sel');
+        const isFullInToolbar = inAcpWrap;
+        const isSearchable = SEARCHABLE_IDS.has(sel.id) || sel.options.length >= 8;
+
+        const getSub = opt => {
+            if (sel.id === 'sale-cust-select') {
+                const c = cust(opt.value);
+                return c ? [c.phone, c.locality].filter(Boolean).join(' · ') : '';
+            }
+            if (sel.id === 'sale-prod-select') {
+                return [opt.dataset.cap, opt.dataset.star, opt.dataset.inv].filter(Boolean).join(' · ');
+            }
+            return '';
+        };
+
+        const wrap = document.createElement('div');
+        const cls = ['nsf-dd'];
+        if (!inSearchSel && !inActDate && !inAcpIco && !inPfStar) cls.push('no-lead');
+        if (isToolbarCompact) cls.push('compact');
+        if (isSmallHeight) cls.push('h36');
+        if (isFullInToolbar) cls.push('h42');
+        if (inActDate) cls.push('in-act-date');
+        if (inAcpIco) cls.push('in-acp-ico');
+        if (inPfStar) cls.push('in-pf-star');
+        wrap.className = cls.join(' ');
+
+        const selOpt = sel.options[sel.selectedIndex] || sel.options[0];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'nsf-dd-btn';
+        btn.setAttribute('aria-haspopup', 'listbox');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.innerHTML = `<span class="nsf-dd-val">${esc(selOpt ? selOpt.textContent.trim() : 'Select')}</span>${chevSvg}`;
+
+        const menu = document.createElement('div');
+        menu.className = 'nsf-dd-menu';
+        menu.setAttribute('role', 'listbox');
+
+        let searchInput = null;
+        if (isSearchable) {
+            const sBox = document.createElement('div');
+            sBox.className = 'nsf-dd-search';
+            searchInput = document.createElement('input');
+            searchInput.type = 'text';
+            searchInput.placeholder = sel.id === 'sale-cust-select'
+                ? 'Search customer name or phone...'
+                : sel.id === 'sale-prod-select'
+                    ? 'Search brand or model...'
+                    : 'Search...';
+            sBox.appendChild(searchInput);
+            menu.appendChild(sBox);
+        }
+
+        const list = document.createElement('div');
+        list.className = 'nsf-dd-list';
+        menu.appendChild(list);
+
+        function renderOpts(q = '') {
+            const term = q.toLowerCase().trim();
+            const opts = [...sel.options].filter(opt => {
+                if (!term) return true;
+                return (opt.textContent + ' ' + getSub(opt)).toLowerCase().includes(term);
+            });
+            if (!opts.length) {
+                list.innerHTML = '<div class="nsf-dd-empty">No matches found</div>';
+                return;
+            }
+            list.innerHTML = opts.map(opt => {
+                const sub = getSub(opt);
+                const isOn = opt.value === sel.value;
+                return `<button type="button" class="nsf-dd-opt${isOn ? ' on' : ''}" data-val="${esc(opt.value)}" role="option" aria-selected="${isOn}">
+                    <span class="nsf-dd-opt-txt">
+                        <span class="nsf-dd-opt-lbl">${esc(opt.textContent.trim())}</span>
+                        ${sub ? `<span class="nsf-dd-opt-sub">${esc(sub)}</span>` : ''}
+                    </span>
+                    ${isOn ? chkSvg : ''}
+                </button>`;
+            }).join('');
+        }
+
+        renderOpts();
+
+        btn.addEventListener('click', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            const willOpen = !wrap.classList.contains('open');
+            nsfCloseAllDropdowns(willOpen ? wrap : null);
+            wrap.classList.toggle('open', willOpen);
+            btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            if (willOpen) {
+                // Flip popover to align right if near the right edge of the viewport
+                const br = btn.getBoundingClientRect();
+                wrap.classList.toggle('align-right', br.left + 210 > innerWidth - 16);
+                if (searchInput) {
+                    searchInput.value = '';
+                    renderOpts('');
+                    setTimeout(() => searchInput.focus(), 10);
+                }
+            }
+        });
+
+        if (searchInput) {
+            searchInput.addEventListener('click', e => e.stopPropagation());
+            searchInput.addEventListener('input', () => renderOpts(searchInput.value));
+        }
+
+        list.addEventListener('click', e => {
+            const item = e.target.closest('.nsf-dd-opt');
+            if (!item) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const val = item.dataset.val;
+            sel.value = val;
+            const active = sel.options[sel.selectedIndex];
+            const valEl = btn.querySelector('.nsf-dd-val');
+            if (valEl && active) valEl.textContent = active.textContent.trim();
+            renderOpts('');
+            wrap.classList.remove('open');
+            btn.setAttribute('aria-expanded', 'false');
+            sel.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+
+        sel.classList.add('nsf-dd-native');
+        sel.parentNode.insertBefore(wrap, sel);
+        wrap.appendChild(sel);
+        wrap.appendChild(btn);
+        wrap.appendChild(menu);
+    });
+}
+
+if (!window.__nsfDdBound) {
+    window.__nsfDdBound = true;
+    document.addEventListener('click', e => {
+        if (!e.target.closest('.nsf-dd')) nsfCloseAllDropdowns();
+    });
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') nsfCloseAllDropdowns();
+    });
+}
+
+
+let INV_TAB = 'all';
+let INV_Q = '';
+let INV_BRANCH = 'all';
+let INV_DATE = 'all';
+
+function invMonthKey(dateStr) {
+    return String(dateStr || '').slice(0, 7);
+}
+
+function invPrevMonthKey() {
+    const d = new Date();
+    d.setDate(1);
+    d.setMonth(d.getMonth() - 1);
+    return d.toISOString().slice(0, 7);
+}
+
+function invSrvBadge(status, dt) {
+    if (!dt) return '<span class="mu">—</span>';
+    if (status === 'Completed') return `<span class="inv-srv-pill ok">${esc(fdt(dt))}</span>`;
+    const diff = smDaysDiff(dt);
+    if (diff < 0) return `<span class="inv-srv-pill er">${esc(fdt(dt))}</span>`;
+    if (diff <= 30) return `<span class="inv-srv-pill wa">${esc(fdt(dt))}</span>`;
+    return `<span class="sm-srv-date">${esc(fdt(dt))}</span>`;
+}
+
+function invExportCsv() {
+    const rows = (S.invoices || []).map(inv => {
+        const c = cust(inv.cid) || {};
+        return [
+            inv.id,
+            inv.date,
+            c.name || '',
+            c.phone || '',
+            inv.brand + ' ' + inv.model,
+            inv.sn || '',
+            smShortBranch(inv.shopName || S.set.store),
+            inv.srv1Date || '',
+            inv.srv2Date || '',
+            'Delivered'
+        ];
+    });
+    const header = ['Invoice ID', 'Issue Date', 'Customer', 'Phone', 'AC Model', 'Serial Number', 'Branch', '1st Service', '2nd Service', 'Delivery Status'];
+    const csv = [header, ...rows]
+        .map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'mobile-point-invoices-' + D(0) + '.csv';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('Invoice list exported to CSV', 'ok');
+}
+
+function invOpenMenu(btn, invId) {
+    const existing = $('#sm-row-menu');
+    if (existing) {
+        const same = existing.dataset.id === 'inv-' + invId;
+        existing.remove();
+        if (same) return;
+    }
+    const inv = (S.invoices || []).find(x => x.id === invId);
+    if (!inv) return;
+
+    const eyeSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    const printSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>`;
+    const waSvg = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.01 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29z"/></svg>`;
+    const shieldSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`;
+    const bagSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg>`;
+    const userSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>`;
+
+    const menu = document.createElement('div');
+    menu.id = 'sm-row-menu';
+    menu.className = 'sm-menu';
+    menu.dataset.id = 'inv-' + invId;
+    menu.innerHTML = `
+        <button type="button" data-act="inv-act" data-op="view" data-id="${esc(inv.id)}">${eyeSvg} View invoice</button>
+        <button type="button" data-act="inv-act" data-op="print" data-id="${esc(inv.id)}">${printSvg} Print invoice</button>
+        <button type="button" class="wa" data-act="inv-act" data-op="wa" data-id="${esc(inv.id)}">${waSvg} Share via WhatsApp</button>
+        <button type="button" data-act="inv-act" data-op="warranty" data-id="${esc(inv.id)}">${shieldSvg} Warranty certificate</button>
+        <div class="sm-menu-div"></div>
+        <button type="button" data-act="inv-act" data-op="sale" data-id="${esc(inv.id)}">${bagSvg} View associated sale</button>
+        <button type="button" data-act="inv-act" data-op="cust" data-id="${esc(inv.id)}">${userSvg} View customer profile</button>
+    `;
+    document.body.appendChild(menu);
+    const r = btn.getBoundingClientRect();
+    const mw = 228;
+    const mh = menu.offsetHeight || 270;
+    menu.style.left = Math.max(12, Math.min(r.right - mw, innerWidth - mw - 12)) + 'px';
+    menu.style.top = (r.bottom + mh + 12 > innerHeight ? Math.max(12, r.top - mh - 6) : r.bottom + 6) + 'px';
+}
+
+function invoicesListPage() {
+    const allInvs = S.invoices || [];
+    const thisMonth = D(0).slice(0, 7);
+    const lastMonth = invPrevMonthKey();
+
+    const thisMonthCnt = allInvs.filter(i => invMonthKey(i.date) === thisMonth).length;
+    const lastMonthCnt = allInvs.filter(i => invMonthKey(i.date) === lastMonth).length;
+    const branches = [...new Set(allInvs.map(i => smShortBranch(i.shopName || S.set.store)).filter(Boolean))].sort();
+
+    let rows = [...allInvs];
+    if (INV_TAB === 'this') rows = rows.filter(i => invMonthKey(i.date) === thisMonth);
+    else if (INV_TAB === 'last') rows = rows.filter(i => invMonthKey(i.date) === lastMonth);
+
+    if (INV_DATE === '30d') rows = rows.filter(i => Math.abs(smDaysDiff(i.date)) <= 30);
+    else if (INV_DATE === '90d') rows = rows.filter(i => Math.abs(smDaysDiff(i.date)) <= 90);
+    else if (INV_DATE === 'year') rows = rows.filter(i => (i.date || '').startsWith(D(0).slice(0, 4)));
+
+    if (INV_BRANCH !== 'all') rows = rows.filter(i => smShortBranch(i.shopName || S.set.store) === INV_BRANCH);
+
+    const term = INV_Q.toLowerCase().trim();
+    if (term) {
+        rows = rows.filter(inv => {
+            const c = cust(inv.cid) || {};
+            return [inv.id, inv.saleId, c.name, c.phone, inv.brand, inv.model, inv.sn, inv.shopName].join(' ').toLowerCase().includes(term);
+        });
+    }
+
+    rows.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.id || '').localeCompare(a.id || ''));
+
+    const receiptSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2-3-2Z"/><path d="M8 9h8M8 13h6"/></svg>`;
+    const calSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M16 2v4M8 2v4M3 9.5h18"/></svg>`;
+    const dlSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>`;
+    const ticksSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg>`;
+    const moreSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>`;
+
+    const tabs = [
+        { id: 'all', label: 'All invoices', cnt: allInvs.length },
+        { id: 'this', label: 'This month', cnt: thisMonthCnt },
+        { id: 'last', label: 'Last month', cnt: lastMonthCnt }
+    ];
+
+    return `<div class="pg sm-page">
+    <div class="ntp-hd">
+        <div class="ntp-hd-left">
+            <span class="ntp-hd-ico">${receiptSvg}</span>
+            <div>
+                <h1>Invoices</h1>
+                <p>Tax invoices and complimentary service certificates</p>
+            </div>
+        </div>
+        <div class="sm-hd-acts">
+            <div class="act-date-wrap">
+                <span class="act-date-ico">${calSvg}</span>
+                <select id="inv-date-sel" aria-label="Filter by date range">
+                    <option value="all"${INV_DATE === 'all' ? ' selected' : ''}>Date range</option>
+                    <option value="30d"${INV_DATE === '30d' ? ' selected' : ''}>Last 30 days</option>
+                    <option value="90d"${INV_DATE === '90d' ? ' selected' : ''}>Last 90 days</option>
+                    <option value="year"${INV_DATE === 'year' ? ' selected' : ''}>This year</option>
+                </select>
+            </div>
+            <button type="button" class="mpd-btn mpd-btn-pri" data-act="inv-export">${dlSvg} Export list</button>
+        </div>
+    </div>
+
+    <div class="acp-card">
+        <div class="cul-toolbar">
+            <div class="ntp-tabs" role="tablist">
+                ${tabs.map(t => `<button type="button" class="ntp-tab${INV_TAB === t.id ? ' on' : ''}" data-act="inv-tab" data-v="${t.id}" role="tab" aria-selected="${INV_TAB === t.id}">
+                    <span>${t.label}</span>
+                    <span class="ntp-tab-cnt">${t.cnt}</span>
+                </button>`).join('')}
+            </div>
+            <div class="cul-tools-right">
+                <div class="cul-search" style="width:290px">
+                    ${ic('search')}
+                    <input id="inv-search-input" type="text" placeholder="Search invoice, customer or serial" value="${esc(INV_Q)}" aria-label="Search invoices">
+                </div>
+                <select id="inv-branch-sel" class="cul-loc-sel" aria-label="Filter by branch">
+                    <option value="all"${INV_BRANCH === 'all' ? ' selected' : ''}>All branches</option>
+                    ${branches.map(b => `<option value="${esc(b)}"${INV_BRANCH === b ? ' selected' : ''}>${esc(b)}</option>`).join('')}
+                </select>
+            </div>
+        </div>
+
+        <div class="sm-tbl-wrap">
+            <table class="sm-tbl inv-tbl">
+                <thead>
+                    <tr>
+                        <th>Invoice ↓</th>
+                        <th>Customer</th>
+                        <th>AC model &amp; serial</th>
+                        <th>Branch</th>
+                        <th>1st service</th>
+                        <th>2nd service</th>
+                        <th>Delivery</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${rows.map(inv => {
+                        const c = cust(inv.cid) || {};
+                        const s = (S.sales || []).find(x => x.id === inv.saleId) || {};
+                        return `<tr data-act="nav" data-p="invoices/${inv.id}">
+                            <td data-label="Invoice">
+                                <span class="sm-id-link">${esc(inv.id)}</span>
+                                <span class="sm-sub">${esc(fdt(inv.date))}</span>
+                            </td>
+                            <td data-label="Customer">
+                                <b class="sm-pri">${esc(c.name || s.custName || '—')}</b>
+                                <span class="sm-sub">${esc(c.phone || s.custPhone || '—')}</span>
+                            </td>
+                            <td data-label="AC model & serial">
+                                <b class="sm-pri">${esc(inv.brand)} ${esc(inv.model)}</b>
+                                <span class="sm-sub">${esc(inv.sn || '—')}</span>
+                            </td>
+                            <td data-label="Branch">${esc(smShortBranch(inv.shopName || S.set.store))}</td>
+                            <td data-label="1st service">${invSrvBadge(s.srv1Status, inv.srv1Date || s.srv1Date)}</td>
+                            <td data-label="2nd service">${invSrvBadge(s.srv2Status, inv.srv2Date || s.srv2Date)}</td>
+                            <td data-label="Delivery">
+                                <span class="inv-deliv-pill">${ticksSvg}<span>Delivered</span></span>
+                            </td>
+                            <td data-label="Actions" onclick="event.stopPropagation()">
+                                <span class="inv-acts-cell">
+                                    <button type="button" class="inv-dl-btn" data-act="inv-act" data-op="print" data-id="${esc(inv.id)}" title="Download PDF / Print" aria-label="Download ${esc(inv.id)}">${dlSvg}</button>
+                                    <button type="button" class="sm-more-btn" data-act="inv-more" data-id="${esc(inv.id)}" aria-label="More actions">${moreSvg}</button>
+                                </span>
+                            </td>
+                        </tr>`;
+                    }).join('') || `<tr><td colspan="8" class="empty" style="padding:36px 16px">No invoices matching these filters.</td></tr>`}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>`;
+}
+
 function invPage(id) {
     const inv = S.invoices.find(x => x.id === id);
     if (!inv) return nf('invoices', 'Invoice');
     const s = S.sales.find(x => x.id === inv.saleId) || {};
     const c = cust(inv.cid);
+    const isInstalled = s.installDate && s.installDate <= D(0);
+    const cleanPhone = (c.phone || s.custPhone || '').replace(/\D/g, '');
+    const waText = `Hello ${c.name || ''}, thank you for choosing ${S.set.store}. Your invoice ref is ${inv.id} for ${inv.brand} ${inv.model} (S/N: ${inv.sn}).`;
 
-    return `<div class="pg">
-    <nav class="bc mu">
-        <button class="lnk" data-act="nav" data-p="invoices">Invoices</button> / ${esc(inv.id)}
-    </nav>
-    <div class="ph">
-        <div>
-            <h1>Invoice ${esc(inv.id)}</h1>
-            <p>Date: ${fd(inv.date)} · Linked Sale: ${esc(inv.saleId || '—')}</p>
-        </div>
-        <div style="display:flex;gap:8px">
-            <button class="btn" onclick="window.print()">Print / PDF</button>
-            ${inv.saleId ? `<button class="btn pri" data-act="nav" data-p="sales/${inv.saleId}">View Sale Record</button>` : ''}
+    const printSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>`;
+    const dlSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>`;
+    const receiptSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2-3-2Z"/><path d="M8 9h8M8 13h6"/></svg>`;
+    const waSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.01 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29z"/></svg>`;
+    const infoSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>`;
+
+    return `<div class="pg invd-page">
+    <div class="nsf-top invd-top">
+        <nav class="nsf-bc">
+            <button type="button" data-act="nav" data-p="invoices">Invoices</button>
+            <span>/</span>
+            <span>${esc(inv.id)}</span>
+        </nav>
+        <div class="invd-hd">
+            <h1>Document preview</h1>
+            <div class="invd-hd-acts">
+                <button type="button" class="mpd-btn mpd-btn-out" onclick="window.print()">${printSvg} Print</button>
+                <button type="button" class="mpd-btn mpd-btn-pri" onclick="window.print()">${dlSvg} Download PDF</button>
+            </div>
         </div>
     </div>
 
-    <div class="doc panel pad" style="max-width:850px;margin:0 auto;background:#fff;color:#111">
+    <div class="invd-grid">
+        <div class="invd-doc-wrap">
+            <div class="doc panel pad" style="max-width:850px;margin:0 auto;background:#fff;color:#111">
         <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;border-bottom:2px solid #e5e7eb;padding-bottom:18px;margin-bottom:18px">
             <div>
                 <h2 style="font-size:24px;font-weight:700;color:#0284c7;margin:0 0 4px">${esc(S.set.store)}</h2>
@@ -2444,6 +3854,34 @@ function invPage(id) {
                 <div style="border-top:1px solid #d1d5db;padding-top:4px;width:160px">Authorized Signatory</div>
             </div>
         </div>
+            </div>
+        </div>
+
+        <aside class="invd-side">
+            <div class="invd-side-card">
+                <div class="invd-side-t">${receiptSvg}<h2>Sale details</h2></div>
+                <dl class="invd-kv">
+                    <div class="invd-kv-row"><dt>Sale ID</dt><dd>${esc(inv.saleId || '—')}</dd></div>
+                    <div class="invd-kv-row"><dt>Payment mode</dt><dd>${esc(inv.pay || 'UPI')}</dd></div>
+                    <div class="invd-kv-row"><dt>Installation</dt><dd><span class="cul-status ${isInstalled ? 'on' : 'off'}"${!isInstalled ? ' style="background:#FFF3E0;color:#B45309"' : ''}><i></i>${isInstalled ? 'Installed' : 'Pending'}</span></dd></div>
+                </dl>
+                ${inv.saleId ? `<button type="button" class="invd-view-btn" data-act="nav" data-p="sales/${inv.saleId}">View sale <span aria-hidden="true">↗</span></button>` : ''}
+            </div>
+
+            <div class="invd-side-card">
+                <div class="invd-side-t"><h2>Share with customer</h2></div>
+                <div class="invd-cust-row">
+                    <span class="cd-av" style="width:42px;height:42px;font-size:14px">${esc(ini(c.name))}</span>
+                    <div>
+                        <b>${esc(c.name || '—')}</b>
+                        <small>${esc(c.phone || '—')}</small>
+                    </div>
+                </div>
+                ${cleanPhone ? `<a class="invd-wa-btn" href="https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener">${waSvg}<span>Share on WhatsApp</span></a>` : ''}
+            </div>
+
+            <div class="invd-print-hint">${infoSvg}<span>Only the document on the left will print.</span></div>
+        </aside>
     </div>
 </div>`;
 }
@@ -2451,8 +3889,18 @@ function invPage(id) {
 
 let CV = 'month';
 let CD = D(0);
-
 let CAL_FILTER = 'all';
+let CAL_TYPE = 'all';
+let CAL_STATUS = 'all';
+let CAL_Q = '';
+
+function scWaIcon() {
+    return `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.01 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29z"/></svg>`;
+}
+
+function scDaysDiff(d, base) {
+    return Math.round((new Date(d + 'T00:00:00Z') - new Date(base + 'T00:00:00Z')) / 864e5);
+}
 
 function calendar() {
     const t0 = D(0);
@@ -2462,36 +3910,41 @@ function calendar() {
     const ms = `${y}-${String(mo + 1).padStart(2, '0')}`;
     const L = (d, o) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-IN', { timeZone: 'UTC', ...o });
 
+    // Sync legacy CAL_FILTER if triggered from dashboard KPIs
+    if (CAL_FILTER === 'pending') { CAL_STATUS = 'pending'; CAL_TYPE = 'all'; CAL_FILTER = 'all'; }
+    else if (CAL_FILTER === 'completed') { CAL_STATUS = 'completed'; CAL_TYPE = 'all'; CAL_FILTER = 'all'; }
+    else if (['install', 'srv1', 'srv2'].includes(CAL_FILTER)) { CAL_TYPE = CAL_FILTER; CAL_FILTER = 'all'; }
+
     const allEvents = [];
-    S.sales.forEach(s => {
-        const c = cust(s.cid);
+    (S.sales || []).forEach(s => {
+        const c = cust(s.cid) || {};
         if (s.installDate) {
             allEvents.push({
                 id: s.id + '-inst',
                 saleId: s.id,
                 cid: s.cid,
-                custName: c.name,
-                title: 'AC Installation · ' + s.brand + ' ' + s.model,
+                custName: c.name || s.custName,
+                custPhone: c.phone || s.custPhone || '',
                 brand: s.brand,
                 model: s.model,
                 sn: s.sn,
                 date: s.installDate,
-                type: 'Installation',
+                shortType: 'Installation',
                 cat: 'install',
-                status: s.installDate <= t0 ? 'Completed' : 'Upcoming'
+                status: s.installDate <= t0 ? 'Completed' : 'Pending'
             });
         }
         allEvents.push({
             id: s.id + '-srv1',
             saleId: s.id,
             cid: s.cid,
-            custName: c.name,
-            title: '1st Free Service · ' + s.brand + ' ' + s.model,
+            custName: c.name || s.custName,
+            custPhone: c.phone || s.custPhone || '',
             brand: s.brand,
             model: s.model,
             sn: s.sn,
             date: s.srv1Date,
-            type: '1st Free Service (3-5 Mo)',
+            shortType: 'First service',
             cat: 'srv1',
             status: s.srv1Status
         });
@@ -2499,255 +3952,298 @@ function calendar() {
             id: s.id + '-srv2',
             saleId: s.id,
             cid: s.cid,
-            custName: c.name,
-            title: '2nd Free Service · ' + s.brand + ' ' + s.model,
+            custName: c.name || s.custName,
+            custPhone: c.phone || s.custPhone || '',
             brand: s.brand,
             model: s.model,
             sn: s.sn,
             date: s.srv2Date,
-            type: '2nd Free Service (<11 Mo)',
+            shortType: 'Second service',
             cat: 'srv2',
             status: s.srv2Status
         });
     });
 
-    let filteredEvents = allEvents;
-    if (CAL_FILTER === 'srv1') filteredEvents = allEvents.filter(e => e.cat === 'srv1');
-    else if (CAL_FILTER === 'srv2') filteredEvents = allEvents.filter(e => e.cat === 'srv2');
-    else if (CAL_FILTER === 'install') filteredEvents = allEvents.filter(e => e.cat === 'install');
-    else if (CAL_FILTER === 'pending') filteredEvents = allEvents.filter(e => e.status !== 'Completed');
-    else if (CAL_FILTER === 'completed') filteredEvents = allEvents.filter(e => e.status === 'Completed');
+    const term = CAL_Q.toLowerCase().trim();
+    const filteredEvents = allEvents.filter(e => {
+        if (CAL_TYPE !== 'all' && e.cat !== CAL_TYPE) return false;
+        if (CAL_STATUS === 'pending' && e.status === 'Completed') return false;
+        if (CAL_STATUS === 'completed' && e.status !== 'Completed') return false;
+        if (term && !`${e.custName} ${e.brand} ${e.model} ${e.sn} ${e.shortType}`.toLowerCase().includes(term)) return false;
+        return true;
+    }).sort((a, b) => a.date > b.date ? 1 : -1);
 
-    const evf = d => filteredEvents.filter(e => e.date === d);
-
-    const evPill = e => {
-        const isDone = e.status === 'Completed';
-        const isOd = !isDone && e.date < t0;
-        const isDueSoon = !isDone && !isOd && e.date <= cdd(t0, 30);
-        const cls = isDone ? 'ok' : isOd ? 'er' : isDueSoon ? 'wa' : 'ac';
-        const label = e.cat === 'install' ? 'Install' : e.cat === 'srv1' ? '1st Srv' : '2nd Srv';
-        return `<div class="ev ${cls}" data-act="nav" data-p="sales/${e.saleId}" tabindex="0" title="${esc(e.custName)} · ${esc(e.title)} (${fd(e.date)}) · OEM technician dispatched directly by brand">
-            <i></i>
-            <span>${esc(e.custName)}</span>
-            <em>${esc(label)} · ${esc(e.brand)}</em>
-        </div>`;
+    const clsOf = e => {
+        if (e.status === 'Completed') return 'ok';
+        if (e.date < t0) return 'er';
+        if (e.date <= cdd(t0, 30)) return 'wa';
+        return 'ac';
     };
 
-    const cell = (d, o = {}) => {
-        const evs = evf(d);
-        const isWe = dow(d) >= 5;
-        const isToday = d === t0;
-        const isOut = o.out;
-        const max = o.max || 99;
-
-        return `<div class="cd${isToday ? ' today' : ''}${isOut ? ' out' : ''}${isWe && !isOut ? ' we' : ''}" data-date="${d}" data-cday="${d}" style="min-height:${o.min || 110}px">
-            <div class="ch">
-                <button type="button" class="dn" data-act="cal-day" data-d="${d}" aria-label="Open ${L(d, { day: 'numeric', month: 'long' })}">${+d.slice(8)}</button>
-                ${o.w ? `<span class="wd">${L(d, { weekday: 'long' })}</span>` : ''}
-                ${evs.length ? `<span class="cn" title="${evs.length} milestone${evs.length === 1 ? '' : 's'}">${evs.length}</span>` : ''}
-            </div>
-            <div class="ev-list">
-                ${evs.slice(0, max).map(evPill).join('')}
-                ${evs.length > max ? `<button type="button" class="mr" data-act="cal-day" data-d="${d}">+${evs.length - max} more</button>` : ''}
-            </div>
-            ${evs.length ? `<div class="ev-dots">
-                ${evs.slice(0, 3).map(e => {
-                    const isDone = e.status === 'Completed';
-                    const isOd = !isDone && e.date < t0;
-                    const isDueSoon = !isDone && !isOd && e.date <= cdd(t0, 30);
-                    const dotCls = isDone ? 'ok' : isOd ? 'er' : isDueSoon ? 'wa' : '';
-                    return `<i class="${dotCls}"></i>`;
-                }).join('')}
-                ${evs.length > 3 ? `<small>+${evs.length - 3}</small>` : ''}
-            </div>` : ''}
-        </div>`;
+    const statusLabel = e => {
+        if (e.status === 'Completed') return 'Completed';
+        if (e.date < t0) return 'Overdue';
+        return 'Pending';
     };
 
-    let title, cnt, body;
-    const WK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    const monthEvs = allEvents.filter(e => e.date.startsWith(ms));
-    const firstDay = `${y}-${String(mo + 1).padStart(2, '0')}-01`;
+    const waUrl = e => {
+        const ph = (e.custPhone || '').replace(/\D/g, '');
+        if (!ph) return '#';
+        const txt = `Hello ${e.custName}, reminder from ${S.set.store} regarding your ${e.shortType} for ${e.brand} ${e.model} scheduled on ${fdt(e.date)}.`;
+        return 'https://wa.me/' + ph + '?text=' + encodeURIComponent(txt);
+    };
+
+    // Month overview stats (from current displayed month)
+    const monthEvents = allEvents.filter(e => (e.date || '').startsWith(ms));
+    const mTotal = monthEvents.length;
+    const mDone = monthEvents.filter(e => e.status === 'Completed').length;
+    const mPending = mTotal - mDone;
+    const monthName = L(ms + '-01', { month: 'long' });
+
+    // Up next events (upcoming incomplete)
+    const upNext = allEvents
+        .filter(e => e.status !== 'Completed' && e.date >= t0)
+        .sort((a, b) => a.date > b.date ? 1 : -1)
+        .slice(0, 3);
+    const todayHasEvents = allEvents.some(e => e.date === t0);
+
+    // Period title & view body
+    let periodTitle = L(ms + '-01', { month: 'long', year: 'numeric' });
+    let periodBadge = '';
+    let mainViewHtml = '';
 
     if (CV === 'month') {
-        const s0 = cdd(firstDay, -dow(firstDay));
-        const dim = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate();
-        const wks = Math.ceil((dow(firstDay) + dim) / 7);
-        title = L(firstDay, { month: 'long', year: 'numeric' });
-        cnt = filteredEvents.filter(e => e.date.startsWith(ms)).length;
+        const firstDay = ms + '-01';
+        const startOffset = dow(firstDay);
+        const gridStart = cdd(firstDay, -startOffset);
+        const daysInMonth = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate();
+        const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
 
-        let gridCells = '';
-        for (let i = 0; i < wks * 7; i++) {
-            const d = cdd(s0, i);
-            gridCells += cell(d, { min: 115, max: 3, out: !d.startsWith(ms) });
+        const cells = [];
+        for (let i = 0; i < totalCells; i++) {
+            const d = cdd(gridStart, i);
+            const isOut = !d.startsWith(ms);
+            const isToday = d === t0;
+            const dayNum = +d.slice(8, 10);
+            const evs = filteredEvents.filter(e => e.date === d);
+            cells.push(`<div class="sc-cell${isOut ? ' out' : ''}${isToday ? ' today' : ''}" data-act="cal-day" data-d="${d}">
+                <span class="sc-day-num">${dayNum}</span>
+                ${evs.map(e => {
+                    const cls = clsOf(e);
+                    const sub = e.status === 'Completed' && e.cat === 'install' ? '✓ Installed' : (e.status === 'Completed' ? '✓ Done' : e.shortType);
+                    return `<div class="sc-pill ${cls}" data-act="nav" data-p="sales/${e.saleId}" onclick="event.stopPropagation()" title="${esc(e.custName)} · ${esc(e.shortType)} · ${esc(e.brand)} ${esc(e.model)}">
+                        <b>${esc(e.custName)}</b>
+                        <span>${esc(sub)}</span>
+                    </div>`;
+                }).join('')}
+            </div>`);
         }
-        body = `<div class="cal-g">${WK.map(d => `<div class="cal-h">${d}</div>`).join('')}${gridCells}</div>`;
-    } else if (CV === 'week') {
-        const w0 = cdd(CD, -dow(CD));
-        const ds = [...Array(7)].map((_, i) => cdd(w0, i));
-        title = L(ds[0], { day: 'numeric', month: 'short' }) + ' – ' + L(ds[6], { day: 'numeric', month: 'short', year: 'numeric' });
-        cnt = ds.reduce((s, d) => s + evf(d).length, 0);
-        body = `<div class="cal-g wk">${ds.map(d => `<div class="cal-h">${L(d, { weekday: 'short' })}</div>`).join('')}${ds.map(d => cell(d, { min: 240, w: 1 })).join('')}</div>`;
-    } else if (CV === 'day') {
-        const dayEvs = evf(CD);
-        title = L(CD, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-        cnt = dayEvs.length;
-        body = `<div style="padding:16px">
-            <div class="dv-h">
-                <b>All AC Service Milestones for this Day</b>
-                <span class="b">${cnt} event${cnt === 1 ? '' : 's'}</span>
-            </div>
-            ${dayEvs.map(e => `
-                <div class="li" data-act="nav" data-p="sales/${e.saleId}" tabindex="0" style="cursor:pointer;padding:12px 14px">
-                    <div>
-                        <b><span class="mu" style="font-weight:500">Customer: </span>${esc(e.custName)}</b>
-                        <small style="display:block;margin-top:2px">${esc(e.title)} · S/N: ${esc(e.sn)}</small>
-                        <small class="mu">Service Date: ${fd(e.date)} · OEM technician dispatched directly by brand</small>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:8px">
-                        ${srvBadge(e.status, e.date)}
-                        <button class="btn sm" data-act="wa-remind" data-id="${e.saleId}" data-type="${e.cat === 'srv2' ? '2' : '1'}">WhatsApp</button>
-                    </div>
-                </div>
-            `).join('') || '<div class="empty">No AC service milestones scheduled on this date</div>'}
-        </div>`;
-    } else {
-        title = L(CD, { month: 'long', year: 'numeric' });
-        const agEvs = filteredEvents.filter(e => e.date.startsWith(ms)).sort((p, q) => p.date > q.date ? 1 : -1);
-        cnt = agEvs.length;
-        const g = {};
-        agEvs.forEach(e => (g[e.date] = g[e.date] || []).push(e));
 
-        body = Object.keys(g).map(d => `
-            <div class="ag">
-                <div class="agd${d === t0 ? ' t' : ''}">
-                    <b>${+d.slice(8)}</b>
-                    <span>${L(d, { weekday: 'short', month: 'short' })}</span>
-                </div>
-                <div class="ag-items">
-                    ${g[d].map(e => `
-                        <div class="li" data-act="nav" data-p="sales/${e.saleId}" tabindex="0" style="cursor:pointer">
-                            <div>
-                                <b><span class="mu" style="font-weight:500">Customer: </span>${esc(e.custName)}</b>
-                                <small style="display:block">${esc(e.title)}</small>
-                                <small class="mu">${esc(e.type)}</small>
-                            </div>
-                            <div style="display:flex;align-items:center;gap:8px">
-                                ${srvBadge(e.status, e.date)}
-                                <button class="btn sm" data-act="wa-remind" data-id="${e.saleId}" data-type="${e.cat === 'srv2' ? '2' : '1'}">WhatsApp</button>
-                            </div>
-                        </div>
-                    `).join('')}
-                </div>
+        mainViewHtml = `
+            <div class="sc-month-hd">
+                ${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<div>${d}</div>`).join('')}
             </div>
-        `).join('') || '<div class="empty">No service milestones this month matching filter</div>';
+            <div class="sc-month-grid">${cells.join('')}</div>
+            <div class="sc-legend">
+                <span><i style="background:#16A34A"></i>Completed</span>
+                <span><i style="background:#4F46E5"></i>Upcoming</span>
+                <span><i style="background:#F59E0B"></i>Due soon</span>
+                <span><i style="background:#DC2626"></i>Overdue</span>
+            </div>`;
+    } else if (CV === 'week') {
+        const weekStart = cdd(CD, -dow(CD));
+        const weekDays = Array.from({ length: 7 }, (_, i) => cdd(weekStart, i));
+        const weekEvs = filteredEvents.filter(e => weekDays.includes(e.date));
+        periodTitle = `${L(weekDays[0], { day: 'numeric', month: 'short' })} – ${L(weekDays[6], { day: 'numeric', month: 'short' })}`;
+        periodBadge = `${weekEvs.length} ${weekEvs.length === 1 ? 'event' : 'events'}`;
+
+        mainViewHtml = `
+            <div class="sc-week-strip">
+                ${weekDays.map(d => {
+                    const isToday = d === t0;
+                    const dayEvs = filteredEvents.filter(e => e.date === d);
+                    const dotColor = dayEvs.length
+                        ? (dayEvs.some(e => clsOf(e) === 'er') ? '#DC2626' : dayEvs.some(e => clsOf(e) === 'wa') ? '#F59E0B' : dayEvs.some(e => clsOf(e) === 'ok') ? '#16A34A' : '#4F46E5')
+                        : '';
+                    return `<div class="sc-week-day${isToday ? ' today' : ''}" data-act="cal-day" data-d="${d}">
+                        <small>${L(d, { weekday: 'short' })}</small>
+                        <span class="sc-week-num-row">
+                            <span class="sc-day-num" style="${isToday ? 'background:var(--ac);color:#fff' : ''}">${+d.slice(8, 10)}</span>
+                            ${dotColor ? `<span class="sc-week-dot" style="background:${dotColor}"></span>` : ''}
+                        </span>
+                    </div>`;
+                }).join('')}
+            </div>
+            <div class="sc-week-list">
+                ${weekEvs.map(e => {
+                    const cls = clsOf(e);
+                    const stLbl = statusLabel(e);
+                    return `<div class="sc-ev-row" data-act="nav" data-p="sales/${e.saleId}">
+                        <span class="sc-ev-ico ${cls}">${e.cat === 'install' ? ic('wrench') : ic('cal')}</span>
+                        <span class="sc-ev-date">${L(e.date, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+                        <div class="sc-ev-info">
+                            <b>${esc(e.custName)}</b>
+                            <small>${esc(e.shortType)} &bull; ${esc(e.brand)} ${esc(e.model)}</small>
+                        </div>
+                        <span class="sm-srv-badge ${cls === 'ac' ? 'ok' : cls}" style="${cls === 'ac' ? 'background:var(--acs);color:var(--ac)' : ''}"><b>${esc(stLbl)}</b></span>
+                        <a class="mpd-wa-btn" href="${waUrl(e)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${scWaIcon()} Message</a>
+                    </div>`;
+                }).join('') || '<div class="empty" style="padding:28px 16px">No visits scheduled this week.</div>'}
+            </div>`;
+    } else if (CV === 'day') {
+        const dayEvs = filteredEvents.filter(e => e.date === CD);
+        periodTitle = L(CD, { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+        periodBadge = `${dayEvs.length} ${dayEvs.length === 1 ? 'event' : 'events'}`;
+        const nextEv = filteredEvents.find(e => e.date > CD);
+
+        mainViewHtml = dayEvs.length
+            ? `<div class="sc-week-list">${dayEvs.map(e => {
+                const cls = clsOf(e);
+                return `<div class="sc-ev-row" data-act="nav" data-p="sales/${e.saleId}">
+                    <span class="sc-ev-ico ${cls}">${e.cat === 'install' ? ic('wrench') : ic('cal')}</span>
+                    <div class="sc-ev-info">
+                        <b>${esc(e.custName)}</b>
+                        <small>${esc(e.shortType)} &bull; ${esc(e.brand)} ${esc(e.model)} &bull; S/N ${esc(e.sn)}</small>
+                    </div>
+                    <span class="sm-srv-badge ${cls === 'ac' ? 'ok' : cls}" style="${cls === 'ac' ? 'background:var(--acs);color:var(--ac)' : ''}"><b>${esc(statusLabel(e))}</b></span>
+                    <a class="mpd-wa-btn" href="${waUrl(e)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${scWaIcon()} Message</a>
+                </div>`;
+            }).join('')}</div>`
+            : `<div class="sc-day-empty">
+                <div class="sc-day-empty-left">
+                    <span class="sc-day-empty-ico">${ic('cal')}</span>
+                    <div>
+                        <b>${CD === t0 ? 'No visits today' : 'No visits scheduled'}</b>
+                        <small>${nextEv ? `Next up: ${esc(nextEv.custName)} · ${esc(nextEv.shortType)} · ${fd(nextEv.date)}` : 'All clear on this date.'}</small>
+                    </div>
+                </div>
+                ${nextEv ? `<button type="button" class="ntp-open-btn" data-act="cal-day" data-d="${nextEv.date}">${nextEv.date === cdd(t0, 1) ? 'Go to tomorrow →' : 'Go to ' + fd(nextEv.date) + ' →'}</button>` : ''}
+            </div>`;
+    } else {
+        // Agenda view
+        const agEvs = filteredEvents.filter(e => (e.date || '').startsWith(ms));
+        periodBadge = `${agEvs.length} ${agEvs.length === 1 ? 'event' : 'events'}`;
+
+        mainViewHtml = `<div class="sm-tbl-wrap">
+            <table class="sm-tbl">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Visit</th>
+                        <th>Status</th>
+                        <th style="text-align:right;width:140px">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${agEvs.map(e => {
+                        const cls = clsOf(e);
+                        const isDone = e.status === 'Completed';
+                        return `<tr data-act="nav" data-p="sales/${e.saleId}">
+                            <td data-label="Date"><b>${L(e.date, { weekday: 'short', day: 'numeric', month: 'short' })}</b></td>
+                            <td data-label="Customer"><b>${esc(e.custName)}</b></td>
+                            <td data-label="Visit"><span class="mu">${esc(e.shortType)} &bull; ${esc(e.brand)}</span></td>
+                            <td data-label="Status">
+                                <span class="sm-srv-badge ${cls === 'ac' ? 'ok' : cls}" style="${cls === 'ac' ? 'background:var(--acs);color:var(--ac)' : ''}"><b>${isDone ? '✓ ' : ''}${esc(statusLabel(e))}</b></span>
+                            </td>
+                            <td data-label="Action" style="text-align:right" onclick="event.stopPropagation()">
+                                ${isDone
+                                    ? `<button type="button" class="sc-view-btn" style="height:34px;padding:0 13px;font-size:13px" data-act="nav" data-p="sales/${e.saleId}">View sale ↗</button>`
+                                    : `<a class="mpd-wa-btn" href="${waUrl(e)}" target="_blank" rel="noopener">${scWaIcon()} Message</a>`}
+                            </td>
+                        </tr>`;
+                    }).join('') || `<tr><td colspan="5" class="empty" style="padding:32px 16px">No events scheduled in ${esc(monthName)}.</td></tr>`}
+                </tbody>
+            </table>
+        </div>`;
     }
 
-    const todayEvs = allEvents.filter(e => e.date === t0);
-
-    return `<div class="pg cal">
-    <div class="ph">
-        <div>
-            <h1>Service Calendar</h1>
-            <p>1st and 2nd AC complimentary service milestones (upcoming, past, and present all). Third-party OEM technician tracking.</p>
-        </div>
-        <button class="btn pri" data-act="nav" data-p="sales/new">${ic('plus')} Record New Sale</button>
-    </div>
-
-    <div class="calbar">
-        <div class="cal-t">
-            <h2 class="cal-title">${title}</h2>
-            <span class="mu">${cnt} service milestone${cnt === 1 ? '' : 's'}${CAL_FILTER !== 'all' ? ' (filtered)' : ''}</span>
-        </div>
-        <div class="cal-ctl">
-            <div class="seg-b">
-                <button type="button" data-act="cal" data-v="prev" aria-label="Previous">‹</button>
-                <button type="button" data-act="cal" data-v="today">Today</button>
-                <button type="button" data-act="cal" data-v="next" aria-label="Next">›</button>
+    return `<div class="pg sc-page">
+    <div class="ntp-hd">
+        <div class="ntp-hd-left">
+            <span class="ntp-hd-ico">${ic('cal')}</span>
+            <div>
+                <h1>Service calendar</h1>
             </div>
-            <div class="tabs" role="tablist">
-                ${['month', 'week', 'day', 'agenda'].map(v => `
-                    <button role="tab" type="button" aria-selected="${CV === v}" class="${CV === v ? 'on' : ''}" data-act="cal" data-v="${v}">${v[0].toUpperCase() + v.slice(1)}</button>
-                `).join('')}
+        </div>
+        <div class="sc-hd-right">
+            <div class="sc-search">
+                ${ic('search')}
+                <input id="cal-search-input" type="text" placeholder="Search customer or AC model" value="${esc(CAL_Q)}" aria-label="Search calendar">
             </div>
+            <button type="button" class="mpd-btn mpd-btn-pri" data-act="nav" data-p="sales/new">${ic('plus')} Record sale</button>
         </div>
     </div>
 
-    <div class="bar" style="margin-top:-6px;margin-bottom:14px">
-        <div class="chips">
-            ${[
-                ['all', 'All Milestones (' + monthEvs.length + ')'],
-                ['srv1', '1st Service (3-5 Mo)'],
-                ['srv2', '2nd Service (<11 Mo)'],
-                ['install', 'Installations'],
-                ['pending', 'Pending / Due'],
-                ['completed', 'Completed']
-            ].map(([k, label]) => `
-                <button class="chip${CAL_FILTER === k ? ' on' : ''}" data-act="cal-filter" data-v="${k}">${label}</button>
-            `).join('')}
+    <div class="sc-toolbar">
+        <div class="sc-nav-grp">
+            <button type="button" class="sc-nav-btn" data-act="cal" data-v="prev" aria-label="Previous">‹</button>
+            <span class="sc-period-title">${esc(periodTitle)}</span>
+            ${periodBadge ? `<span class="sc-ev-cnt">${esc(periodBadge)}</span>` : ''}
+            <button type="button" class="sc-nav-btn" data-act="cal" data-v="next" aria-label="Next">›</button>
+            <button type="button" class="sc-today-btn" data-act="cal" data-v="today">Today</button>
+        </div>
+
+        <div class="sc-ctrl-right">
+            <select id="cal-type-sel" class="sc-sel" aria-label="Filter by visit type">
+                <option value="all"${CAL_TYPE === 'all' ? ' selected' : ''}>All types</option>
+                <option value="install"${CAL_TYPE === 'install' ? ' selected' : ''}>Installations</option>
+                <option value="srv1"${CAL_TYPE === 'srv1' ? ' selected' : ''}>1st Free Service</option>
+                <option value="srv2"${CAL_TYPE === 'srv2' ? ' selected' : ''}>2nd Free Service</option>
+            </select>
+            <select id="cal-status-sel" class="sc-sel" aria-label="Filter by status">
+                <option value="all"${CAL_STATUS === 'all' ? ' selected' : ''}>All statuses</option>
+                <option value="pending"${CAL_STATUS === 'pending' ? ' selected' : ''}>Pending</option>
+                <option value="completed"${CAL_STATUS === 'completed' ? ' selected' : ''}>Completed</option>
+            </select>
+            <div class="sc-seg" role="tablist">
+                ${[['month', 'Month'], ['week', 'Week'], ['day', 'Day'], ['agenda', 'Agenda']].map(([v, lbl]) =>
+                    `<button type="button" class="${CV === v ? 'on' : ''}" data-act="cal" data-v="${v}" role="tab" aria-selected="${CV === v}">${lbl}</button>`
+                ).join('')}
+            </div>
         </div>
     </div>
 
-    <div class="cw">
-        <div class="panel">
-            ${body}
-            <div class="lg">
-                <span><i style="background:var(--ok)"></i>Completed</span>
-                <span><i style="background:var(--ac)"></i>Upcoming</span>
-                <span><i style="background:var(--wa)"></i>Due Soon (&le;30d)</span>
-                <span><i style="background:var(--er)"></i>Overdue</span>
-            </div>
-        </div>
-        <div class="cside">
-            <div class="panel pad">
-                <h2>${title} Overview</h2>
-                <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;font-size:13px">
-                    <div style="display:flex;justify-content:space-between">
-                        <span class="mu">Month Milestones</span>
-                        <b>${monthEvs.length}</b>
-                    </div>
-                    <div style="display:flex;justify-content:space-between">
-                        <span class="mu">1st Services (3-5 Mo)</span>
-                        <b style="color:var(--wa)">${monthEvs.filter(e => e.cat === 'srv1').length}</b>
-                    </div>
-                    <div style="display:flex;justify-content:space-between">
-                        <span class="mu">2nd Services (&lt;11 Mo)</span>
-                        <b style="color:var(--ac)">${monthEvs.filter(e => e.cat === 'srv2').length}</b>
-                    </div>
-                    <div style="display:flex;justify-content:space-between">
-                        <span class="mu">Pending Installations</span>
-                        <b>${monthEvs.filter(e => e.cat === 'install' && e.status !== 'Completed').length}</b>
-                    </div>
-                    <div style="display:flex;justify-content:space-between">
-                        <span class="mu">Completed</span>
-                        <b style="color:var(--ok)">${monthEvs.filter(e => e.status === 'Completed').length}</b>
-                    </div>
+    <div class="sc-layout">
+        <div class="sc-main-card">${mainViewHtml}</div>
+
+        <aside class="sc-side">
+            <div class="sc-side-card">
+                <h2>${esc(monthName)} overview</h2>
+                <div class="sc-ov-grid">
+                    <div class="sc-ov-item"><b>${mTotal}</b><small>Total</small></div>
+                    <div class="sc-ov-item"><b class="wa">${mPending}</b><small>Pending</small></div>
+                    <div class="sc-ov-item"><b class="ok">${mDone}</b><small>Completed</small></div>
                 </div>
             </div>
 
-            <div class="panel">
-                <div class="hd">
-                    <h2>Today's Milestones</h2>
-                    <span class="mu">${L(t0, { day: 'numeric', month: 'short' })}</span>
-                </div>
-                <div class="pad">
-                    ${todayEvs.map(e => `
-                        <div class="li" style="padding-left:0;cursor:pointer" data-act="nav" data-p="sales/${e.saleId}">
-                            <div>
-                                <b>${esc(e.custName)}</b>
-                                <small style="display:block">${esc(e.type)}</small>
-                                <small class="mu">${esc(e.brand)} ${esc(e.model)}</small>
+            <div class="sc-side-card">
+                <h2>Up next</h2>
+                ${!todayHasEvents ? '<p class="sc-up-empty">Nothing scheduled today</p>' : ''}
+                ${upNext.map(e => {
+                    const diff = scDaysDiff(e.date, t0);
+                    const badgeTxt = diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : `In ${diff} days`;
+                    const badgeCls = diff <= 1 ? 'wa' : 'mu';
+                    return `<div class="sc-up-item">
+                        <div class="sc-up-date-col">
+                            <div class="sc-up-box">
+                                <b>${+e.date.slice(8, 10)}</b>
+                                <small>${L(e.date, { month: 'short' })}</small>
                             </div>
-                            ${srvBadge(e.status, e.date)}
+                            <span class="sc-up-badge ${badgeCls}">${esc(badgeTxt)}</span>
                         </div>
-                    `).join('') || '<span class="mu">No services scheduled today</span>'}
-                </div>
+                        <div class="sc-up-body">
+                            <b>${esc(e.custName)}</b>
+                            <small>${esc(e.shortType)} &bull; ${esc(e.brand)}</small>
+                            <div class="sc-up-acts">
+                                <a class="mpd-wa-btn" href="${waUrl(e)}" target="_blank" rel="noopener">${scWaIcon()} Message</a>
+                                <button type="button" class="sc-view-btn" data-act="nav" data-p="sales/${e.saleId}">View sale ↗</button>
+                            </div>
+                        </div>
+                    </div>`;
+                }).join('') || '<div class="empty" style="padding:12px 0">All caught up!</div>'}
             </div>
-
-            <div class="panel pad">
-                <h2>Third-Party Seller Note</h2>
-                <p class="mu" style="font-size:12px;line-height:1.5">Mobile Point AC Care arranges technician visits directly through company brands (Daikin, LG, Voltas, Hitachi, etc.). Milestones alert customers to claim their complimentary service before warranty deadlines.</p>
-            </div>
-        </div>
+        </aside>
     </div>
 </div>`;
 }
@@ -2769,6 +4265,7 @@ function notifs() {
                     t: '1st AC Service Due: ' + cName,
                     sub: s.brand + ' ' + s.model + ' (S/N: ' + s.sn + ') due ' + fd(s.srv1Date),
                     time: fd(s.srv1Date),
+                    rawDate: s.srv1Date,
                     diff: diff1,
                     custName: cName,
                     custPhone: cPhone,
@@ -2790,6 +4287,7 @@ function notifs() {
                     t: '2nd AC Service Due: ' + cName,
                     sub: s.brand + ' ' + s.model + ' (S/N: ' + s.sn + ') due ' + fd(s.srv2Date),
                     time: fd(s.srv2Date),
+                    rawDate: s.srv2Date,
                     diff: diff2,
                     custName: cName,
                     custPhone: cPhone,
@@ -2810,6 +4308,7 @@ function notifs() {
                 t: 'Pending Installation: ' + cName,
                 sub: s.brand + ' ' + s.model + ' · Scheduled ' + (s.installDate ? fd(s.installDate) : 'Pending'),
                 time: s.installDate ? fd(s.installDate) : fd(s.date),
+                rawDate: s.installDate || s.date,
                 diff: diffIns,
                 custName: cName,
                 custPhone: cPhone,
@@ -2822,6 +4321,7 @@ function notifs() {
             });
         }
     });
+    list.sort((a, b) => (a.diff ?? 9999) - (b.diff ?? 9999));
     return list;
 }
 
@@ -2833,26 +4333,100 @@ let NT = 'All';
 function npPos() {
     const p = $('#np'), b = $('#bl');
     if (!p || !b) return;
-    if (innerWidth <= 820) {
+    const caret = p.querySelector('.np-caret');
+    if (innerWidth <= 640) {
         p.style.top = '58px';
         p.style.left = '8px';
         p.style.right = '8px';
         p.style.width = 'calc(100vw - 16px)';
         p.style.maxWidth = 'calc(100vw - 16px)';
+        if (caret) {
+            const br = b.getBoundingClientRect();
+            const cx = Math.max(24, Math.min(innerWidth - 28, br.left + br.width / 2 - 8));
+            caret.style.left = cx + 'px';
+            caret.style.right = 'auto';
+        }
         return;
     }
-    const r = b.getBoundingClientRect(), w = 380;
-    p.style.top = (r.bottom + 8) + 'px';
-    p.style.left = Math.max(12, Math.min(r.right - w, innerWidth - w - 12)) + 'px';
+    const r = b.getBoundingClientRect(), w = 416;
+    const left = Math.max(12, Math.min(r.right - w + 6, innerWidth - w - 12));
+    p.style.top = (r.bottom + 10) + 'px';
+    p.style.left = left + 'px';
     p.style.width = w + 'px';
-    p.style.maxWidth = '380px';
+    p.style.maxWidth = '416px';
+    if (caret) {
+        const cx = Math.max(24, Math.min(w - 28, (r.left + r.width / 2) - left - 6));
+        caret.style.left = cx + 'px';
+        caret.style.right = 'auto';
+    }
 }
 
 function npClose() {
     const p = $('#np');
+    const b = $('#bl');
+    if (b) b.classList.remove('np-active');
     if (!p) return;
     p.classList.add('out');
     setTimeout(() => p.remove(), 140);
+}
+
+function npCheckDoubleIcon() {
+    return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg>`;
+}
+
+function npAcUnitIcon() {
+    return `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="9" rx="2"/><path d="M5.5 10.5h13M7.5 17c.8.8.8 1.8 0 2.5M12 17c.8.8.8 1.8 0 2.5M16.5 17c.8.8.8 1.8 0 2.5"/></svg>`;
+}
+
+function npMiniCalIcon() {
+    return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M16 2v4M8 2v4M3 9.5h18"/></svg>`;
+}
+
+function npRender(p) {
+    const allN = notifs();
+    const unreadCount = allN.filter(n => !isRd(n.id)).length;
+    const filteredN = allN.filter(n => NT === 'All' || n.cat === NT || (NT === 'Unread' && !isRd(n.id)));
+
+    p.innerHTML = `<span class="np-caret" aria-hidden="true"></span>
+    <div class="np-v2-hd">
+        <div class="np-v2-title">
+            <b>Notifications</b>
+            ${unreadCount > 0 ? `<span class="np-v2-cnt">${unreadCount}</span>` : ''}
+        </div>
+        <div class="np-v2-acts">
+            <button type="button" class="np-v2-mark" data-act="nall"${unreadCount === 0 ? ' disabled' : ''}>${npCheckDoubleIcon()}<span>Mark all as read</span></button>
+            <button type="button" class="np-v2-x" data-act="close-np" aria-label="Close">×</button>
+        </div>
+    </div>
+    <div class="np-v2-tabs" role="tablist">
+        ${['All', 'Services', 'Sales'].map(t => `<button type="button" class="np-v2-tab${NT === t ? ' on' : ''}" data-act="ntab" data-v="${t}" role="tab" aria-selected="${NT === t}">${t}</button>`).join('')}
+    </div>
+    <div class="np-v2-list">
+        ${filteredN.map(n => {
+            const isInstall = n.cat === 'Sales';
+            const rd = isRd(n.id);
+            const shortTitle = isInstall
+                ? 'Pending installation'
+                : (n.type && n.type.startsWith('2nd') ? '2nd AC service due' : '1st AC service due');
+            const isUrgentDate = isInstall || (n.diff !== undefined && n.diff <= 0);
+            return `<button type="button" class="np-v2-item${rd ? ' read' : ''}" data-act="nread" data-id="${n.id}" data-p="${n.go[0]}">
+                <span class="np-v2-ico ${isInstall ? 'amber' : 'indigo'}">${isInstall ? ic('wrench') : npAcUnitIcon()}</span>
+                <span class="np-v2-body">
+                    <b class="np-v2-it">${esc(shortTitle)}</b>
+                    <span class="np-v2-cust">${esc(n.custName)}</span>
+                    <span class="np-v2-unit">${esc(n.brand)} ${esc(n.model)}</span>
+                </span>
+                <span class="np-v2-meta">
+                    <span class="np-v2-date${isUrgentDate ? ' wa' : ''}">${npMiniCalIcon()}<span>${esc(n.time)}</span></span>
+                </span>
+                <span class="np-v2-dot${rd ? ' hide' : ''}" aria-hidden="true"></span>
+            </button>`;
+        }).join('') || '<div class="empty" style="padding:28px 16px">No notifications</div>'}
+    </div>
+    <div class="np-v2-ft">
+        <button type="button" class="np-v2-all" data-act="nav" data-p="notifications">View all notifications <span aria-hidden="true">→</span></button>
+    </div>`;
+    npPos();
 }
 
 function npToggle() {
@@ -2863,44 +4437,16 @@ function npToggle() {
     }
     const b = $('#bl');
     if (!b) return;
-    const allN = notifs();
+    b.classList.add('np-active');
+
     const p = document.createElement('div');
     p.id = 'np';
-    p.className = 'np';
+    p.className = 'np np-v2';
     p.setAttribute('role', 'dialog');
     p.setAttribute('aria-label', 'Notifications');
 
-    const filteredN = allN.filter(n => NT === 'All' || n.cat === NT || (NT === 'Unread' && !isRd(n.id)));
-
-    p.innerHTML = `<div class="np-h">
-        <b>Notifications</b>
-        <div style="display:flex;align-items:center;gap:6px">
-            <button class="btn sm" data-act="nall">Mark read</button>
-            <button class="ib sm" data-act="close-np" aria-label="Close" style="font-size:20px;line-height:1;width:28px;height:28px">×</button>
-        </div>
-    </div>
-    <div class="tabs" style="padding:6px 12px 0">
-        ${['All', 'Services', 'Sales'].map(t => `<button type="button" class="${NT === t ? 'on' : ''}" data-act="ntab" data-v="${t}">${t}</button>`).join('')}
-    </div>
-    <div class="np-l">
-        ${filteredN.map(n => `
-            <div class="li${isRd(n.id) ? '' : ' unread'}" data-act="nread" data-id="${n.id}" data-p="${n.go[0]}" style="cursor:pointer;padding:10px 14px">
-                <div style="flex:1;min-width:0">
-                    <div style="display:flex;align-items:center;gap:6px">
-                        <b>${esc(n.t)}</b>
-                        ${isRd(n.id) ? '' : '<span class="b ok">New</span>'}
-                    </div>
-                    <small style="display:block;margin-top:2px">${esc(n.sub)}</small>
-                </div>
-                <small class="mu" style="flex:none">${esc(n.time)}</small>
-            </div>
-        `).join('') || '<div class="empty">No notifications</div>'}
-    </div>
-    <div class="np-f">
-        <button class="btn sm" data-act="nav" data-p="notifications" style="width:100%;justify-content:center">View full notifications page</button>
-    </div>`;
     document.body.append(p);
-    npPos();
+    npRender(p);
 }
 
 const bellBdg = () => {
@@ -2913,6 +4459,13 @@ function npRef() {
     if (b) b.innerHTML = ic('bell') + bellBdg();
 }
 
+function ntpRelLabel(diff) {
+    if (diff < 0) return { cls: 'er', text: `${Math.abs(diff)} ${Math.abs(diff) === 1 ? 'day' : 'days'} overdue` };
+    if (diff === 0) return { cls: 'wa', text: 'Today' };
+    if (diff === 1) return { cls: 'wa', text: 'Tomorrow' };
+    return { cls: 'mu', text: `In ${diff} days` };
+}
+
 function notifPage() {
     const allN = notifs();
     const unreadCount = allN.filter(n => !isRd(n.id)).length;
@@ -2920,51 +4473,113 @@ function notifPage() {
     const insCount = allN.filter(n => n.cat === 'Sales').length;
 
     const curF = V.notifFilter || 'All';
+    const curSort = V.notifSort || 'asc';
     const filteredN = allN.filter(n => {
         if (curF === 'Unread') return !isRd(n.id);
         if (curF === 'Services') return n.cat === 'Services';
         if (curF === 'Sales') return n.cat === 'Sales';
         return true;
-    });
+    }).sort((a, b) => curSort === 'asc'
+        ? (a.diff ?? 9999) - (b.diff ?? 9999)
+        : (b.diff ?? -9999) - (a.diff ?? -9999)
+    );
 
-    return `<div class="pg">
-        <div class="ph">
-            <div>
-                <h1>Notifications</h1>
-                <p>Service milestones, upcoming free warranty visits, and pending installation alerts.</p>
+    const waSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.01 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29z"/></svg>`;
+    const sortSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>`;
+    const chevSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
+
+    const tabs = [
+        { id: 'All', label: 'All', cnt: allN.length },
+        { id: 'Unread', label: 'Unread', cnt: unreadCount },
+        { id: 'Services', label: 'Services', cnt: servCount },
+        { id: 'Sales', label: 'Installations', cnt: insCount }
+    ];
+
+    return `<div class="pg ntp-page">
+        <div class="ntp-hd">
+            <div class="ntp-hd-left">
+                <span class="ntp-hd-ico">${ic('bell')}</span>
+                <div>
+                    <h1>Notifications</h1>
+                    <p>Track upcoming installations and free AC services.</p>
+                </div>
             </div>
-            <button class="btn" data-act="nall">${ic('check')} Mark All as Read</button>
+            <button type="button" class="ntp-mark-btn${unreadCount === 0 ? ' caught' : ''}" data-act="nall"${unreadCount === 0 ? ' disabled' : ''}>
+                ${npCheckDoubleIcon()}
+                <span>${unreadCount === 0 ? 'All caught up' : 'Mark all as read'}</span>
+            </button>
         </div>
-        <div class="bar">
-            <div class="chips">
-                <button class="chip${curF === 'All' ? ' on' : ''}" data-act="notif-filter" data-v="All">All (${allN.length})</button>
-                <button class="chip${curF === 'Unread' ? ' on' : ''}" data-act="notif-filter" data-v="Unread">Unread (${unreadCount})</button>
-                <button class="chip${curF === 'Services' ? ' on' : ''}" data-act="notif-filter" data-v="Services">Services (${servCount})</button>
-                <button class="chip${curF === 'Sales' ? ' on' : ''}" data-act="notif-filter" data-v="Sales">Installations (${insCount})</button>
+
+        <div class="ntp-card">
+            <div class="ntp-toolbar">
+                <div class="ntp-tabs" role="tablist">
+                    ${tabs.map(t => `<button type="button" class="ntp-tab${curF === t.id ? ' on' : ''}" data-act="notif-filter" data-v="${t.id}" role="tab" aria-selected="${curF === t.id}">
+                        <span>${t.label}</span>
+                        <span class="ntp-tab-cnt">${t.cnt}</span>
+                    </button>`).join('')}
+                </div>
+                <button type="button" class="ntp-sort-btn" data-act="notif-sort" title="Toggle sort order">
+                    ${sortSvg}
+                    <span>${curSort === 'asc' ? 'Earliest first' : 'Latest first'}</span>
+                    ${chevSvg}
+                </button>
             </div>
-        </div>
-        <div class="panel">
-            ${filteredN.map(n => {
-                const rd = isRd(n.id);
-                const cleanPhone = (n.custPhone || '').replace(/\D/g, '');
-                const waUrl = cleanPhone ? 'https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent('Hello ' + n.custName + ', message from ' + S.set.store + ' regarding your AC ' + n.type + ' due on ' + n.time) : '';
-                return `<div class="li${rd ? '' : ' unread'}" style="cursor:pointer;padding:12px 16px" data-act="nav" data-p="${n.go[0]}">
-                    <div style="flex:1;min-width:0">
-                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                            <b>${esc(n.t)}</b>
-                            ${rd ? '' : '<span class="b ok">New</span>'}
-                            <span class="tag-pill">${esc(n.cat)}</span>
-                            <span class="tag-pill">${esc(n.type)}</span>
-                        </div>
-                        <small style="display:block;margin-top:3px">${esc(n.sub)}</small>
-                        <small class="mu" style="display:block;margin-top:2px">Scheduled: <b>${esc(n.time)}</b>${n.custPhone ? ' · ' + esc(n.custPhone) : ''}</small>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:8px;flex:none">
-                        ${waUrl ? `<a class="btn sm" href="${waUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${ic('msg')} WhatsApp</a>` : ''}
-                        <button class="btn sm" data-act="nav" data-p="${n.go[0]}">Open Sale</button>
-                    </div>
-                </div>`;
-            }).join('') || '<div class="empty">All clear, no notifications matching current filter.</div>'}
+
+            <div class="ntp-tbl-wrap">
+                <table class="ntp-tbl">
+                    <thead>
+                        <tr>
+                            <th>Notification</th>
+                            <th>Customer</th>
+                            <th>Scheduled date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${filteredN.map(n => {
+                            const isInstall = n.cat === 'Sales';
+                            const rd = isRd(n.id);
+                            const shortTitle = isInstall
+                                ? 'Pending installation'
+                                : (n.type && n.type.startsWith('2nd') ? '2nd AC service due' : '1st AC service due');
+                            const rel = ntpRelLabel(n.diff ?? 0);
+                            const cleanPhone = (n.custPhone || '').replace(/\D/g, '');
+                            const waUrl = cleanPhone
+                                ? 'https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent('Hello ' + n.custName + ', message from ' + S.set.store + ' regarding your AC ' + n.type + ' due on ' + n.time)
+                                : '';
+                            return `<tr class="${rd ? 'read' : 'unread'}" data-act="nav" data-p="${n.go[0]}">
+                                <td data-label="Notification">
+                                    <div class="ntp-main-cell">
+                                        <span class="np-v2-ico ${isInstall ? 'amber' : 'indigo'}">${isInstall ? ic('wrench') : npAcUnitIcon()}</span>
+                                        <div class="ntp-cell-txt">
+                                            <b class="ntp-pri">${esc(shortTitle)}</b>
+                                            <span class="ntp-sub">${esc(n.brand)} ${esc(n.model)}</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td data-label="Customer">
+                                    <div class="ntp-cell-txt">
+                                        <b class="ntp-pri">${esc(n.custName)}</b>
+                                        <span class="ntp-sub">${esc(n.custPhone || '—')}</span>
+                                    </div>
+                                </td>
+                                <td data-label="Scheduled date">
+                                    <div class="ntp-cell-txt">
+                                        <b class="ntp-pri">${esc(fdt(n.rawDate))}</b>
+                                        <span class="ntp-rel ${rel.cls}">${esc(rel.text)}</span>
+                                    </div>
+                                </td>
+                                <td class="ntp-acts-cell" data-label="Actions" onclick="event.stopPropagation()">
+                                    <div class="ntp-acts">
+                                        ${waUrl ? `<a class="ntp-wa-btn" href="${waUrl}" target="_blank" rel="noopener">${waSvg}<span>WhatsApp</span></a>` : ''}
+                                        <button type="button" class="ntp-open-btn" data-act="nav" data-p="${n.go[0]}">Open sale <span aria-hidden="true">↗</span></button>
+                                    </div>
+                                </td>
+                            </tr>`;
+                        }).join('') || `<tr><td colspan="4" class="empty" style="padding:36px 16px">All clear — no notifications matching this filter.</td></tr>`}
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>`;
 }
@@ -2975,27 +4590,60 @@ function feed() {
 
 const adHTML = () => {
     const list = feed();
+    const pulseSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>`;
+    const chevSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`;
+    const order = ['Today', 'Yesterday', 'Earlier'];
+    const grouped = { Today: [], Yesterday: [], Earlier: [] };
+    list.forEach(f => {
+        const g = typeof actGroupOf === 'function' ? actGroupOf(f.time) : 'Earlier';
+        (grouped[g] || grouped.Earlier).push(f);
+    });
+
+    const bodyHtml = order.filter(g => grouped[g].length).map(g => `
+        <div class="ad-grp">
+            <div class="ad-grp-t">${g}</div>
+            <div class="ad-tl">
+                ${grouped[g].map(f => {
+                    const ev = typeof actParseEvent === 'function' ? actParseEvent(f) : { title: f.t, sub: '', person: '', iconCls: 'indigo', iconSvg: pulseSvg };
+                    const detail = [ev.person, ev.sub].filter(Boolean).join(' · ') || '';
+                    const isYesterday = g === 'Yesterday';
+                    const timeTxt = isYesterday ? '' : (f.time || '');
+                    const icoCls = (ev.title || '').toLowerCase().includes('installation') ? 'teal' : (ev.iconCls || 'indigo');
+                    return `<button type="button" class="ad-item" data-act="nav" data-p="${esc(f.p || 'activity')}">
+                        <span class="ad-item-ico ${icoCls}">${ev.iconSvg || pulseSvg}</span>
+                        <span class="ad-item-body">
+                            <span class="ad-item-title">${esc(ev.title || f.t)}</span>
+                            ${detail ? `<span class="ad-item-sub">${esc(detail)}</span>` : ''}
+                            ${timeTxt ? `<span class="ad-item-time">${esc(timeTxt)}</span>` : ''}
+                        </span>
+                        <span class="ad-chev" aria-hidden="true">${chevSvg}</span>
+                    </button>`;
+                }).join('')}
+            </div>
+        </div>
+    `).join('');
+
     return `<div class="ad-h">
-        <b>Recent Activity</b>
-        <button class="ib" data-act="adx" aria-label="Close activity" title="Close" style="font-size:20px;line-height:1">×</button>
+        <div class="ad-h-left">
+            <span class="ad-h-ico">${pulseSvg}</span>
+            <div>
+                <b>Recent activity</b>
+                <small>${list.length} ${list.length === 1 ? 'event' : 'events'} recorded</small>
+            </div>
+        </div>
+        <button type="button" class="ad-x" data-act="adx" aria-label="Close activity" title="Close">×</button>
     </div>
     <div class="ad-l">
-        ${list.map(f => `
-            <div class="li" style="cursor:pointer;padding:10px 14px" data-act="nav" data-p="${f.p || 'sales'}">
-                <div style="flex:1;min-width:0">
-                    <b>${esc(f.t)}</b>
-                    <small class="mu" style="display:block;margin-top:2px">${esc(f.time)} · Event ID: ${esc(f.id)}</small>
-                </div>
-                <span class="tag-pill" style="flex:none">${esc(f.k || 'system')}</span>
-            </div>
-        `).join('') || '<div class="empty">No recent activity</div>'}
+        ${bodyHtml || '<div class="ad-empty">No recent activity yet.</div>'}
     </div>
-    <div class="np-f">
-        <button class="btn sm" data-act="nav" data-p="activity" style="width:100%;justify-content:center">Open full activity page</button>
+    <div class="ad-f">
+        <button type="button" class="ad-view-all" data-act="nav" data-p="activity">View all activity <span aria-hidden="true">→</span></button>
     </div>`;
 };
 
 function adClose() {
+    const ab = $('#ab');
+    if (ab) ab.classList.remove('ad-active');
     const a = $('#ad');
     if (a) {
         a.classList.remove('open');
@@ -3022,7 +4670,9 @@ function adToggle() {
         return;
     }
     const n = $('#np');
-    if (n) n.remove();
+    if (n) npClose();
+    const ab = $('#ab');
+    if (ab) ab.classList.add('ad-active');
     a.innerHTML = adHTML();
     void a.offsetWidth;
     a.classList.add('open');
@@ -3030,48 +4680,186 @@ function adToggle() {
     if (b) b.classList.add('open');
 }
 
+function actGroupOf(timeStr) {
+    const t = String(timeStr || '').toLowerCase();
+    if (t.includes('just now') || t.includes('min') || t.includes('hour') || t.includes('today')) return 'Today';
+    if (t.includes('yesterday')) return 'Yesterday';
+    return 'Earlier';
+}
+
+function actParseEvent(f) {
+    const raw = String(f.t || '');
+    const k = f.k || 'system';
+    const bagSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`;
+    const waSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.01 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29z"/></svg>`;
+    const calSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M16 2v4M8 2v4M3 9.5h18"/></svg>`;
+
+    let title = raw;
+    let sub = '';
+    let person = '';
+    let iconCls = 'indigo';
+    let iconSvg = bagSvg;
+    let cta = 'View sale';
+
+    if (/^sale recorded:\s*(.+?)\s+for\s+(.+)$/i.test(raw)) {
+        const m = raw.match(/^sale recorded:\s*(.+?)\s+for\s+(.+)$/i);
+        title = 'Sale recorded';
+        sub = m[1].trim();
+        person = m[2].trim();
+        iconCls = 'indigo';
+        iconSvg = bagSvg;
+        cta = 'View sale';
+    } else if (/whatsapp welcome sent to\s+(.+)/i.test(raw)) {
+        const m = raw.match(/whatsapp welcome sent to\s+(.+)/i);
+        title = 'WhatsApp sent';
+        sub = 'Welcome message';
+        person = m[1].trim();
+        iconCls = 'green';
+        iconSvg = waSvg;
+        cta = 'View message';
+    } else if (/service reminder scheduled for\s+(.+)/i.test(raw)) {
+        const m = raw.match(/service reminder scheduled for\s+(.+)/i);
+        title = 'Reminder scheduled';
+        sub = raw.toLowerCase().includes('2nd') ? 'Second AC service' : 'First AC service';
+        person = m[1].trim();
+        iconCls = 'amber';
+        iconSvg = calSvg;
+        cta = 'View service';
+    } else if (/^(.+?)\s+installed for\s+(.+)$/i.test(raw)) {
+        const m = raw.match(/^(.+?)\s+installed for\s+(.+)$/i);
+        title = 'Installation completed';
+        sub = m[1].trim();
+        person = m[2].trim();
+        iconCls = 'teal';
+        iconSvg = ic('wrench');
+        cta = 'View sale';
+    } else if (k === 'messages' || k === 'whatsapp') {
+        title = 'WhatsApp sent';
+        sub = raw;
+        iconCls = 'green';
+        iconSvg = waSvg;
+        cta = 'View message';
+    } else if (k === 'calendar') {
+        title = 'Service update';
+        sub = raw;
+        iconCls = 'amber';
+        iconSvg = calSvg;
+        cta = 'View service';
+    } else if (k === 'customers') {
+        title = 'Customer added';
+        sub = raw.replace(/^new customer added:\s*/i, '');
+        person = sub;
+        iconCls = 'indigo';
+        iconSvg = ic('users');
+        cta = 'View profile';
+    }
+
+    return {
+        group: actGroupOf(f.time),
+        title,
+        sub,
+        person,
+        iconCls,
+        iconSvg,
+        cta
+    };
+}
+
 function actPage() {
     const list = feed();
     const curF = V.actFilter || 'All';
+    const curDate = V.actDate || 'all';
+    const curQ = (V.actQ || '').toLowerCase().trim();
+
     const salesCount = list.filter(f => f.k === 'sales').length;
     const msgCount = list.filter(f => f.k === 'messages' || f.k === 'whatsapp').length;
     const calCount = list.filter(f => f.k === 'calendar').length;
 
     const filtered = list.filter(f => {
-        if (curF === 'sales') return f.k === 'sales';
-        if (curF === 'messages') return f.k === 'messages' || f.k === 'whatsapp';
-        if (curF === 'calendar') return f.k === 'calendar';
+        if (curF === 'sales' && f.k !== 'sales') return false;
+        if (curF === 'messages' && f.k !== 'messages' && f.k !== 'whatsapp') return false;
+        if (curF === 'calendar' && f.k !== 'calendar') return false;
+        if (curDate !== 'all' && actGroupOf(f.time) !== curDate) return false;
+        if (curQ && !((f.t || '') + ' ' + (f.time || '') + ' ' + (f.k || '')).toLowerCase().includes(curQ)) return false;
         return true;
     });
 
-    return `<div class="pg">
-        <div class="ph">
-            <div>
-                <h1>Activity</h1>
-                <p>Chronological feed of recorded AC sales, customer additions, and WhatsApp automations.</p>
-            </div>
-        </div>
-        <div class="bar">
-            <div class="chips">
-                <button class="chip${curF === 'All' ? ' on' : ''}" data-act="act-filter" data-v="All">All Events (${list.length})</button>
-                <button class="chip${curF === 'sales' ? ' on' : ''}" data-act="act-filter" data-v="sales">Sales (${salesCount})</button>
-                <button class="chip${curF === 'messages' ? ' on' : ''}" data-act="act-filter" data-v="messages">WhatsApp (${msgCount})</button>
-                <button class="chip${curF === 'calendar' ? ' on' : ''}" data-act="act-filter" data-v="calendar">Services (${calCount})</button>
-            </div>
-        </div>
-        <div class="panel">
-            ${filtered.map(f => `
-                <div class="li" style="padding:12px 16px;cursor:pointer" data-act="nav" data-p="${f.p || 'sales'}">
-                    <div style="flex:1;min-width:0">
-                        <b>${esc(f.t)}</b>
-                        <small class="mu" style="display:block;margin-top:2px">${esc(f.time)} · Event ID: ${esc(f.id)}</small>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:8px;flex:none">
-                        <span class="tag-pill">${esc(f.k || 'system')}</span>
-                        <button class="btn sm" data-act="nav" data-p="${f.p || 'sales'}">View →</button>
-                    </div>
+    const groups = ['Today', 'Yesterday', 'Earlier'];
+    const grouped = {};
+    groups.forEach(g => grouped[g] = []);
+    filtered.forEach(f => {
+        const parsed = actParseEvent(f);
+        grouped[parsed.group].push({ f, parsed });
+    });
+
+    const tabs = [
+        { id: 'All', label: 'All events', cnt: list.length },
+        { id: 'sales', label: 'Sales', cnt: salesCount },
+        { id: 'messages', label: 'WhatsApp', cnt: msgCount },
+        { id: 'calendar', label: 'Services', cnt: calCount }
+    ];
+
+    const avPalette = ['av-indigo', 'av-indigo', 'av-amber', 'av-violet', 'av-teal'];
+    let rowIdx = 0;
+
+    return `<div class="pg ntp-page">
+        <div class="ntp-hd">
+            <div class="ntp-hd-left">
+                <span class="ntp-hd-ico">${ic('pulse')}</span>
+                <div>
+                    <h1>Activity</h1>
+                    <p>Track sales, installations, service reminders and WhatsApp messages.</p>
                 </div>
-            `).join('') || '<div class="empty">No activity records yet</div>'}
+            </div>
+            <div class="act-date-wrap">
+                <span class="act-date-ico">${ic('cal')}</span>
+                <select id="act-date-sel" aria-label="Filter by date">
+                    <option value="all"${curDate === 'all' ? ' selected' : ''}>All dates</option>
+                    <option value="Today"${curDate === 'Today' ? ' selected' : ''}>Today</option>
+                    <option value="Yesterday"${curDate === 'Yesterday' ? ' selected' : ''}>Yesterday</option>
+                    <option value="Earlier"${curDate === 'Earlier' ? ' selected' : ''}>Earlier</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="ntp-card">
+            <div class="ntp-toolbar act-toolbar">
+                <div class="ntp-tabs" role="tablist">
+                    ${tabs.map(t => `<button type="button" class="ntp-tab${curF === t.id ? ' on' : ''}" data-act="act-filter" data-v="${t.id}" role="tab" aria-selected="${curF === t.id}">
+                        <span>${t.label}</span>
+                        <span class="ntp-tab-cnt">${t.cnt}</span>
+                    </button>`).join('')}
+                </div>
+                <div class="act-search">
+                    ${ic('search')}
+                    <input id="act-search-input" type="text" placeholder="Search activity" value="${esc(V.actQ || '')}" aria-label="Search activity">
+                </div>
+            </div>
+
+            <div class="act-list">
+                ${groups.filter(g => grouped[g].length > 0).map(g => `
+                    <div class="act-group-hd">${g}</div>
+                    ${grouped[g].map(({ f, parsed }) => {
+                        const avCls = avPalette[rowIdx++ % avPalette.length];
+                        return `<div class="act-row" data-act="nav" data-p="${f.p || 'sales'}">
+                            <div class="act-ev-cell">
+                                <span class="act-ico ${parsed.iconCls}">${parsed.iconSvg}</span>
+                                <div class="ntp-cell-txt">
+                                    <b class="ntp-pri">${esc(parsed.title)}</b>
+                                    ${parsed.sub ? `<span class="ntp-sub">${esc(parsed.sub)}</span>` : ''}
+                                </div>
+                            </div>
+                            <div class="act-person-cell">
+                                ${parsed.person ? `<span class="act-av ${avCls}">${esc(ini(parsed.person))}</span><span class="act-person-name">${esc(parsed.person)}</span>` : '<span class="mu">—</span>'}
+                            </div>
+                            <div class="act-time-cell">${esc(f.time)}</div>
+                            <div class="act-cta-cell">
+                                <span class="act-cta">${esc(parsed.cta)} <span aria-hidden="true">↗</span></span>
+                            </div>
+                        </div>`;
+                    }).join('')}
+                `).join('') || '<div class="empty" style="padding:36px 16px">No activity records matching this filter.</div>'}
+            </div>
         </div>
     </div>`;
 }
@@ -3186,76 +4974,106 @@ function newTemplatePage() {
         ]
     };
 
-    return `<div class="pg">
-        <div class="ph">
-            <div>
-                <button class="btn sm" data-act="nav" data-p="automations" style="margin-bottom:8px">${ic('arrowLeft')} Back</button>
-                <h1>Create Template</h1>
+    const fileSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>`;
+    const msgSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`;
+    const layersSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7l10-5Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg>`;
+    const replySvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17 4 12l5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>`;
+    const phoneSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
+    const eyeSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    const waIcon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.01 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29z"/></svg>`;
+
+    return `<div class="pg nsf-page">
+        <div class="nsf-top">
+            <button type="button" class="nb-back" data-act="nav" data-p="automations">${ic('arrowLeft')} Back to templates</button>
+            <div class="ct-hd">
+                <h1>Create template</h1>
+                <div class="ct-hd-acts">
+                    <button type="button" class="mpd-btn mpd-btn-out" data-act="nav" data-p="automations">Cancel</button>
+                    <button type="button" class="mpd-btn mpd-btn-pri" data-act="wa-submit-tpl">${ic('check')} Save template</button>
+                </div>
             </div>
         </div>
-        <div class="wa-creator-grid">
-            <div class="panel pad">
-                <div class="fg">
-                    <label>Template Name
+
+        <div class="ct-grid">
+            <div class="ct-left">
+                <section class="nsf-card">
+                    <div class="nb-sec-t">${fileSvg}<h2>Template details</h2></div>
+                    <label class="nsf-field"><span>Template name</span>
                         <input id="tpl-name" placeholder="e.g. ac_service_reminder" value="ac_service_special_offer">
                     </label>
-                    <div class="g g2">
-                        <label>Category
-                            <select id="tpl-cat" class="shadcn-select">
+                    <div class="nsf-row2">
+                        <label class="nsf-field"><span>Category</span>
+                            <select id="tpl-cat">
                                 <option value="UTILITY" selected>Utility (Service &amp; Care)</option>
                                 <option value="MARKETING">Marketing (Promotions)</option>
                                 <option value="AUTHENTICATION">Authentication (OTP)</option>
                             </select>
                         </label>
-                        <label>Language
-                            <select id="tpl-lang" class="shadcn-select">
+                        <label class="nsf-field"><span>Language</span>
+                            <select id="tpl-lang">
                                 <option value="en_US" selected>English (en_US)</option>
                                 <option value="hi_IN">Hindi (hi_IN)</option>
                                 <option value="gu_IN">Gujarati (gu_IN)</option>
                             </select>
                         </label>
                     </div>
-                    <label>Header (Optional)
+                </section>
+
+                <section class="nsf-card">
+                    <div class="nb-sec-t">${msgSvg}<h2>Message content</h2></div>
+                    <label class="nsf-field"><span>Header <span class="ncf-opt">(optional)</span></span>
                         <input id="tpl-hdr" placeholder="e.g. AC Maintenance Alert" value="Special AC Care Alert">
                     </label>
-                    <label>Body
-                        <textarea id="tpl-body" rows="5">Hello {{customer_name}}, gentle reminder from {{store_name}}: Ensure your {{brand}} AC (S/N: {{serial_number}}) is ready for optimal cooling. Call {{shop_phone}} to book your OEM technician visit!</textarea>
-                    </label>
-                    <div>
-                        <span class="mu" style="font-size:12px;display:block;margin-bottom:6px;font-weight:600">Insert Variable</span>
-                        <div style="display:flex;flex-wrap:wrap;gap:6px">
-                            <button type="button" class="wa-var-pill" data-act="wa-var-pill" data-tag="{{customer_name}}">+ Customer Name</button>
-                            <button type="button" class="wa-var-pill" data-act="wa-var-pill" data-tag="{{brand}}">+ AC Brand</button>
-                            <button type="button" class="wa-var-pill" data-act="wa-var-pill" data-tag="{{model}}">+ Model</button>
-                            <button type="button" class="wa-var-pill" data-act="wa-var-pill" data-tag="{{serial_number}}">+ Serial Number</button>
-                            <button type="button" class="wa-var-pill" data-act="wa-var-pill" data-tag="{{due_date}}">+ Due Date</button>
-                            <button type="button" class="wa-var-pill" data-act="wa-var-pill" data-tag="{{store_name}}">+ Store Name</button>
-                            <button type="button" class="wa-var-pill" data-act="wa-var-pill" data-tag="{{shop_phone}}">+ Store Phone</button>
+                    <div class="nsf-field">
+                        <div class="ct-body-hd">
+                            <span>Body</span>
+                        </div>
+                        <textarea id="tpl-body" rows="4">Hello {{customer_name}}, gentle reminder from {{store_name}}: Ensure your {{brand}} AC (S/N: {{serial_number}}) is ready for optimal cooling. Call {{shop_phone}} to book your OEM technician visit!</textarea>
+                        <div class="ct-var-bar">
+                            <button type="button" class="ct-var-chip" data-act="wa-var-pill" data-tag="{{customer_name}}">+ Customer name</button>
+                            <button type="button" class="ct-var-chip" data-act="wa-var-pill" data-tag="{{brand}}">+ AC brand</button>
+                            <button type="button" class="ct-var-chip" data-act="wa-var-pill" data-tag="{{model}}">+ Model</button>
+                            <button type="button" class="ct-var-chip" data-act="wa-var-pill" data-tag="{{serial_number}}">+ Serial number</button>
+                            <button type="button" class="ct-var-chip" data-act="wa-var-pill" data-tag="{{due_date}}">+ Due date</button>
+                            <button type="button" class="ct-var-chip" data-act="wa-var-pill" data-tag="{{store_name}}">+ Store name</button>
+                            <button type="button" class="ct-var-chip" data-act="wa-var-pill" data-tag="{{shop_phone}}">+ Store phone</button>
                         </div>
                     </div>
-                    <label>Footer (Optional)
+                    <label class="nsf-field"><span>Footer <span class="ncf-opt">(optional)</span></span>
                         <input id="tpl-ftr" placeholder="e.g. Mobile Point AC Care" value="Mobile Point AC Care • Authorized Sales &amp; Support">
                     </label>
-                    <div class="g g2">
-                        <label>Button 1
+                </section>
+
+                <section class="nsf-card">
+                    <div class="nb-sec-t">${layersSvg}<h2>Action buttons</h2></div>
+                    <div class="nsf-row2">
+                        <label class="nsf-field"><span class="ct-lbl-ico">${replySvg} Quick reply</span>
                             <input id="tpl-btn1" placeholder="e.g. Confirm Service" value="Confirm Service">
                         </label>
-                        <label>Button 2
+                        <label class="nsf-field"><span class="ct-lbl-ico">${phoneSvg} Phone call</span>
                             <input id="tpl-btn2" placeholder="e.g. Call Support" value="Call Support">
                         </label>
                     </div>
-                </div>
-                <div class="sticky-form-acts">
-                    <button class="btn" data-act="nav" data-p="automations">Cancel</button>
-                    <button class="btn pri" data-act="wa-submit-tpl">${ic('check')} Save Template</button>
-                </div>
+                </section>
             </div>
-            <div>
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-                    <span class="mu" style="font-size:12px;font-weight:600">Preview</span>
-                    <span class="tag-pill" style="font-size:11px">Live</span>
-                </div>
-                <div id="tpl-live-phone-preview">${renderWABubble(dummy, {}, true)}</div>
+
+            <div class="ct-right">
+                <section class="nsf-card">
+                    <div class="nsf-card-hd">
+                        <div class="nb-sec-t">${waIcon}<h2>WhatsApp preview</h2></div>
+                        <span class="nb-live-pill"><i></i>Live</span>
+                    </div>
+                    <div class="nb-wa-frame" id="tpl-live-phone-preview">
+                        ${renderWABubble(dummy, {}, true)}
+                    </div>
+                    <div class="nb-preview-as">
+                        <span class="nb-preview-as-lbl">${eyeSvg}<span>Preview as</span></span>
+                        <select id="tpl-preview-cust" aria-label="Preview customer">
+                            ${(S.customers || []).map(cx => `<option value="${cx.id}">${esc(cx.name)}</option>`).join('')}
+                        </select>
+                    </div>
+                    <p class="ct-sample-note">Sample customer details appear in the preview.</p>
+                </section>
             </div>
         </div>
     </div>`;
@@ -3265,67 +5083,94 @@ function newBroadcastPage(preselectedTplId) {
     const tpls = (S.templates || []).filter(t => t.status === 'APPROVED');
     const selectedTplId = preselectedTplId || (tpls[0] ? tpls[0].id : '');
     const currentTpl = tpls.find(t => t.id === selectedTplId) || tpls[0] || { header: 'AC Service Alert', body: 'Service reminder' };
+    const previewCust = S.customers[0] || { name: 'Amit Sharma' };
 
-    return `<div class="pg">
-        <div class="ph">
-            <div>
-                <button class="btn sm" data-act="nav" data-p="automations" style="margin-bottom:8px">${ic('arrowLeft')} Back</button>
-                <h1>New Broadcast</h1>
+    const megaSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>`;
+    const clockSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+    const checkCircle = `<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.1 14.3-4-4 1.4-1.4 2.6 2.6 5.6-5.6 1.4 1.4-7 7z"/></svg>`;
+    const eyeSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+
+    return `<div class="pg nsf-page">
+        <div class="nsf-top">
+            <button type="button" class="nb-back" data-act="nav" data-p="automations">${ic('arrowLeft')} Back to campaigns</button>
+            <div class="nsf-title-row">
+                <h1>New broadcast</h1>
             </div>
         </div>
-        <div class="wa-creator-grid">
-            <div class="panel pad">
-                <div class="fg">
-                    <label>Campaign Name
-                        <input id="camp-name" placeholder="e.g. Summer Free Service Drive 2026" value="AC Service Drive ${fd(D(0))}">
-                    </label>
-                    <label>Template
-                        <select id="camp-tpl" class="shadcn-select">
-                            ${tpls.map(t => `<option value="${t.id}" ${t.id === selectedTplId ? 'selected' : ''}>${esc(t.name)} (${esc(t.cat)})</option>`).join('')}
+
+        <div class="nb-grid">
+            <section class="nsf-card">
+                <div class="nb-sec-t">${megaSvg}<h2>Campaign details</h2></div>
+
+                <label class="nsf-field"><span>Campaign name</span>
+                    <input id="camp-name" placeholder="e.g. Summer Free Service Drive 2026" value="AC Service Drive ${fd(D(0))}">
+                </label>
+
+                <label class="nsf-field"><span>Message template</span>
+                    <select id="camp-tpl">
+                        ${tpls.map(t => `<option value="${t.id}" ${t.id === selectedTplId ? 'selected' : ''}>${esc(t.name)} (${esc(t.cat)})</option>`).join('')}
+                    </select>
+                </label>
+
+                <div class="nb-div"></div>
+
+                <div class="nb-sec-t">${ic('users')}<h2>Audience</h2></div>
+
+                <select id="camp-aud" aria-label="Target audience">
+                    <option value="all">All registered customers (${S.customers.length})</option>
+                    <option value="srv1_due">1st AC Service Due (Next 30 Days)</option>
+                    <option value="srv2_due">2nd AC Service Due (Next 30 Days)</option>
+                    <option value="brand_daikin">Daikin AC Owners</option>
+                    <option value="brand_voltas">Voltas AC Owners</option>
+                    <option value="brand_hitachi">Hitachi AC Owners</option>
+                    <option value="alkapuri">Alkapuri Locality Customers</option>
+                </select>
+
+                <div class="nb-elig-row" id="camp-matched-info">
+                    <span class="nb-elig-left">${checkCircle}<span><b>${S.customers.length}</b> eligible recipients</span></span>
+                    <button type="button" class="pd-act-link" data-act="nav" data-p="customers">View recipients</button>
+                </div>
+
+                <div class="nb-div"></div>
+
+                <div class="nb-sec-t">${clockSvg}<h2>Delivery settings</h2></div>
+
+                <div class="nsf-row2">
+                    <label class="nsf-field"><span>Timing</span>
+                        <select id="camp-sched">
+                            <option value="now" selected>Send immediately</option>
+                            <option value="sched">Schedule tomorrow 10:00 AM</option>
                         </select>
                     </label>
-                    <label>Target Audience
-                        <select id="camp-aud" class="shadcn-select">
-                            <option value="all">All Registered Customers (${S.customers.length})</option>
-                            <option value="srv1_due">1st AC Service Due (Next 30 Days)</option>
-                            <option value="srv2_due">2nd AC Service Due (Next 30 Days)</option>
-                            <option value="brand_daikin">Daikin AC Owners</option>
-                            <option value="brand_voltas">Voltas AC Owners</option>
-                            <option value="brand_hitachi">Hitachi AC Owners</option>
-                            <option value="alkapuri">Alkapuri Locality Customers</option>
+                    <label class="nsf-field"><span>Dispatch rate</span>
+                        <select id="camp-throttle">
+                            <option value="safe" selected>Standard (30 messages/min)</option>
+                            <option value="fast">High speed (100 messages/min)</option>
                         </select>
                     </label>
-                    <div id="camp-matched-info" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);font-size:13px">
-                        <div><b>${S.customers.length}</b> recipients selected</div>
-                        <span class="b ok">Eligible</span>
-                    </div>
-                    <div class="g g2">
-                        <label>Timing
-                            <select id="camp-sched" class="shadcn-select">
-                                <option value="now" selected>Send Immediately</option>
-                                <option value="sched">Schedule Tomorrow 10:00 AM</option>
-                            </select>
-                        </label>
-                        <label>Dispatch Rate
-                            <select id="camp-throttle" class="shadcn-select">
-                                <option value="safe" selected>Standard (30 msg / min)</option>
-                                <option value="fast">High Speed (100 msg / min)</option>
-                            </select>
-                        </label>
-                    </div>
                 </div>
-                <div class="sticky-form-acts">
-                    <button class="btn" data-act="nav" data-p="automations">Cancel</button>
-                    <button class="btn pri" data-act="wa-launch-camp-page">${ic('send')} Launch Broadcast</button>
+
+                <div class="nb-acts">
+                    <button type="button" class="mpd-btn mpd-btn-out" data-act="nav" data-p="automations">Cancel</button>
+                    <button type="button" class="mpd-btn mpd-btn-pri" data-act="wa-launch-camp-page">${ic('send')} Launch broadcast</button>
                 </div>
-            </div>
-            <div>
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-                    <span class="mu" style="font-size:12px;font-weight:600">Preview</span>
-                    <span class="tag-pill" style="font-size:11px">Live</span>
+            </section>
+
+            <section class="nsf-card">
+                <div class="nsf-card-hd">
+                    <h2 style="font-size:18px;font-weight:700;margin:0">WhatsApp preview</h2>
+                    <span class="nb-live-pill"><i></i>Live</span>
                 </div>
-                <div id="camp-live-phone-preview">${renderWABubble(currentTpl, {}, true)}</div>
-            </div>
+                <div class="nb-wa-frame" id="camp-live-preview">
+                    ${renderWABubble(currentTpl, { name: previewCust.name }, true)}
+                </div>
+                <div class="nb-preview-as">
+                    <span class="nb-preview-as-lbl">${eyeSvg}<span>Preview as</span></span>
+                    <select id="camp-preview-cust" aria-label="Preview customer">
+                        ${(S.customers || []).map(cx => `<option value="${cx.id}">${esc(cx.name)}</option>`).join('')}
+                    </select>
+                </div>
+            </section>
         </div>
     </div>`;
 }
@@ -3565,11 +5410,13 @@ function updateCampPageAudience() {
 
 function updateCampPagePreview() {
     const sel = $('#camp-tpl');
-    const prevWrap = $('#camp-live-phone-preview');
+    const prevWrap = $('#camp-live-preview');
     if (!sel || !prevWrap) return;
     const tpl = (S.templates || []).find(t => t.id === sel.value);
+    const pcSel = $('#camp-preview-cust');
+    const pc = pcSel ? cust(pcSel.value) : (S.customers || [])[0];
     if (tpl) {
-        prevWrap.innerHTML = renderWABubble(tpl, {}, true);
+        prevWrap.innerHTML = renderWABubble(tpl, pc ? { name: pc.name } : {}, true);
     }
 }
 
@@ -3586,36 +5433,35 @@ function automationsPage() {
 
     const wa = S.whatsapp || { connected: true, phone: '+91 98250 12345', wabaId: 'WABA-919825012345', qualityRating: 'HIGH', dailyLimit: '10,000 / day (Tier 2)', lastSync: 'Just now' };
 
-    const tabsBar = `<div class="seg-nav" style="margin-bottom:20px">
-        <button class="seg-btn ${V.waTab === 'campaigns' ? 'active' : ''}" data-act="wa-tab" data-tab="campaigns">${ic('send')} Campaigns <span class="seg-badge">${totalCamps}</span></button>
-        <button class="seg-btn ${V.waTab === 'templates' ? 'active' : ''}" data-act="wa-tab" data-tab="templates">${ic('file')} Templates <span class="seg-badge">${(S.templates || []).length}</span></button>
-        <button class="seg-btn ${V.waTab === 'workflows' ? 'active' : ''}" data-act="wa-tab" data-tab="workflows">${ic('zap')} Triggers <span class="seg-badge">${(S.automations || []).length}</span></button>
-        <button class="seg-btn ${V.waTab === 'gateway' ? 'active' : ''}" data-act="wa-tab" data-tab="gateway">${ic('gear')} WhatsApp Setup</button>
+    const tabsBar = `<div class="au-tabs" role="tablist">
+        <button type="button" class="au-tab${V.waTab === 'campaigns' ? ' on' : ''}" data-act="wa-tab" data-tab="campaigns" role="tab">${ic('send')} <span>Campaigns</span> <span class="au-tab-cnt">${totalCamps}</span></button>
+        <button type="button" class="au-tab${V.waTab === 'templates' ? ' on' : ''}" data-act="wa-tab" data-tab="templates" role="tab">${ic('file')} <span>Templates</span> <span class="au-tab-cnt">${(S.templates || []).length}</span></button>
+        <button type="button" class="au-tab${V.waTab === 'workflows' ? ' on' : ''}" data-act="wa-tab" data-tab="workflows" role="tab">${ic('zap')} <span>Triggers</span> <span class="au-tab-cnt">${(S.automations || []).length}</span></button>
     </div>`;
 
     let content = '';
 
     if (V.waTab === 'campaigns') {
-        const kpis = `<div class="g g4" style="margin-bottom:20px">
-            <div class="wa-stat-card">
-                <span class="mu" style="font-size:12px">Total Broadcasts</span>
-                <b>${totalCamps}</b>
-                <span class="tag-pill" style="align-self:flex-start">All time</span>
+        const kpis = `<div class="au-kpis">
+            <div class="au-kpi">
+                <span class="au-kpi-lbl">Total Broadcasts</span>
+                <b class="au-kpi-val">${totalCamps}</b>
+                <span class="au-kpi-pill">All time</span>
             </div>
-            <div class="wa-stat-card">
-                <span class="mu" style="font-size:12px">Messages Sent</span>
-                <b>${totalMsgsSent.toLocaleString('en-IN')}</b>
-                <span class="b ok" style="align-self:flex-start">${totalDelivered} delivered</span>
+            <div class="au-kpi">
+                <span class="au-kpi-lbl">Messages Sent</span>
+                <b class="au-kpi-val">${totalMsgsSent.toLocaleString('en-IN')}</b>
+                <span class="au-kpi-pill ok">${totalDelivered} delivered</span>
             </div>
-            <div class="wa-stat-card">
-                <span class="mu" style="font-size:12px">Delivery Rate</span>
-                <b>${delPct}%</b>
-                <span class="b ok" style="align-self:flex-start">Standard SLA</span>
+            <div class="au-kpi">
+                <span class="au-kpi-lbl">Delivery Rate</span>
+                <b class="au-kpi-val">${delPct}%</b>
+                <span class="au-kpi-pill ok">Standard SLA</span>
             </div>
-            <div class="wa-stat-card">
-                <span class="mu" style="font-size:12px">Read Rate</span>
-                <b>${readPct}%</b>
-                <span class="tag-pill" style="align-self:flex-start;color:#0284c7">Read verified</span>
+            <div class="au-kpi">
+                <span class="au-kpi-lbl">Read Rate</span>
+                <b class="au-kpi-val">${readPct}%</b>
+                <span class="au-kpi-pill info">Read verified</span>
             </div>
         </div>`;
 
@@ -3625,42 +5471,32 @@ function automationsPage() {
             const rPct = c.deliveredCount ? Math.round((c.readCount / c.deliveredCount) * 100) : 95;
             return `<tr>
                 <td data-label="Campaign">
-                    <b>${esc(c.name)}</b>
+                    <b style="display:block;font-size:14.5px;color:var(--tx)">${esc(c.name)}</b>
                     <small class="mu" style="display:block;white-space:normal">${esc(c.createdAt)}</small>
                 </td>
-                <td data-label="Template"><span class="tag-pill" style="font-family:monospace;font-size:11px">${esc(tpl.name)}</span></td>
-                <td data-label="Segment"><span class="tag-pill">${esc(c.audience || 'Target Segment')}</span></td>
+                <td data-label="Template"><span class="au-code-pill">${esc(tpl.name)}</span></td>
+                <td data-label="Segment"><span class="au-seg-pill">${esc(c.audience || 'Target Segment')}</span></td>
                 <td data-label="Dispatched"><b>${c.sentCount || 0}</b></td>
-                <td data-label="Delivered">
-                    <div style="display:flex;align-items:center;gap:6px">
-                        <b>${c.deliveredCount || 0}</b>
-                        <small class="mu">(${pct}%)</small>
-                    </div>
-                </td>
-                <td data-label="Read">
-                    <div style="display:flex;align-items:center;gap:4px;color:#0284c7">
-                        <b>${c.readCount || 0}</b>
-                        <small>(${rPct}%)</small>
-                    </div>
-                </td>
-                <td data-label="Status"><span class="b ok">${esc(c.status || 'Completed')}</span></td>
+                <td data-label="Delivered"><span class="au-deliv">${c.deliveredCount || 0}<small>(${pct}%)</small></span></td>
+                <td data-label="Read"><span class="au-read">${c.readCount || 0}<small>(${rPct}%)</small></span></td>
+                <td data-label="Status"><span class="au-status-pill">${esc(c.status || 'Completed')}</span></td>
                 <td data-label="Actions">
-                    <div style="display:flex;gap:6px">
-                        <button class="btn sm" data-act="wa-preview-tpl" data-id="${tpl.id || ''}" title="Preview">${ic('send')} Preview</button>
-                        <button class="btn sm" data-act="wa-del-camp" data-id="${c.id}" title="Delete" style="color:var(--er)">${ic('trash')}</button>
+                    <div class="au-acts">
+                        <button type="button" class="au-prev-btn" data-act="wa-preview-tpl" data-id="${tpl.id || ''}" title="Preview">${ic('send')} Preview</button>
+                        <button type="button" class="au-del-btn" data-act="wa-del-camp" data-id="${c.id}" title="Delete" aria-label="Delete campaign">${ic('trash')}</button>
                     </div>
                 </td>
             </tr>`;
         }).join('');
 
         content = `${kpis}
-        <div class="panel">
-            <div class="panel pad" style="border:none;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-                <b>Broadcast History</b>
-                <button class="btn pri sm" data-act="nav" data-p="automations/broadcasts/new">${ic('send')} New Broadcast</button>
+        <div class="au-card">
+            <div class="au-card-hd">
+                <h2>Broadcast History</h2>
+                <button type="button" class="mpd-btn mpd-btn-pri" style="height:36px;padding:0 14px;font-size:13.5px" data-act="nav" data-p="automations/broadcasts/new">${ic('send')} New Broadcast</button>
             </div>
-            <div class="tw">
-                <table class="tbl rt">
+            <div class="au-tbl-wrap">
+                <table class="au-tbl">
                     <thead>
                         <tr>
                             <th>Campaign</th>
@@ -3673,98 +5509,193 @@ function automationsPage() {
                             <th>Actions</th>
                         </tr>
                     </thead>
-                    <tbody>${campsList || '<tr><td colspan="8" style="text-align:center;padding:24px" class="mu">No campaigns launched yet.</td></tr>'}</tbody>
+                    <tbody>${campsList || '<tr><td colspan="8" style="text-align:center;padding:28px" class="mu">No campaigns launched yet.</td></tr>'}</tbody>
                 </table>
             </div>
         </div>`;
     } else if (V.waTab === 'templates') {
-        const filter = V.tplFilter || 'All';
+        const filterCat = V.tplCat || 'all';
+        const filterSt = V.tplStatus || 'all';
+        const term = (V.tplQ || '').toLowerCase().trim();
+
         const filteredTpls = (S.templates || []).filter(t => {
-            if (filter === 'All') return true;
-            if (filter === 'UTILITY') return t.cat === 'UTILITY';
-            if (filter === 'MARKETING') return t.cat === 'MARKETING';
-            if (filter === 'Approved') return t.status === 'APPROVED';
-            if (filter === 'Pending') return t.status === 'PENDING';
+            if (filterCat !== 'all' && t.cat !== filterCat) return false;
+            if (filterSt !== 'all' && t.status !== filterSt) return false;
+            if (term && !((t.name || '') + ' ' + (t.body || '') + ' ' + (t.header || '')).toLowerCase().includes(term)) return false;
             return true;
         });
 
-        const filterChips = ['All', 'UTILITY', 'MARKETING', 'Approved', 'Pending'].map(cat =>
-            `<button class="chip ${filter === cat ? 'on' : ''}" data-act="tpl-filter" data-cat="${cat}">${cat}</button>`
-        ).join('');
+        const selectedTpl = filteredTpls.find(t => t.id === V.tplSelId) || filteredTpls[0] || (S.templates || [])[0];
+        if (selectedTpl) V.tplSelId = selectedTpl.id;
 
-        const tplCards = filteredTpls.map(t => {
-            return `<div class="panel pad" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px">
-                <div>
-                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px">
-                        <div>
-                            <b style="font-size:14px;font-family:monospace;color:var(--pr)">${esc(t.name)}</b>
-                            <div class="mu" style="font-size:11px;margin-top:2px">${esc(t.lang || 'en_US')} · <b>${esc(t.cat)}</b></div>
-                        </div>
-                        <span class="b ${t.status === 'APPROVED' ? 'ok' : 'wa'}">${esc(t.status)}</span>
+        const niceTitle = n => String(n || '')
+            .replace(/^ac_/, '')
+            .replace(/_/g, ' ')
+            .replace(/\b\w/g, c => c.toUpperCase());
+
+        const chevR = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`;
+        const chkSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.1 14.3-4-4 1.4-1.4 2.6 2.6 5.6-5.6 1.4 1.4-7 7z"/></svg>`;
+        const clkSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+
+        content = `<div class="tplv-grid">
+            <section class="au-card">
+                <div class="au-card-hd">
+                    <h2>Message templates</h2>
+                    <button type="button" class="mpd-btn mpd-btn-pri" style="height:36px;padding:0 14px;font-size:13.5px" data-act="nav" data-p="automations/templates/new">${ic('plus')} New template</button>
+                </div>
+                <div class="tplv-toolbar">
+                    <div class="acp-search" style="height:38px">
+                        ${ic('search')}
+                        <input id="tplv-search-input" type="text" placeholder="Search templates" value="${esc(V.tplQ || '')}" aria-label="Search templates">
                     </div>
-                    <div style="margin:12px 0">${renderWABubble(t)}</div>
+                    <select id="tplv-cat-sel" class="sc-sel" aria-label="Filter category">
+                        <option value="all"${filterCat === 'all' ? ' selected' : ''}>All categories</option>
+                        <option value="UTILITY"${filterCat === 'UTILITY' ? ' selected' : ''}>Utility</option>
+                        <option value="MARKETING"${filterCat === 'MARKETING' ? ' selected' : ''}>Marketing</option>
+                    </select>
+                    <select id="tplv-st-sel" class="sc-sel" aria-label="Filter status">
+                        <option value="all"${filterSt === 'all' ? ' selected' : ''}>All statuses</option>
+                        <option value="APPROVED"${filterSt === 'APPROVED' ? ' selected' : ''}>Approved</option>
+                        <option value="PENDING"${filterSt === 'PENDING' ? ' selected' : ''}>Pending</option>
+                    </select>
                 </div>
-                <div style="display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--bd);padding-top:10px;flex-wrap:wrap">
-                    <button class="btn sm" data-act="wa-test-tpl" data-id="${t.id}">${ic('phone')} Test</button>
-                    <button class="btn sm pri" data-act="nav" data-p="automations/broadcasts/new/${t.id}">${ic('send')} Broadcast</button>
-                    <button class="btn sm" data-act="wa-del-tpl" data-id="${t.id}" style="color:var(--er)">${ic('trash')}</button>
-                </div>
-            </div>`;
-        }).join('');
+                <table class="tplv-tbl">
+                    <thead>
+                        <tr>
+                            <th>Template</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th style="width:36px"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${filteredTpls.map(t => {
+                            const isSel = selectedTpl && selectedTpl.id === t.id;
+                            const isApp = t.status === 'APPROVED';
+                            const catLbl = t.cat === 'MARKETING' ? 'Marketing' : t.cat === 'AUTHENTICATION' ? 'Auth' : 'Utility';
+                            return `<tr class="${isSel ? 'active' : ''}" data-act="tplv-sel" data-id="${esc(t.id)}">
+                                <td>
+                                    <div class="tplv-name">
+                                        <b>${esc(niceTitle(t.name))}</b>
+                                        <small>${esc(t.name)}</small>
+                                    </div>
+                                </td>
+                                <td>${esc(catLbl)}</td>
+                                <td>
+                                    <span class="tplv-st ${isApp ? 'ok' : 'wa'}">${isApp ? chkSvg : clkSvg}${isApp ? 'Approved' : 'Pending'}</span>
+                                </td>
+                                <td style="text-align:right;color:var(--mu)">${chevR}</td>
+                            </tr>`;
+                        }).join('') || `<tr><td colspan="4" class="empty" style="padding:28px">No templates found.</td></tr>`}
+                    </tbody>
+                </table>
+            </section>
 
-        content = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px">
-            <div class="chips" style="overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch">${filterChips}</div>
-            <button class="btn pri sm" data-act="nav" data-p="automations/templates/new">${ic('plus')} New Template</button>
-        </div>
-        <div class="g g2">${tplCards || '<div class="panel pad mu" style="grid-column:1/-1;text-align:center">No templates found.</div>'}</div>`;
+            <section class="au-card">
+                <div class="au-card-hd">
+                    <h2>WhatsApp preview</h2>
+                    <span class="mu" style="font-size:13px;font-weight:500">${selectedTpl && selectedTpl.lang === 'hi_IN' ? 'Hindi (IN)' : selectedTpl && selectedTpl.lang === 'gu_IN' ? 'Gujarati (IN)' : 'English (US)'}</span>
+                </div>
+                <div class="tplv-wall">
+                    ${selectedTpl ? renderWABubble(selectedTpl) : '<div class="empty">Select a template to preview</div>'}
+                </div>
+                ${selectedTpl ? `<div class="tplv-prev-ft">
+                    <button type="button" class="au-del-btn" data-act="wa-del-tpl" data-id="${esc(selectedTpl.id)}" title="Delete template" aria-label="Delete template">${ic('trash')}</button>
+                    <div class="tplv-prev-ft-r">
+                        <button type="button" class="mpd-btn mpd-btn-out" style="height:36px;padding:0 14px;font-size:13.5px" data-act="wa-test-tpl" data-id="${esc(selectedTpl.id)}">${ic('send')} Send test</button>
+                        <button type="button" class="mpd-btn mpd-btn-pri" style="height:36px;padding:0 15px;font-size:13.5px" data-act="nav" data-p="automations/broadcasts/new/${esc(selectedTpl.id)}">${ic('send')} Broadcast</button>
+                    </div>
+                </div>` : ''}
+            </section>
+        </div>`;
     } else if (V.waTab === 'workflows') {
-        const workflowsList = (S.automations || []).map(a => {
-            const matchedTpl = (S.templates || []).find(t => t.name.toLowerCase().includes(a.id === 'W1' ? 'welcome' : a.id === 'W2' ? 'purchase' : a.id === 'W3' ? 'reminder_1' : a.id === 'W4' ? 'reminder_2' : 'offer')) || S.templates[0];
-            return `<div class="panel pad" style="margin-bottom:12px">
-                <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px">
-                    <div style="flex:1;min-width:260px">
-                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                            <b>${esc(a.name)}</b>
-                            <span class="tag-pill" style="font-family:monospace;font-size:11px">${esc(matchedTpl ? matchedTpl.name : 'default')}</span>
-                            <span class="b ${a.on ? 'ok' : 'wa'}">${a.on ? 'Active' : 'Paused'}</span>
-                        </div>
-                        <div class="mu" style="font-size:12px;margin-top:4px">Trigger: <b>${esc(a.trig)}</b> · ${a.lead ? a.lead + ' days prior' : 'Immediate'}</div>
-                        <div style="margin-top:10px;background:var(--sf);padding:10px 12px;border-radius:var(--r);font-size:12.5px;line-height:1.45;color:var(--fg);border:1px solid var(--bd)">
-                            ${esc(a.body)}
-                        </div>
-                    </div>
-                    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px">
-                        <button class="sw" role="switch" aria-checked="${a.on}" aria-label="Toggle ${esc(a.name)}" data-act="auto-toggle" data-id="${a.id}"></button>
-                        <div style="display:flex;gap:6px">
-                            <button class="btn sm" data-act="auto-test" data-id="${a.id}">${ic('send')} Test</button>
-                            <button class="btn sm" data-act="auto-edit" data-id="${a.id}">${ic('edit')} Edit</button>
-                        </div>
-                    </div>
-                </div>
-            </div>`;
-        }).join('');
+        const allAutos = S.automations || [];
+        const activeCnt = allAutos.filter(a => a.on).length;
+        const term = (V.trvQ || '').toLowerCase().trim();
+        const expandedId = V.trvOpenId === undefined ? (allAutos[2] ? allAutos[2].id : (allAutos[0] ? allAutos[0].id : '')) : V.trvOpenId;
 
-        content = `<div>${workflowsList}</div>`;
+        const filteredAutos = allAutos.filter(a => {
+            if (!term) return true;
+            return ((a.name || '') + ' ' + (a.trig || '') + ' ' + (a.body || '')).toLowerCase().includes(term);
+        });
+
+        const chevR = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`;
+        const editSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`;
+        const waMini = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.01 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29z"/></svg>`;
+        const highlightVars = txt => esc(txt).replace(/(\{\{[^}]+\}\})/g, '<span class="trv-var-tok">$1</span>');
+
+        content = `<section class="au-card">
+            <div class="au-card-hd">
+                <div class="trv-hd-left">
+                    <h2>Message triggers</h2>
+                    <span class="trv-active-pill"><i></i>${activeCnt} active</span>
+                </div>
+                <div class="acp-search" style="height:38px;width:260px">
+                    ${ic('search')}
+                    <input id="trv-search-input" type="text" placeholder="Search triggers" value="${esc(V.trvQ || '')}" aria-label="Search triggers">
+                </div>
+            </div>
+            <table class="trv-tbl">
+                <thead>
+                    <tr>
+                        <th style="width:36px"></th>
+                        <th>Trigger &amp; template</th>
+                        <th>Event</th>
+                        <th>Send time</th>
+                        <th>Enabled</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${filteredAutos.map(a => {
+                        const matchedTpl = (S.templates || []).find(t => t.name.toLowerCase().includes(a.id === 'W1' ? 'welcome' : a.id === 'W2' ? 'purchase' : a.id === 'W3' ? 'reminder_1' : a.id === 'W4' ? 'reminder_2' : 'offer')) || (S.templates || [])[0];
+                        const isOpen = expandedId === a.id;
+                        return `<tr class="trv-row${isOpen ? ' open' : ''}" data-act="trv-toggle" data-id="${esc(a.id)}">
+                            <td style="width:36px;padding-right:0"><span class="trv-chev">${chevR}</span></td>
+                            <td>
+                                <div class="trv-name">
+                                    <b>${esc(a.name)}</b>
+                                    <small>${esc(matchedTpl ? matchedTpl.name : 'default')}</small>
+                                </div>
+                            </td>
+                            <td>${esc(a.trig)}</td>
+                            <td>${a.lead ? a.lead + ' days before' : 'Immediately'}</td>
+                            <td onclick="event.stopPropagation()">
+                                <button type="button" class="trv-sw" role="switch" aria-checked="${a.on}" aria-label="Toggle ${esc(a.name)}" data-act="auto-toggle" data-id="${esc(a.id)}"></button>
+                            </td>
+                            <td onclick="event.stopPropagation()">
+                                <div class="trv-acts">
+                                    <button type="button" class="trv-act-btn" data-act="auto-test" data-id="${esc(a.id)}">${ic('send')} Test</button>
+                                    <button type="button" class="trv-act-btn" data-act="auto-edit" data-id="${esc(a.id)}">${editSvg} Edit</button>
+                                </div>
+                            </td>
+                        </tr>
+                        ${isOpen ? `<tr class="trv-prev-row">
+                            <td colspan="6">
+                                <div class="trv-prev-box">
+                                    <div class="trv-prev-hd">${waMini}<span>Message preview</span></div>
+                                    <p class="trv-prev-body">${highlightVars(a.body || '')}</p>
+                                </div>
+                            </td>
+                        </tr>` : ''}`;
+                    }).join('') || `<tr><td colspan="6" class="empty" style="padding:28px">No triggers matching this search.</td></tr>`}
+                </tbody>
+            </table>
+        </section>`;
     } else if (V.waTab === 'gateway') {
         content = renderWhatsAppAccountSetup(false);
     }
 
-    return `<div class="pg">
-        <div class="ph">
-            <div>
-                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-                    <h1>Automations</h1>
-                    <span class="live-pill">
-                        <span class="wa-pulse"></span>
-                        <span>WhatsApp Cloud</span>
-                        <span class="live-sub">${esc(wa.phone)}</span>
-                    </span>
-                </div>
+    return `<div class="pg au-page">
+        <div class="au-hd">
+            <div class="au-hd-left">
+                <h1>Automations</h1>
+                <span class="au-live-pill"><i></i><b>WhatsApp Cloud</b> <span>${esc(wa.phone)}</span></span>
             </div>
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                <button class="btn sm" data-act="wa-sync" title="Sync">${ic('refresh')} Sync</button>
-                <button class="btn sm" data-act="nav" data-p="automations/templates/new">${ic('plus')} Template</button>
-                <button class="btn pri sm" data-act="nav" data-p="automations/broadcasts/new">${ic('send')} New Campaign</button>
+            <div class="au-hd-acts">
+                <button type="button" class="mpd-btn mpd-btn-out" style="height:38px;padding:0 14px;font-size:13.5px" data-act="wa-sync" title="Sync">${ic('refresh')} Sync</button>
+                <button type="button" class="mpd-btn mpd-btn-out" style="height:38px;padding:0 14px;font-size:13.5px" data-act="nav" data-p="automations/templates/new">${ic('plus')} Template</button>
+                <button type="button" class="mpd-btn mpd-btn-pri" style="height:38px;padding:0 15px;font-size:13.5px" data-act="nav" data-p="automations/broadcasts/new">${ic('send')} New Campaign</button>
             </div>
         </div>
         ${tabsBar}
@@ -3861,38 +5792,52 @@ function waRemindM(saleId, type) {
 }
 
 
+let RP_AUDIT_Q = '';
+
 function reports() {
-    const t = D(0);
-    let sales = S.sales;
-    if (REP_RANGE === '7d') sales = sales.filter(s => s.date >= cdd(t, -7));
-    else if (REP_RANGE === '30d') sales = sales.filter(s => s.date >= cdd(t, -30));
-    else if (REP_RANGE === 'tm') sales = sales.filter(s => s.date.startsWith(t.slice(0, 7)));
-    else if (REP_RANGE === 'ty') sales = sales.filter(s => s.date.startsWith(t.slice(0, 4)));
+    const allSales = S.sales || [];
+    const t0 = D(0);
 
-    const totalSold = sales.length;
-    const srv1Done = sales.filter(s => s.srv1Status === 'Completed').length;
-    const srv1Due = sales.filter(s => s.srv1Status !== 'Completed').length;
-    const srv2Done = sales.filter(s => s.srv2Status === 'Completed').length;
-    const srv2Due = sales.filter(s => s.srv2Status !== 'Completed').length;
-    const totalSrvDone = srv1Done + srv2Done;
-    const totalSrvScheduled = sales.length * 2;
-    const complianceRate = totalSrvScheduled > 0 ? Math.round((totalSrvDone / totalSrvScheduled) * 100) : 100;
-
-    const brandCounts = {};
-    sales.forEach(s => {
-        brandCounts[s.brand] = (brandCounts[s.brand] || 0) + 1;
+    const sales = allSales.filter(s => {
+        const dt = s.date || '';
+        if (REP_RANGE === 'year') return dt.startsWith(t0.slice(0, 4));
+        if (REP_RANGE === 'month') return dt.startsWith(t0.slice(0, 7));
+        if (REP_RANGE === '30d') return dt >= D(-30);
+        if (REP_RANGE === '7d') return dt >= D(-7);
+        return true;
     });
 
-    const donutItems = Object.entries(brandCounts).map(([brand, count], idx) => ({
-        l: brand,
-        v: count,
-        c: rcol(idx)
-    })).sort((a, b) => b.v - a.v);
+    const totalSales = sales.length;
+    const totalCust = (S.customers || []).filter(c => c.active !== false).length;
+    const srv1Done = sales.filter(s => s.srv1Status === 'Completed').length;
+    const srv2Done = sales.filter(s => s.srv2Status === 'Completed').length;
+    const srv1Upcoming = totalSales - srv1Done;
+    const srv2Upcoming = totalSales - srv2Done;
+    const totalSrvDone = srv1Done + srv2Done;
+    const totalSrvAll = totalSales * 2;
+    const srvPct = totalSrvAll > 0 ? Math.round((totalSrvDone / totalSrvAll) * 100) : 0;
 
+    const due30 = sales.reduce((acc, s) => {
+        const d1 = s.srv1Status !== 'Completed' && mpdDaysDiff(s.srv1Date) <= 30 ? 1 : 0;
+        const d2 = s.srv2Status !== 'Completed' && mpdDaysDiff(s.srv2Date) <= 30 ? 1 : 0;
+        return acc + d1 + d2;
+    }, 0);
+
+    // Next upcoming service
+    const nextDueList = [];
+    sales.forEach(s => {
+        if (s.srv1Status !== 'Completed' && s.srv1Date) nextDueList.push({ custName: s.custName, date: s.srv1Date });
+        if (s.srv2Status !== 'Completed' && s.srv2Date) nextDueList.push({ custName: s.custName, date: s.srv2Date });
+    });
+    nextDueList.sort((a, b) => a.date > b.date ? 1 : -1);
+    const nextDue = nextDueList[0] || null;
+
+    // Monthly sales (last 6 months)
     const monthBuckets = {};
     const last6Months = [];
     for (let i = 5; i >= 0; i--) {
         const d = new Date();
+        d.setDate(1);
         d.setMonth(d.getMonth() - i);
         const ym = d.toISOString().slice(0, 7);
         const label = d.toLocaleDateString('en-IN', { month: 'short' });
@@ -3903,223 +5848,392 @@ function reports() {
         const ym = (s.date || '').slice(0, 7);
         if (monthBuckets[ym] !== undefined) monthBuckets[ym]++;
     });
+    const trendItems = last6Months.map(m => ({ ...m, v: monthBuckets[m.ym] || 0 }));
 
-    const trendItems = last6Months.map(m => ({
-        l: m.label,
-        fl: m.ym,
-        v: monthBuckets[m.ym] || 0,
-        t: m.label + ' Sales'
-    }));
+    // Brand donut
+    const brandCounts = {};
+    sales.forEach(s => { brandCounts[s.brand] = (brandCounts[s.brand] || 0) + 1; });
+    const brandItems = Object.entries(brandCounts)
+        .sort((a, b) => b[1] - a[1])
+        .map(([brand, count], idx) => ({ l: brand, v: count, c: MPD_BRAND_COLORS[idx % MPD_BRAND_COLORS.length] }));
 
-    const localityMap = {};
+    // Locality breakdown
+    const locCounts = {};
     sales.forEach(s => {
-        const loc = s.custLocality || 'Other Locality';
-        if (!localityMap[loc]) localityMap[loc] = { units: 0, customers: new Set() };
-        localityMap[loc].units++;
-        localityMap[loc].customers.add(s.cid);
+        const loc = s.custLocality || 'Other';
+        locCounts[loc] = (locCounts[loc] || 0) + 1;
     });
+    const locItems = Object.entries(locCounts).sort((a, b) => b[1] - a[1]);
+    const maxLoc = Math.max(1, ...locItems.map(x => x[1]));
 
-    const localityList = Object.entries(localityMap).map(([loc, data]) => ({
-        loc,
-        units: data.units,
-        customers: data.customers.size
-    })).sort((a, b) => b.units - a.units);
+    // Audit table search
+    const q = RP_AUDIT_Q.toLowerCase().trim();
+    const auditRows = [...sales]
+        .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
+        .filter(s => !q || [s.id, s.custName, s.custPhone, s.custLocality, s.brand, s.model, s.sn].join(' ').toLowerCase().includes(q));
 
-    return `<div class="pg">
-    <div class="ph">
-        <div>
-            <h1>Detailed Reports &amp; Analytics</h1>
-            <p>Sales volume trends, brand distribution, locality breakdown, and 1st &amp; 2nd service milestones.</p>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn" data-act="export">${ic('file')} Export All Data (JSON)</button>
-        </div>
-    </div>
+    const acSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="9" rx="2"/><path d="M5.5 10.5h13M7.5 17c.8.8.8 1.8 0 2.5M12 17c.8.8.8 1.8 0 2.5M16.5 17c.8.8.8 1.8 0 2.5"/></svg>`;
+    const dlSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>`;
+    const calSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M16 2v4M8 2v4M3 9.5h18"/></svg>`;
 
-    <div class="bar">
-        <div class="chips">
-            ${[
-                ['all', 'All Time'],
-                ['ty', 'This Year'],
-                ['tm', 'This Month'],
-                ['30d', 'Last 30 Days'],
-                ['7d', 'Last 7 Days']
-            ].map(([k, label]) => `
-                <button class="chip${REP_RANGE === k ? ' on' : ''}" data-act="rep-range" data-v="${k}">${label}</button>
-            `).join('')}
-        </div>
-    </div>
+    const rangeTabs = [
+        { id: 'all', label: 'All time' },
+        { id: 'year', label: 'This year' },
+        { id: 'month', label: 'This month' },
+        { id: '30d', label: 'Last 30 days' },
+        { id: '7d', label: 'Last 7 days' }
+    ];
 
-    <div class="kp k4" style="margin-bottom:20px">
-        <div class="k"><span>ACs Sold in Period</span><b>${totalSold}</b><small>Recorded units</small></div>
-        <div class="k"><span>Active Customers</span><b>${S.customers.length}</b><small>Verified registry</small></div>
-        <div class="k"><span>Complimentary Services Done</span><b style="color:var(--ok)">${totalSrvDone}</b><small>${srv1Done} 1st + ${srv2Done} 2nd</small></div>
-        <div class="k"><span>Service Compliance</span><b style="color:var(--ac)">${complianceRate}%</b><small>${totalSrvDone} of ${totalSrvScheduled} visits</small></div>
-    </div>
+    const srvPill = (status, dt) => {
+        if (!dt) return '—';
+        const diff = mpdDaysDiff(dt);
+        if (status === 'Completed') return `${esc(fd(dt))} <span class="sm-srv-badge ok" style="padding:2px 7px;margin-left:4px"><small>Done</small></span>`;
+        if (diff < 0) return `${esc(fd(dt))} <span class="sm-srv-badge er" style="padding:2px 7px;margin-left:4px"><small>Overdue</small></span>`;
+        if (diff <= 30) return `${esc(fd(dt))} <span class="sm-srv-badge wa" style="padding:2px 7px;margin-left:4px"><small>Due soon</small></span>`;
+        return esc(fd(dt));
+    };
 
-    <div class="dgr">
-        <div class="panel">
-            <div class="hd">
-                <h2>Monthly AC Sales Trend</h2>
-                <span class="mu">${totalSold} total units</span>
-            </div>
-            ${dchart(trendItems, { fmt: n => n + ' units', ax: v => String(v) })}
-        </div>
-
-        <div class="panel">
-            <div class="hd">
-                <h2>Brand Market Share</h2>
-                <span class="mu">${donutItems.length} brands</span>
-            </div>
-            ${donut(donutItems, n => n + ' units', 'Total ACs')}
-        </div>
-    </div>
-
-    <div class="cw2" style="margin-bottom:20px">
-        <div class="panel pad">
-            <h2>Complimentary Service Milestones Status</h2>
-            <p class="mu" style="margin-bottom:14px">2 free services per unit (1st after 3-5 months, 2nd before 11 months).</p>
-
-            <div style="margin-bottom:16px">
-                <div style="display:flex;justify-content:space-between;margin-bottom:6px">
-                    <b>1st Free Service (3-5 Months)</b>
-                    <span>${srv1Done} Done · ${srv1Due} Due / Pending</span>
-                </div>
-                <div style="height:10px;border-radius:5px;background:var(--bd);overflow:hidden">
-                    <div style="width:${totalSold > 0 ? Math.round(srv1Done / totalSold * 100) : 0}%;height:100%;background:var(--ok)"></div>
-                </div>
-                <small class="mu" style="display:block;margin-top:4px">${totalSold > 0 ? Math.round(srv1Done / totalSold * 100) : 0}% compliance</small>
-            </div>
-
+    return `<div class="pg rp-page">
+    <div class="ntp-hd">
+        <div class="ntp-hd-left">
+            <span class="ntp-hd-ico">${ic('chart')}</span>
             <div>
-                <div style="display:flex;justify-content:space-between;margin-bottom:6px">
-                    <b>2nd Free Service (Before 11 Months)</b>
-                    <span>${srv2Done} Done · ${srv2Due} Due / Pending</span>
-                </div>
-                <div style="height:10px;border-radius:5px;background:var(--bd);overflow:hidden">
-                    <div style="width:${totalSold > 0 ? Math.round(srv2Done / totalSold * 100) : 0}%;height:100%;background:var(--ok)"></div>
-                </div>
-                <small class="mu" style="display:block;margin-top:4px">${totalSold > 0 ? Math.round(srv2Done / totalSold * 100) : 0}% compliance</small>
+                <h1>Reports &amp; analytics</h1>
             </div>
         </div>
-
-        <div class="panel pad">
-            <h2>Locality &amp; Neighborhood Distribution</h2>
-            <p class="mu" style="margin-bottom:12px">Installations by locality in Vadodara area.</p>
-            <div style="display:flex;flex-direction:column;gap:10px">
-                ${localityList.map(item => {
-                    const pct = totalSold > 0 ? Math.round(item.units / totalSold * 100) : 0;
-                    return `<div>
-                        <div style="display:flex;justify-content:space-between;margin-bottom:4px">
-                            <b>${esc(item.loc)}</b>
-                            <span>${item.units} unit${item.units === 1 ? '' : 's'} (${item.customers} cust)</span>
-                        </div>
-                        <div style="height:6px;border-radius:3px;background:var(--bd);overflow:hidden">
-                            <div style="width:${pct}%;height:100%;background:var(--ac)"></div>
-                        </div>
-                    </div>`;
-                }).join('') || '<div class="empty">No locality records</div>'}
-            </div>
+        <div class="sm-hd-acts">
+            <button type="button" class="mpd-btn mpd-btn-pri" data-act="export">${dlSvg} Export JSON</button>
         </div>
     </div>
 
-    <div class="panel">
-        <div class="hd">
-            <h2>Detailed Sales &amp; Service Audit Log</h2>
-            <span class="mu">${sales.length} sales records · Swipe horizontally on mobile</span>
+    <div class="au-tabs" role="tablist">
+        ${rangeTabs.map(t => `<button type="button" class="au-tab${REP_RANGE === t.id ? ' on' : ''}" data-act="rep-range" data-v="${t.id}" role="tab" aria-selected="${REP_RANGE === t.id}">${t.label}</button>`).join('')}
+    </div>
+
+    <div class="rp-kpis">
+        <div class="sm-kpi" data-act="nav" data-p="sales">
+            <span class="sm-kpi-ico indigo">${acSvg}</span>
+            <span class="sm-kpi-meta">
+                <span class="sm-kpi-lbl">AC units sold</span>
+                <b class="sm-kpi-val">${totalSales}</b>
+            </span>
         </div>
-        <div class="tw">
-            <table class="tbl rt" style="min-width:760px">
+        <div class="sm-kpi" data-act="nav" data-p="customers">
+            <span class="sm-kpi-ico green">${ic('users')}</span>
+            <span class="sm-kpi-meta">
+                <span class="sm-kpi-lbl">Active customers</span>
+                <b class="sm-kpi-val">${totalCust}</b>
+            </span>
+        </div>
+        <div class="sm-kpi" data-act="nav" data-p="calendar">
+            <span class="sm-kpi-ico rp-kpi-ico-blue">${ic('wrench')}</span>
+            <span class="sm-kpi-meta">
+                <span class="sm-kpi-lbl">Free services completed</span>
+                <b class="sm-kpi-val">${totalSrvDone} of ${totalSrvAll}</b>
+            </span>
+        </div>
+        <div class="sm-kpi" data-act="nav" data-p="calendar">
+            <span class="sm-kpi-ico amber">${calSvg}</span>
+            <span class="sm-kpi-meta">
+                <span class="sm-kpi-lbl">Due in next 30 days</span>
+                <b class="sm-kpi-val">${due30}</b>
+            </span>
+        </div>
+    </div>
+
+    <div class="rp-grid2">
+        <section class="rp-card">
+            <div class="rp-card-hd"><h2>Monthly AC sales</h2></div>
+            ${mpdBarChart(trendItems, { showValues: true })}
+        </section>
+
+        <section class="rp-card">
+            <div class="rp-card-hd"><h2>Sales by brand</h2></div>
+            ${mpdDonut(brandItems, totalSales)}
+        </section>
+    </div>
+
+    <div class="rp-grid2">
+        <section class="rp-card">
+            <div class="rp-card-hd">
+                <h2>Free service milestones</h2>
+                <span class="rp-pct-pill">${srvPct}% complete</span>
+            </div>
+            <table class="rp-ms-tbl">
                 <thead>
                     <tr>
-                        <th>Sale ID</th>
-                        <th>Customer</th>
-                        <th>Locality</th>
-                        <th>AC Unit</th>
-                        <th>Serial Number</th>
-                        <th>Purchase Date</th>
-                        <th>Installation</th>
-                        <th>1st Service</th>
-                        <th>2nd Service</th>
+                        <th>Service</th>
+                        <th class="num">Done</th>
+                        <th class="num">Upcoming</th>
                     </tr>
                 </thead>
                 <tbody>
-                    ${sales.map(s => `
-                        <tr style="cursor:pointer" data-act="nav" data-p="sales/${s.id}">
-                            <td data-label="Sale ID"><b>${esc(s.id)}</b></td>
-                            <td data-label="Customer"><b>${esc(s.custName)}</b><small class="mu" style="display:block">${esc(s.custPhone)}</small></td>
+                    <tr>
+                        <td>First service (3–5 months)</td>
+                        <td class="num"><b>${srv1Done}</b></td>
+                        <td class="num"><b>${srv1Upcoming}</b></td>
+                    </tr>
+                    <tr>
+                        <td>Second service (before 11 months)</td>
+                        <td class="num"><b>${srv2Done}</b></td>
+                        <td class="num"><b>${srv2Upcoming}</b></td>
+                    </tr>
+                </tbody>
+            </table>
+            ${nextDue ? `<div class="rp-next-due">${calSvg}<span><b>Next due:</b> ${esc(nextDue.custName)} &bull; ${esc(fdt(nextDue.date))}</span></div>` : ''}
+        </section>
+
+        <section class="rp-card">
+            <div class="rp-card-hd"><h2>Sales by locality</h2></div>
+            <div class="rp-loc-list">
+                ${locItems.map(([loc, cnt]) => {
+                    const pct = Math.max(8, Math.round((cnt / maxLoc) * 100));
+                    const share = totalSales > 0 ? Math.round((cnt / totalSales) * 100) : 0;
+                    return `<div class="rp-loc-row" data-ctip-title="${esc(loc)}" data-ctip-label="Units sold" data-ctip-val="${cnt} ${cnt === 1 ? 'unit' : 'units'} (${share}%)" data-ctip-color="#4F46E5">
+                        <span class="rp-loc-name">${esc(loc)}</span>
+                        <div class="rp-loc-track"><div class="rp-loc-fill" style="width:${pct}%"></div></div>
+                        <span class="rp-loc-val">${cnt} ${cnt === 1 ? 'unit' : 'units'}</span>
+                    </div>`;
+                }).join('') || '<div class="empty">No locality data in this range</div>'}
+            </div>
+        </section>
+    </div>
+
+    <section class="au-card">
+        <div class="au-card-hd">
+            <h2>Sales &amp; service audit</h2>
+            <div class="acp-search" style="height:36px;width:240px">
+                ${ic('search')}
+                <input id="rp-audit-q" type="text" placeholder="Search records" value="${esc(RP_AUDIT_Q)}" aria-label="Search audit records">
+            </div>
+        </div>
+        <div class="sm-tbl-wrap">
+            <table class="sm-tbl">
+                <thead>
+                    <tr>
+                        <th>Sale / Date</th>
+                        <th>Customer</th>
+                        <th>Locality</th>
+                        <th>AC model / Serial</th>
+                        <th>Installation</th>
+                        <th>1st service</th>
+                        <th>2nd service</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${auditRows.map(s => {
+                        const isInst = s.installDate && s.installDate <= t0;
+                        return `<tr data-act="nav" data-p="sales/${s.id}">
+                            <td data-label="Sale">
+                                <b class="sm-pri">${esc(s.id)}</b>
+                                <span class="sm-sub">${esc(fd(s.date))}</span>
+                            </td>
+                            <td data-label="Customer">
+                                <b class="sm-pri">${esc(s.custName)}</b>
+                                <span class="sm-sub">${esc(s.custPhone || '—')}</span>
+                            </td>
                             <td data-label="Locality">${esc(s.custLocality || '—')}</td>
-                            <td data-label="AC Unit">${esc(s.brand)} ${esc(s.model)}</td>
-                            <td data-label="Serial Number"><span class="tag-pill">${esc(s.sn)}</span></td>
-                            <td data-label="Purchase Date">${fd(s.date)}</td>
-                            <td data-label="Installation">${s.installDate ? fd(s.installDate) : '<span class="b wa">Pending</span>'}</td>
-                            <td data-label="1st Service"><div>${fd(s.srv1Date)}</div>${srvBadge(s.srv1Status, s.srv1Date)}</td>
-                            <td data-label="2nd Service"><div>${fd(s.srv2Date)}</div>${srvBadge(s.srv2Status, s.srv2Date)}</td>
-                        </tr>
-                    `).join('') || '<tr><td colspan="9" class="empty">No sales records in selected date range</td></tr>'}
+                            <td data-label="AC model">
+                                <b class="sm-pri">${esc(s.brand)} ${esc(s.model)}</b>
+                                <span class="sm-sub">${esc(s.sn || '—')}</span>
+                            </td>
+                            <td data-label="Installation">
+                                ${isInst
+                                    ? esc(fd(s.installDate))
+                                    : `${s.installDate ? esc(fd(s.installDate)) + '<br>' : ''}<span class="sm-srv-badge" style="background:var(--acs);color:var(--ac);padding:2px 7px"><small>Pending</small></span>`}
+                            </td>
+                            <td data-label="1st service">${srvPill(s.srv1Status, s.srv1Date)}</td>
+                            <td data-label="2nd service">${srvPill(s.srv2Status, s.srv2Date)}</td>
+                        </tr>`;
+                    }).join('') || `<tr><td colspan="7" class="empty" style="padding:28px">No records matching this range.</td></tr>`}
                 </tbody>
             </table>
         </div>
-    </div>
+    </section>
 </div>`;
 }
 
 
+function stgParseBranches(raw) {
+    return String(raw || '')
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+}
+
+function stgRenderBranchRows(branches) {
+    const editSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`;
+    const moreSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>`;
+    if (!branches.length) {
+        return `<div class="stg-br-empty">No branches added yet. Click <b>+ Add branch</b> to add one.</div>`;
+    }
+    return branches.map((b, i) => {
+        const displayName = i === 0 ? b.replace(/\s*\(main\s*branch\)\s*$/i, '').trim() : b;
+        return `
+        <div class="stg-br-row" data-br-idx="${i}">
+            <div class="stg-br-name">
+                <span>${esc(displayName)}</span>
+                ${i === 0 ? `<span class="stg-br-main">Main branch</span>` : ''}
+            </div>
+            <div class="stg-br-acts">
+                <button type="button" class="stg-ico-btn" data-act="stg-br-edit" data-idx="${i}" aria-label="Edit ${esc(b)}">${editSvg}</button>
+                <button type="button" class="stg-ico-btn" data-act="stg-br-more" data-idx="${i}" aria-label="More options for ${esc(b)}">${moreSvg}</button>
+            </div>
+        </div>
+    `;
+    }).join('');
+}
+
+function stgSyncBranches(branches) {
+    const h = $('#stg-branches-val');
+    if (h) h.value = branches.join(', ');
+    const list = $('#stg-br-list');
+    if (list) list.innerHTML = stgRenderBranchRows(branches);
+    const cnt = $('#stg-br-cnt');
+    if (cnt) cnt.textContent = String(branches.length);
+}
+
+function stgBranchMenu(btn, idx) {
+    const existing = document.getElementById('sm-row-menu');
+    if (existing) {
+        const same = existing.dataset.id === 'br-' + idx;
+        existing.remove();
+        if (same) return;
+    }
+    const branches = stgParseBranches($('#stg-branches-val')?.value);
+    const name = branches[idx];
+    if (!name) return;
+
+    const starSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+    const editSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`;
+    const trashSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
+
+    const menu = document.createElement('div');
+    menu.id = 'sm-row-menu';
+    menu.className = 'sm-menu';
+    menu.dataset.id = 'br-' + idx;
+    menu.innerHTML = `
+        ${idx !== 0 ? `<button type="button" data-act="stg-br-main" data-idx="${idx}">${starSvg} Set as main branch</button>` : ''}
+        <button type="button" data-act="stg-br-edit" data-idx="${idx}">${editSvg} Rename branch</button>
+        <button type="button" class="danger" data-act="stg-br-del" data-idx="${idx}">${trashSvg} Remove branch</button>
+    `;
+    document.body.appendChild(menu);
+    const r = btn.getBoundingClientRect();
+    const mw = 200;
+    const mh = menu.offsetHeight || 110;
+    menu.style.left = Math.max(12, Math.min(r.right - mw, innerWidth - mw - 12)) + 'px';
+    menu.style.top = (r.bottom + mh + 12 > innerHeight ? Math.max(12, r.top - mh - 6) : r.bottom + 6) + 'px';
+}
+
 function settings() {
-    return `<div class="pg">
-    <div class="ph">
-        <div>
-            <h1>Settings</h1>
-            <p>Third-Party AC Seller details, branch stores, and WhatsApp automation lead times.</p>
+    const branches = stgParseBranches(S.set.branches);
+    const gearSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>`;
+    const storeSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/></svg>`;
+    const pinSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`;
+    const calSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`;
+    const checkSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
+
+    return `<div class="pg stg-page">
+    <div class="stg-hd">
+        <div class="stg-hd-left">
+            <span class="stg-hd-ico">${gearSvg}</span>
+            <div>
+                <h1>Settings</h1>
+                <p>Third-Party AC Seller details, branch stores, and WhatsApp automation lead times.</p>
+            </div>
+        </div>
+        <div class="stg-hd-acts">
+            <button type="button" class="mpd-btn mpd-btn-out" data-act="settings-cancel">Cancel</button>
+            <button type="button" class="mpd-btn mpd-btn-pri" data-act="settings-save">${checkSvg} Save changes</button>
         </div>
     </div>
 
     <form id="settings-form" novalidate onsubmit="return false">
-        <div class="fgrid">
-            <div class="panel pad">
-                <h2>Store Profile</h2>
-                <div class="fg">
-                    <label>Store Name *
-                        <input name="store" value="${esc(S.set.store)}" required>
+        <input type="hidden" name="branches" id="stg-branches-val" value="${esc(branches.join(', '))}">
+        <div class="stg-grid">
+            <section class="stg-card">
+                <div class="stg-card-hd">
+                    <span class="stg-sec-ico">${storeSvg}</span>
+                    <h2>Store profile</h2>
+                </div>
+                <div class="stg-fields">
+                    <label class="stg-field">
+                        <span>Store name <span class="nsf-req">*</span></span>
+                        <input name="store" value="${esc(S.set.store)}" placeholder="Enter store name" required>
                     </label>
-                    <label>Branch Locations (comma separated)
-                        <input name="branches" value="${esc(S.set.branches || '')}">
+                    <label class="stg-field">
+                        <span>Store address</span>
+                        <textarea name="addr" rows="3" placeholder="Complete store address">${esc(S.set.addr)}</textarea>
                     </label>
-                    <label>Store Complete Address
-                        <textarea name="addr" rows="2">${esc(S.set.addr)}</textarea>
+                    <label class="stg-field">
+                        <span>Phone / Helpline</span>
+                        <input name="phone" value="${esc(S.set.phone)}" placeholder="+91 98250 00000">
                     </label>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
-                        <label>Phone / Helpline
-                            <input name="phone" value="${esc(S.set.phone)}">
-                        </label>
-                        <label>Email
-                            <input name="email" value="${esc(S.set.email)}">
-                        </label>
+                    <label class="stg-field">
+                        <span>Email</span>
+                        <input name="email" type="email" value="${esc(S.set.email)}" placeholder="care@example.in">
+                    </label>
+                    <label class="stg-field">
+                        <span>GSTIN</span>
+                        <input name="gstin" value="${esc(S.set.gstin)}" placeholder="24ABCDE1234F1Z5">
+                    </label>
+                </div>
+            </section>
+
+            <div class="stg-right">
+                <section class="stg-card stg-br-card">
+                    <div class="stg-card-hd stg-card-hd-split">
+                        <div class="stg-card-hd-l">
+                            <span class="stg-sec-ico">${pinSvg}</span>
+                            <h2>Branch locations</h2>
+                            <span class="stg-cnt" id="stg-br-cnt">${branches.length}</span>
+                        </div>
+                        <button type="button" class="stg-add-lnk" data-act="stg-br-add">+ Add branch</button>
                     </div>
-                    <label>GSTIN
-                        <input name="gstin" value="${esc(S.set.gstin)}">
-                    </label>
-                </div>
-            </div>
+                    <div class="stg-br-list" id="stg-br-list">
+                        ${stgRenderBranchRows(branches)}
+                    </div>
+                </section>
 
-            <div class="panel pad">
-                <h2>Service Reminder Defaults</h2>
-                <div class="fg">
-                    <label>1st Service Target (Days post-purchase)
-                        <input name="srv1Days" type="number" value="${S.set.srv1Days || 120}">
-                    </label>
-                    <label>2nd Service Target (Days post-purchase)
-                        <input name="srv2Days" type="number" value="${S.set.srv2Days || 330}">
-                    </label>
-                    <label>Reminder Lead Time (Days before due date)
-                        <input name="leadDays" type="number" value="${S.set.leadDays || 14}">
-                    </label>
-                </div>
+                <section class="stg-card stg-rem-card">
+                    <div class="stg-card-hd">
+                        <span class="stg-sec-ico">${calSvg}</span>
+                        <h2>Service reminders</h2>
+                    </div>
+                    <div class="stg-rem-list">
+                        <div class="stg-rem-row">
+                            <div>
+                                <div class="stg-rem-title">First service target</div>
+                                <div class="stg-rem-sub">After purchase</div>
+                            </div>
+                            <label class="stg-days-box">
+                                <input name="srv1Days" type="number" min="1" value="${S.set.srv1Days || 120}">
+                                <span>days</span>
+                            </label>
+                        </div>
+                        <div class="stg-rem-row">
+                            <div>
+                                <div class="stg-rem-title">Second service target</div>
+                                <div class="stg-rem-sub">After purchase</div>
+                            </div>
+                            <label class="stg-days-box">
+                                <input name="srv2Days" type="number" min="1" value="${S.set.srv2Days || 330}">
+                                <span>days</span>
+                            </label>
+                        </div>
+                        <div class="stg-rem-row">
+                            <div>
+                                <div class="stg-rem-title">WhatsApp reminder</div>
+                                <div class="stg-rem-sub">Before each service due date</div>
+                            </div>
+                            <label class="stg-days-box">
+                                <input name="leadDays" type="number" min="0" value="${S.set.leadDays || 14}">
+                                <span>days</span>
+                            </label>
+                        </div>
+                    </div>
+                </section>
             </div>
-        </div>
-
-        <div class="sticky" style="margin-top:20px">
-            <button type="button" class="btn pri" data-act="settings-save">Save Settings</button>
         </div>
     </form>
 </div>`;
@@ -4129,64 +6243,132 @@ function userPermissionsPage(id) {
     const u = S.users.find(x => x.id === id);
     if (!u) return nf('users', 'User');
     const p = u.permissions || {};
+    const initials = (u.name || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+    const activePreset = u.preset && PRESETS[u.preset] ? u.preset : '';
+    const presetBadge = activePreset
+        ? (activePreset === 'admin' ? 'Administrator' : PRESETS[activePreset].label)
+        : 'Custom role';
 
-    return `<div class="pg">
-    <nav class="bc mu">
-        <button class="lnk" data-act="nav" data-p="users">User Permissions</button> / ${esc(u.name)}
+    const modIcons = {
+        overview: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
+        products: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="9" rx="2"/><path d="M6 10h12M7 18c0-1 1-1.5 1-2.5M12 19c0-1 1-1.5 1-2.5M17 18c0-1 1-1.5 1-2.5"/></svg>`,
+        customers: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+        sales: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 16v-4M12 16V8M18 16v-7"/></svg>`,
+        invoices: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>`,
+        calendar: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`,
+        automations: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg>`,
+        reports: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10Z"/></svg>`,
+        users: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`,
+        settings: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>`
+    };
+    const shieldSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`;
+    const checkSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
+    const searchSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`;
+
+    const naDash = `<span class="upm-na" tabindex="0" data-tip="Not applicable" aria-label="Not applicable">—</span>`;
+
+    return `<div class="pg upm-page">
+    <nav class="upm-bc">
+        <button type="button" class="upm-bc-lnk" data-act="nav" data-p="users">User permissions</button>
+        <span class="upm-bc-sep">/</span>
+        <span>Manage access</span>
     </nav>
-    <div class="ph">
-        <div>
-            <h1>${esc(u.name)}</h1>
-            <p>${esc(u.email)} · Role: ${esc(u.preset || 'custom')} · System Access</p>
+
+    <div class="upm-hd">
+        <div class="upm-hd-left">
+            <div class="upm-av">${esc(initials)}</div>
+            <div>
+                <div class="upm-title-row">
+                    <h1>${esc(u.name)}</h1>
+                    <span class="upm-role-pill" id="upm-role-pill">${shieldSvg}<span>${esc(presetBadge)}</span></span>
+                </div>
+                <p class="upm-email">${esc(u.email)}</p>
+            </div>
+        </div>
+        <div class="upm-hd-acts">
+            <button type="button" class="mpd-btn mpd-btn-out" data-act="nav" data-p="users">Cancel</button>
+            <button type="button" class="mpd-btn mpd-btn-pri" data-act="user-perm-save">${checkSvg} Save changes</button>
         </div>
     </div>
 
     <form id="user-perm-form" novalidate onsubmit="return false">
         <input type="hidden" name="user_id" value="${esc(u.id)}">
-        <div class="panel pad" style="margin-bottom:20px">
-            <h2>Quick Preset Assignment</h2>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-                ${Object.entries(PRESETS).map(([k, def]) => `
-                    <button type="button" class="btn sm" data-act="apply-preset" data-preset="${k}">${esc(def.label)}</button>
-                `).join('')}
-            </div>
-        </div>
+        <input type="hidden" name="preset" id="upm-preset-val" value="${esc(activePreset)}">
 
-        <div class="panel">
-            <div class="tw">
-                <table class="tbl rt">
+        <section class="upm-card">
+            <h2 class="upm-card-title">Role presets</h2>
+            <div class="upm-presets" role="radiogroup" aria-label="Role presets">
+                ${Object.entries(PRESETS).map(([k, def]) => {
+                    const isOn = activePreset === k;
+                    return `<button type="button" class="upm-preset${isOn ? ' on' : ''}" data-act="apply-preset" data-preset="${esc(k)}" role="radio" aria-checked="${isOn}">
+                        <span class="upm-radio" aria-hidden="true"></span>
+                        <span class="upm-preset-lbl">${esc(def.label)}</span>
+                    </button>`;
+                }).join('')}
+            </div>
+        </section>
+
+        <section class="upm-card upm-mod-card">
+            <div class="upm-mod-hd">
+                <h2 class="upm-card-title">Module permissions</h2>
+                <div class="upm-search">
+                    ${searchSvg}
+                    <input type="search" id="upm-search" placeholder="Search modules" autocomplete="off">
+                </div>
+            </div>
+
+            <div class="upm-tbl-wrap">
+                <table class="upm-tbl">
                     <thead>
                         <tr>
                             <th>Module</th>
-                            <th>Enabled</th>
-                            <th>View</th>
-                            <th>Edit</th>
-                            <th>Delete</th>
+                            <th class="c">Enabled</th>
+                            <th class="c">View</th>
+                            <th class="c">Edit</th>
+                            <th class="c">Delete</th>
                         </tr>
                     </thead>
                     <tbody>
                         ${MODULE_DEFS.map(m => {
                             const mp = p[m.id] || { enabled: false, view: false, edit: false, delete: false };
-                            return `<tr>
+                            const q = `${m.title} ${m.desc} ${m.id}`.toLowerCase();
+                            return `<tr data-mod-search="${esc(q)}">
                                 <td>
-                                    <b>${esc(m.title)}</b>
-                                    <small class="mu" style="display:block">${esc(m.desc)}</small>
+                                    <div class="upm-mod-cell">
+                                        <span class="upm-mod-ico">${modIcons[m.id] || shieldSvg}</span>
+                                        <div>
+                                            <div class="upm-mod-title">${esc(m.title)}</div>
+                                            <div class="upm-mod-desc">${esc(m.desc)}</div>
+                                        </div>
+                                    </div>
                                 </td>
-                                <td><input type="checkbox" name="mod_${m.id}_enabled" ${mp.enabled ? 'checked' : ''}></td>
-                                <td><input type="checkbox" name="mod_${m.id}_view" ${mp.view ? 'checked' : ''}></td>
-                                <td>${m.hasEdit ? `<input type="checkbox" name="mod_${m.id}_edit" ${mp.edit ? 'checked' : ''}>` : '—'}</td>
-                                <td>${m.hasDelete ? `<input type="checkbox" name="mod_${m.id}_delete" ${mp.delete ? 'checked' : ''}>` : '—'}</td>
+                                <td class="c">
+                                    <label class="upm-switch" aria-label="Enable ${esc(m.title)}">
+                                        <input type="checkbox" name="mod_${m.id}_enabled" ${mp.enabled ? 'checked' : ''}>
+                                        <span class="upm-switch-track"></span>
+                                    </label>
+                                </td>
+                                <td class="c">
+                                    <label class="upm-chk" aria-label="View ${esc(m.title)}">
+                                        <input type="checkbox" name="mod_${m.id}_view" ${mp.view ? 'checked' : ''}>
+                                        <span class="upm-chk-box"></span>
+                                    </label>
+                                </td>
+                                <td class="c">${m.hasEdit
+                                    ? `<label class="upm-chk" aria-label="Edit ${esc(m.title)}"><input type="checkbox" name="mod_${m.id}_edit" ${mp.edit ? 'checked' : ''}><span class="upm-chk-box"></span></label>`
+                                    : naDash}</td>
+                                <td class="c">${m.hasDelete
+                                    ? `<label class="upm-chk" aria-label="Delete ${esc(m.title)}"><input type="checkbox" name="mod_${m.id}_delete" ${mp.delete ? 'checked' : ''}><span class="upm-chk-box"></span></label>`
+                                    : naDash}</td>
                             </tr>`;
                         }).join('')}
+                        <tr id="upm-empty-row" style="display:none">
+                            <td colspan="5" class="empty">No modules matching your search.</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
-        </div>
-
-        <div class="sticky" style="margin-top:20px">
-            <button type="button" class="btn" data-act="nav" data-p="users">Back</button>
-            <button type="button" class="btn pri" data-act="user-perm-save">Save Permissions</button>
-        </div>
+        </section>
     </form>
 </div>`;
 }
@@ -4217,6 +6399,9 @@ function handleUserPermSave() {
     const u = S.users.find(x => x.id === uid);
     if (!u) return;
 
+    const chosenPreset = (fd.get('preset') || '').trim();
+    if (chosenPreset && PRESETS[chosenPreset]) u.preset = chosenPreset;
+
     u.permissions = u.permissions || {};
     MODULE_DEFS.forEach(m => {
         u.permissions[m.id] = {
@@ -4232,29 +6417,201 @@ function handleUserPermSave() {
 }
 
 function userNewM() {
-    modal(`<h1>Add Staff User</h1>
-    <form id="new-user-form" novalidate onsubmit="return false">
-        <div class="fg">
-            <label>Full Name *
-                <input name="name" required placeholder="Staff member name">
-            </label>
-            <label>Email *
+    const userPlusSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-3.5 3.1-6 7-6s7 2.5 7 6M19 8v6M16 11h6"/></svg>`;
+    const mailSvg = `<svg class="um-lead-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`;
+    const phoneSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
+    const shieldSvg = `<svg class="um-lead-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`;
+
+    modal(`<div class="um-hd">
+        <div class="um-hd-left">
+            <span class="um-hd-ico">${userPlusSvg}</span>
+            <h1>Add staff user</h1>
+        </div>
+        <button type="button" class="um-x" data-act="close" aria-label="Close">×</button>
+    </div>
+    <form id="new-user-form" class="um-form" data-act="save-new-user" novalidate>
+        <label class="nsf-field"><span>Full name <span class="nsf-req">*</span></span>
+            <input name="name" required placeholder="Enter full name">
+        </label>
+        <label class="nsf-field"><span>Email address <span class="nsf-req">*</span></span>
+            <div class="um-ico-input">
+                ${mailSvg}
                 <input name="email" type="email" required placeholder="name@mobilepoint.in">
-            </label>
-            <label>Phone
-                <input name="phone" placeholder="+91 98250 XXXXX">
-            </label>
-            <label>Role Preset
-                <select name="preset">
+            </div>
+        </label>
+        <label class="nsf-field"><span>Phone <span class="ncf-opt">(optional)</span></span>
+            <div class="ncf-phone-group">
+                <span class="ncf-phone-pre" style="color:var(--tx)">${phoneSvg}<span style="margin-left:6px">+91</span></span>
+                <input name="phone" type="tel" placeholder="Enter 10-digit number">
+            </div>
+        </label>
+        <label class="nsf-field"><span>Role preset <span class="nsf-req">*</span></span>
+            <div class="um-ico-input">
+                ${shieldSvg}
+                <select name="preset" id="um-role-sel">
+                    <option value="">Select a role</option>
                     ${Object.entries(PRESETS).map(([k, def]) => `<option value="${k}">${esc(def.label)}</option>`).join('')}
                 </select>
-            </label>
-        </div>
-        <div class="acts" style="margin-top:16px">
-            <button class="btn" data-act="close">Cancel</button>
-            <button class="btn pri" data-act="save-new-user">Create User</button>
+            </div>
+        </label>
+        <p class="um-role-hint" id="um-role-hint">Choose a role to preview module access.</p>
+        <div class="um-ft">
+            <span class="nsf-req-note"><span class="nsf-req">*</span> Required fields</span>
+            <div class="um-ft-acts">
+                <button type="button" class="mpd-btn mpd-btn-out" data-act="close">Cancel</button>
+                <button type="submit" class="mpd-btn mpd-btn-pri">${userPlusSvg} Create user</button>
+            </div>
         </div>
     </form>`);
+}
+
+
+let USR_TAB = 'all';
+let USR_Q = '';
+let USR_ACCESS = 'all';
+
+function usrOpenMenu(btn, uid) {
+    const existing = $('#sm-row-menu');
+    if (existing) {
+        const same = existing.dataset.id === 'usr-' + uid;
+        existing.remove();
+        if (same) return;
+    }
+    const u = (S.users || []).find(x => x.id === uid);
+    if (!u) return;
+    const isActive = u.status === 'Active';
+    const editSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`;
+    const shieldSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`;
+
+    const menu = document.createElement('div');
+    menu.id = 'sm-row-menu';
+    menu.className = 'sm-menu';
+    menu.dataset.id = 'usr-' + uid;
+    menu.innerHTML = `
+        <button type="button" data-act="nav" data-p="users/${esc(u.id)}">${editSvg} Edit permissions</button>
+        <button type="button" data-act="usr-toggle-status" data-id="${esc(u.id)}">${shieldSvg} ${isActive ? 'Deactivate user' : 'Activate user'}</button>
+    `;
+    document.body.appendChild(menu);
+    const r = btn.getBoundingClientRect();
+    const mw = 200;
+    const mh = menu.offsetHeight || 100;
+    menu.style.left = Math.max(12, Math.min(r.right - mw, innerWidth - mw - 12)) + 'px';
+    menu.style.top = (r.bottom + mh + 12 > innerHeight ? Math.max(12, r.top - mh - 6) : r.bottom + 6) + 'px';
+}
+
+function usersListPage() {
+    const allUsers = S.users || [];
+    const activeCount = allUsers.filter(u => u.status === 'Active').length;
+    const inactiveCount = allUsers.length - activeCount;
+
+    const modCount = u => {
+        const p = u.permissions || {};
+        return MODULE_DEFS.filter(m => p[m.id] && p[m.id].enabled).length;
+    };
+    const fullCount = allUsers.filter(u => modCount(u) === MODULE_DEFS.length).length;
+    const partialCount = allUsers.length - fullCount;
+
+    const term = USR_Q.toLowerCase().trim();
+    const rows = allUsers.filter(u => {
+        const isActive = u.status === 'Active';
+        if (USR_TAB === 'active' && !isActive) return false;
+        if (USR_TAB === 'inactive' && isActive) return false;
+        const mc = modCount(u);
+        if (USR_ACCESS === 'full' && mc !== MODULE_DEFS.length) return false;
+        if (USR_ACCESS === 'partial' && (mc === MODULE_DEFS.length || mc === 0)) return false;
+        if (USR_ACCESS === 'none' && mc !== 0) return false;
+        if (term) {
+            const hay = [u.name, u.email, u.phone, u.preset, u.status].join(' ').toLowerCase();
+            if (!hay.includes(term)) return false;
+        }
+        return true;
+    });
+
+    const userShieldSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M2 20c0-3.5 3.1-6 7-6 1 0 2 .2 2.9.5"/><path d="M19 13.5c0 2.6-1.9 4.5-3.5 5.2-1.6-.7-3.5-2.6-3.5-5.2v-2.2L15.5 10l3.5 1.3v2.2Z"/></svg>`;
+    const userPlusSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-3.5 3.1-6 7-6s7 2.5 7 6M19 8v6M16 11h6"/></svg>`;
+    const editSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`;
+    const moreSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>`;
+    const avClasses = ['cul-av-0', 'cul-av-2', 'cul-av-4', 'cul-av-3', 'cul-av-1', 'cul-av-5'];
+
+    const tabs = [
+        { id: 'all', label: 'All users', cnt: allUsers.length },
+        { id: 'active', label: 'Active', cnt: activeCount },
+        { id: 'inactive', label: 'Inactive', cnt: inactiveCount }
+    ];
+
+    return `<div class="pg acp-page">
+    <div class="ntp-hd">
+        <div class="ntp-hd-left">
+            <span class="ntp-hd-ico">${userShieldSvg}</span>
+            <div>
+                <h1>User permissions</h1>
+                <p>${allUsers.length} staff ${allUsers.length === 1 ? 'member' : 'members'} &bull; ${fullCount} full access &bull; ${partialCount} partial access</p>
+            </div>
+        </div>
+        <button type="button" class="mpd-btn mpd-btn-pri" data-act="user-new">${userPlusSvg} Add user</button>
+    </div>
+
+    <div class="acp-card">
+        <div class="cul-toolbar">
+            <div class="ntp-tabs" role="tablist">
+                ${tabs.map(t => `<button type="button" class="ntp-tab${USR_TAB === t.id ? ' on' : ''}" data-act="usr-tab" data-v="${t.id}" role="tab" aria-selected="${USR_TAB === t.id}">
+                    <span>${t.label}</span>
+                    <span class="ntp-tab-cnt">${t.cnt}</span>
+                </button>`).join('')}
+            </div>
+            <div class="cul-tools-right">
+                <div class="cul-search">
+                    ${ic('search')}
+                    <input id="usr-search-input" type="text" placeholder="Search name, email or phone" value="${esc(USR_Q)}" aria-label="Search users">
+                </div>
+                <select id="usr-access-sel" class="cul-loc-sel" aria-label="Filter by access level">
+                    <option value="all"${USR_ACCESS === 'all' ? ' selected' : ''}>All access levels</option>
+                    <option value="full"${USR_ACCESS === 'full' ? ' selected' : ''}>Full access</option>
+                    <option value="partial"${USR_ACCESS === 'partial' ? ' selected' : ''}>Partial access</option>
+                    <option value="none"${USR_ACCESS === 'none' ? ' selected' : ''}>No access</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="sm-tbl-wrap">
+            <table class="sm-tbl">
+                <thead>
+                    <tr>
+                        <th>Staff member</th>
+                        <th>Mobile</th>
+                        <th>Module access</th>
+                        <th>Last login</th>
+                        <th>Status</th>
+                        <th style="text-align:right;width:128px">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${rows.map((u, idx) => `<tr data-act="nav" data-p="users/${esc(u.id)}">
+                        <td data-label="Staff member">
+                            <div class="cul-name-cell">
+                                <span class="cul-av ${avClasses[idx % avClasses.length]}">${esc(ini(u.name))}</span>
+                                <div>
+                                    <b class="acp-pri">${esc(u.name)}</b>
+                                    <span class="acp-sub">${esc(u.email)}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td data-label="Mobile" style="white-space:nowrap">${esc(u.phone || '—')}</td>
+                        <td data-label="Module access">${userPermSummary(u)}</td>
+                        <td data-label="Last login" style="color:var(--mu);white-space:nowrap">${esc(u.lastLogin || 'Never')}</td>
+                        <td data-label="Status">${B(u.status)}</td>
+                        <td data-label="Actions" style="text-align:right" onclick="event.stopPropagation()">
+                            <span style="display:inline-flex;align-items:center;gap:4px">
+                                <button type="button" class="pd-act-link" style="display:inline-flex;align-items:center;gap:5px" data-act="nav" data-p="users/${esc(u.id)}">${editSvg} Edit</button>
+                                <button type="button" class="sm-more-btn" data-act="usr-more" data-id="${esc(u.id)}" aria-label="More actions">${moreSvg}</button>
+                            </span>
+                        </td>
+                    </tr>`).join('') || `<tr><td colspan="6" class="empty" style="padding:36px 16px">No staff members matching these filters.</td></tr>`}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>`;
 }
 
 
@@ -4369,6 +6726,7 @@ function render(keep) {
     if (!main) return;
     const p0 = V.page || 'overview';
     const p = p0.split('/')[0];
+    document.body.classList.toggle('is-overview', p === 'overview');
 
     const nv = $('#nv');
     if (nv) {
@@ -4394,7 +6752,7 @@ function render(keep) {
         ].map(n => `<button class="${n[0] == p ? 'on' : ''}" data-act="nav" data-p="${n[0]}">${ic(n[2])}${n[1]}</button>`).join('') + `<button data-act="menu">${ic('more')}More</button>`;
     }
 
-    const mb = $('#mb'); if (mb) mb.innerHTML = ic('menu');
+    syncSidebarToggle();
     const nb = $('#nb'); if (nb) nb.innerHTML = ic('plus') + '<span class="cl">New</span>';
     const bl = $('#bl'); if (bl) bl.innerHTML = ic('bell') + bellBdg();
     const th = $('#th'); if (th) th.innerHTML = ic('moon');
@@ -4403,6 +6761,14 @@ function render(keep) {
     const sub = subPage(p0);
     if (sub) {
         main.innerHTML = sub;
+    } else if (p === 'products') {
+        main.innerHTML = productsListPage();
+    } else if (p === 'customers') {
+        main.innerHTML = customersListPage();
+    } else if (p === 'invoices') {
+        main.innerHTML = invoicesListPage();
+    } else if (p === 'users') {
+        main.innerHTML = usersListPage();
     } else if (p === 'sales') {
         main.innerHTML = salesPage();
     } else if (p === 'overview') {
@@ -4422,12 +6788,26 @@ function render(keep) {
     }
 
     npRef();
+    if (keep) {
+        const pgEl = main.querySelector('.pg');
+        if (pgEl) {
+            pgEl.classList.add('no-anim');
+            pgEl.querySelectorAll('.ntp-tbl tbody, .sm-tbl tbody, .cul-tbl tbody, .acp-tbl tbody, .inv-tbl tbody, .au-tbl tbody, .trv-tbl tbody, .tplv-body, .act-groups, .sc-main, .rp-grid, .mpd-srv-tbl tbody').forEach(el => {
+                el.classList.add('mp-tab-fade');
+            });
+        }
+    }
+    if (typeof nsfInitCustomSelects === 'function') nsfInitCustomSelects();
     if (!keep) window.scrollTo(0, 0);
 }
 
 function go(p, f, q) {
     if (DIRTY && !confirm('You have unsaved changes. Leave this page?')) return;
     DIRTY = false;
+    smCloseMenu();
+    npClose();
+    adClose();
+    if (typeof mpHideTip === 'function') mpHideTip();
     V.k = ['overview', 'calendar', 'reports', 'settings', 'sales', 'notifications', 'activity', 'automations'].includes(p.split('/')[0]) ? '' : p.split('/')[0];
     V.f = f || 'All';
     V.q = q || '';
@@ -4448,7 +6828,13 @@ function act(a, e) {
         case 'close-np':
             return npClose();
         case 'menu':
-            return innerWidth <= 820 ? $('#app').classList.toggle('dr') : $('#app').classList.toggle('col');
+            if (innerWidth <= 820) {
+                $('#app').classList.toggle('dr');
+            } else {
+                $('#app').classList.toggle('col');
+                syncSidebarToggle();
+            }
+            return;
         case 'drawer':
             return $('#app').classList.remove('dr');
         case 'nav':
@@ -4493,12 +6879,275 @@ function act(a, e) {
         case 'notif-filter':
             V.notifFilter = d.v;
             return render(true);
+        case 'notif-sort':
+            V.notifSort = V.notifSort === 'desc' ? 'asc' : 'desc';
+            return render(true);
         case 'act-filter':
             V.actFilter = d.v;
             return render(true);
         case 'sales-chip':
             SF = d.v;
             return render(true);
+        case 'sm-kpi':
+            if (d.k === 'all') { SM_INST = 'all'; SM_SRV = 'all'; }
+            else if (d.k === 'installed') { SM_INST = 'installed'; SM_SRV = 'all'; }
+            else if (d.k === 'pending') { SM_INST = 'pending'; SM_SRV = 'all'; }
+            else if (d.k === 'due30') { SM_INST = 'all'; SM_SRV = 'due30'; }
+            return render(true);
+        case 'sm-more':
+            return smOpenMenu(a, d.id);
+        case 'sm-act': {
+            smCloseMenu();
+            const s = sale(d.id);
+            if (!s) return;
+            if (d.op === 'view' || d.op === 'docs') return go('sales/' + s.id);
+            if (d.op === 'edit') return go('sales/edit/' + s.id);
+            if (d.op === 'inv') return go('invoices/' + s.invId);
+            if (d.op === 'hist') { CAL_FILTER = 'all'; return go('calendar'); }
+            if (d.op === 'wa') return waRemindM(s.id, s.srv1Status !== 'Completed' ? '1' : '2');
+            if (d.op === 'inst') {
+                modal(`<h1>Update installation</h1>
+                    <p class="mu" style="margin-top:4px">${esc(s.id)} · ${esc(s.custName)} · ${esc(s.brand)} ${esc(s.model)}</p>
+                    <label style="display:block;margin:14px 0">Installation date
+                        <input id="sm-inst-date-inp" type="date" value="${esc(s.installDate || D(0))}">
+                    </label>
+                    <div class="acts">
+                        <button type="button" class="btn" data-act="close">Cancel</button>
+                        <button type="button" class="btn pri" data-act="sm-inst-save" data-id="${esc(s.id)}">Save date</button>
+                    </div>`);
+                return;
+            }
+            return;
+        }
+        case 'sm-inst-save': {
+            const s = sale(d.id);
+            const inp = $('#sm-inst-date-inp');
+            if (s && inp) {
+                s.installDate = inp.value;
+                save();
+                closeM();
+                toast('Installation date updated', 'ok');
+                render(true);
+            }
+            return;
+        }
+        case 'sd-srv-more':
+            return sdOpenSrvMenu(a, d.id, d.type);
+        case 'sd-srv-wa':
+            smCloseMenu();
+            return waRemindM(d.id, d.type);
+        case 'sd-srv-mark': {
+            smCloseMenu();
+            const s = sale(d.id);
+            if (s) {
+                if (d.type === '1') {
+                    s.srv1Status = s.srv1Status === 'Completed' ? 'Upcoming' : 'Completed';
+                    s.srv1DoneDate = s.srv1Status === 'Completed' ? D(0) : '';
+                } else {
+                    s.srv2Status = s.srv2Status === 'Completed' ? 'Upcoming' : 'Completed';
+                    s.srv2DoneDate = s.srv2Status === 'Completed' ? D(0) : '';
+                }
+                save();
+                toast('Service milestone updated', 'ok');
+                render(true);
+            }
+            return;
+        }
+        case 'sd-upload-trigger': {
+            const fi = $('#sd-file-input');
+            if (fi) fi.click();
+            return;
+        }
+        case 'sd-doc-del': {
+            const s = sale(d.id);
+            const idx = +d.idx;
+            if (s && s.images && !isNaN(idx)) {
+                s.images.splice(idx, 1);
+                save();
+                toast('Document removed');
+                render(true);
+            }
+            return;
+        }
+        case 'sd-note-toggle': {
+            const v = $('#sd-note-view');
+            const ed = $('#sd-note-editor');
+            if (v && ed) {
+                const opening = ed.style.display === 'none';
+                ed.style.display = opening ? 'flex' : 'none';
+                v.style.display = opening ? 'none' : 'block';
+                if (opening) {
+                    const inp = $('#sd-note-input');
+                    if (inp) inp.focus();
+                }
+            }
+            return;
+        }
+        case 'sd-note-cancel': {
+            const v = $('#sd-note-view');
+            const ed = $('#sd-note-editor');
+            if (v && ed) {
+                ed.style.display = 'none';
+                v.style.display = 'block';
+            }
+            return;
+        }
+        case 'sd-note-save': {
+            const s = sale(d.id);
+            const inp = $('#sd-note-input');
+            if (s && inp) {
+                s.notes = inp.value.trim();
+                save();
+                toast('Internal note saved', 'ok');
+                render(true);
+            }
+            return;
+        }
+        case 'pd-tab':
+            PD_TAB = d.v;
+            return render(true);
+        case 'cul-tab':
+            CUL_TAB = d.v;
+            return render(true);
+        case 'cul-sort':
+            CUL_SORT = CUL_SORT === 'asc' ? 'desc' : 'asc';
+            return render(true);
+        case 'inv-tab':
+            INV_TAB = d.v;
+            return render(true);
+        case 'usr-tab':
+            USR_TAB = d.v;
+            return render(true);
+        case 'usr-more':
+            return usrOpenMenu(a, d.id);
+        case 'usr-toggle-status': {
+            smCloseMenu();
+            const u = (S.users || []).find(x => x.id === d.id);
+            if (u) {
+                u.status = u.status === 'Active' ? 'Inactive' : 'Active';
+                save();
+                toast(u.name + ' marked ' + u.status);
+                render(true);
+            }
+            return;
+        }
+        case 'inv-export':
+            return invExportCsv();
+        case 'inv-more':
+            return invOpenMenu(a, d.id);
+        case 'inv-act': {
+            smCloseMenu();
+            const inv = (S.invoices || []).find(x => x.id === d.id);
+            if (!inv) return;
+            const c = cust(inv.cid) || {};
+            if (d.op === 'view' || d.op === 'warranty') return go('invoices/' + inv.id);
+            if (d.op === 'print') {
+                go('invoices/' + inv.id);
+                setTimeout(() => window.print(), 220);
+                return;
+            }
+            if (d.op === 'wa') {
+                const ph = (c.phone || '').replace(/\D/g, '');
+                if (ph) {
+                    const txt = `Hello ${c.name || ''}, thank you for choosing ${S.set.store}. Your invoice ref is ${inv.id} for ${inv.brand} ${inv.model} (S/N: ${inv.sn}).`;
+                    window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+                }
+                return;
+            }
+            if (d.op === 'sale' && inv.saleId) return go('sales/' + inv.saleId);
+            if (d.op === 'cust' && inv.cid) return go('customers/' + inv.cid);
+            return;
+        }
+        case 'pf-toggle-brand': {
+            PF_BRAND_CUSTOM = !PF_BRAND_CUSTOM;
+            const wrap = $('#pf-brand-sel-wrap');
+            const inp = $('#pf-brand-input');
+            if (wrap) wrap.style.display = PF_BRAND_CUSTOM ? 'none' : 'flex';
+            if (inp) {
+                inp.style.display = PF_BRAND_CUSTOM ? 'block' : 'none';
+                if (PF_BRAND_CUSTOM) {
+                    inp.value = '';
+                    inp.focus();
+                }
+            }
+            a.innerHTML = PF_BRAND_CUSTOM ? 'Select brand' : `${ic('plus')} New brand`;
+            return;
+        }
+        case 'pf-del-sn': {
+            const idx = +d.idx;
+            if (!isNaN(idx)) {
+                PF_SERIALS.splice(idx, 1);
+                pfRenderChips();
+            }
+            return;
+        }
+        case 'pd-copy-sn': {
+            const sn = d.sn || '';
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(sn).then(() => toast('Serial copied: ' + sn, 'ok')).catch(() => toast('Serial: ' + sn));
+            } else {
+                toast('Serial: ' + sn);
+            }
+            return;
+        }
+        case 'pd-record-sale': {
+            const pid = d.pid || '';
+            const sn = d.sn || '';
+            go('sales/new');
+            setTimeout(() => {
+                const ps = $('#sale-prod-select');
+                if (ps && pid) {
+                    ps.value = pid;
+                    ps.dispatchEvent(new Event('change', { bubbles: true }));
+                    const ddVal = ps.closest('.nsf-dd')?.querySelector('.nsf-dd-val');
+                    const activeOpt = ps.options[ps.selectedIndex];
+                    if (ddVal && activeOpt) ddVal.textContent = activeOpt.textContent.trim();
+                }
+                const snEl = $('#sp_sn');
+                if (snEl && sn) snEl.value = sn;
+            }, 30);
+            return;
+        }
+        case 'dash-srv-filter':
+            DB_SRV_FILTER = d.v;
+            return render(true);
+        case 'dash-kpi':
+            if (d.target === 'sales') {
+                SF = d.filter || 'All';
+                return go('sales');
+            }
+            if (d.target === 'calendar') {
+                CAL_FILTER = d.filter || 'all';
+                return go('calendar');
+            }
+            return go(d.target);
+        case 'dash-drawer':
+            return dashDrawer(d.id, d.type);
+        case 'dash-drawer-ovl':
+            if (e && e.target !== a) return;
+            return closeDashDrawer();
+        case 'dash-drawer-close':
+            return closeDashDrawer();
+        case 'dash-open-sale':
+            closeDashDrawer();
+            return go('sales/' + d.id);
+        case 'dash-mark-srv': {
+            const s = sale(d.id);
+            if (s) {
+                if (d.type === '1') {
+                    s.srv1Status = s.srv1Status === 'Completed' ? 'Upcoming' : 'Completed';
+                    s.srv1DoneDate = s.srv1Status === 'Completed' ? D(0) : '';
+                } else {
+                    s.srv2Status = s.srv2Status === 'Completed' ? 'Upcoming' : 'Completed';
+                    s.srv2DoneDate = s.srv2Status === 'Completed' ? D(0) : '';
+                }
+                save();
+                toast('Service milestone updated');
+                render(true);
+                dashDrawer(d.id, d.type);
+            }
+            return;
+        }
         case 'cal':
             if (d.v === 'prev') {
                 if (CV === 'month') {
@@ -4550,6 +7199,63 @@ function act(a, e) {
             const box = $('#sale-prod-existing-box');
             if (box) box.style.display = d.v === 'existing' ? 'block' : 'none';
             $$e($('#sale-form'), '[data-act="sale-pmode"]').forEach(b => b.classList.toggle('on', b.dataset.v === d.v));
+            return;
+        }
+        case 'nsf-toggle-cust': {
+            const fields = $('#sale-cust-fields');
+            const summary = $('#sale-cust-summary');
+            const selBox = $('#sale-cust-existing-box');
+            const goingNew = SALE_CUST_MODE !== 'new';
+            SALE_CUST_MODE = goingNew ? 'new' : 'existing';
+            if (fields) fields.style.display = goingNew ? 'flex' : 'none';
+            if (summary) summary.style.display = goingNew ? 'none' : 'flex';
+            if (selBox) selBox.style.display = goingNew ? 'none' : 'flex';
+            a.innerHTML = goingNew ? 'Select existing' : `${ic('plus')} New customer`;
+            if (goingNew) {
+                ['#sc_name', '#sc_phone', '#sc_alt', '#sc_addr', '#sc_loc', '#sc_land', '#sc_pin'].forEach(sel => {
+                    const el = $(sel);
+                    if (el) el.value = '';
+                });
+                const nm = $('#sc_name');
+                if (nm) nm.focus();
+            } else {
+                const cs = $('#sale-cust-select');
+                if (cs) cs.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            return;
+        }
+        case 'nsf-edit-cust': {
+            const fields = $('#sale-cust-fields');
+            if (!fields) return;
+            const isOpen = fields.style.display === 'flex';
+            fields.style.display = isOpen ? 'none' : 'flex';
+            if (!isOpen) {
+                const ph = $('#sc_phone');
+                if (ph) ph.focus();
+            }
+            return;
+        }
+        case 'nsf-toggle-prod': {
+            const fields = $('#sale-prod-fields');
+            const strip = $('#sp-spec-strip');
+            const selBox = $('#sale-prod-existing-box');
+            const goingNew = SALE_PROD_MODE !== 'new';
+            SALE_PROD_MODE = goingNew ? 'new' : 'existing';
+            if (fields) fields.style.display = goingNew ? 'flex' : 'none';
+            if (strip) strip.style.display = goingNew ? 'none' : 'flex';
+            if (selBox) selBox.style.display = goingNew ? 'none' : 'flex';
+            a.innerHTML = goingNew ? 'From catalog' : `${ic('plus')} New model`;
+            if (goingNew) {
+                ['#sp_brand', '#sp_model'].forEach(sel => {
+                    const el = $(sel);
+                    if (el) el.value = '';
+                });
+                const br = $('#sp_brand');
+                if (br) br.focus();
+            } else {
+                const ps = $('#sale-prod-select');
+                if (ps) ps.dispatchEvent(new Event('change', { bubbles: true }));
+            }
             return;
         }
         case 'img-del': {
@@ -4818,6 +7524,12 @@ function act(a, e) {
             }
             return;
         }
+        case 'tplv-sel':
+            V.tplSelId = d.id;
+            return render(true);
+        case 'trv-toggle':
+            V.trvOpenId = V.trvOpenId === d.id ? '' : d.id;
+            return render(true);
         case 'wa-preview-tpl': {
             waPreviewM(d.id);
             return;
@@ -4883,11 +7595,72 @@ function act(a, e) {
             return handleProdSave();
         case 'settings-save':
             return handleSettingsSave();
+        case 'settings-cancel':
+            render(true);
+            toast('Changes discarded');
+            return;
+        case 'stg-br-add': {
+            const name = prompt('Enter new branch name:');
+            if (!name || !name.trim()) return;
+            const list = stgParseBranches($('#stg-branches-val')?.value);
+            if (list.some(x => x.toLowerCase() === name.trim().toLowerCase())) {
+                return toast('Branch already exists', 'err');
+            }
+            list.push(name.trim());
+            stgSyncBranches(list);
+            toast('Branch added — click Save changes to apply');
+            return;
+        }
+        case 'stg-br-edit': {
+            const m = document.getElementById('sm-row-menu');
+            if (m) m.remove();
+            const idx = +d.idx;
+            const list = stgParseBranches($('#stg-branches-val')?.value);
+            if (idx < 0 || idx >= list.length) return;
+            const next = prompt('Rename branch:', list[idx]);
+            if (!next || !next.trim() || next.trim() === list[idx]) return;
+            list[idx] = next.trim();
+            stgSyncBranches(list);
+            return;
+        }
+        case 'stg-br-main': {
+            const m = document.getElementById('sm-row-menu');
+            if (m) m.remove();
+            const idx = +d.idx;
+            const list = stgParseBranches($('#stg-branches-val')?.value);
+            if (idx <= 0 || idx >= list.length) return;
+            const [picked] = list.splice(idx, 1);
+            list.unshift(picked);
+            stgSyncBranches(list);
+            toast(picked + ' set as main branch');
+            return;
+        }
+        case 'stg-br-del': {
+            const m = document.getElementById('sm-row-menu');
+            if (m) m.remove();
+            const idx = +d.idx;
+            const list = stgParseBranches($('#stg-branches-val')?.value);
+            if (idx < 0 || idx >= list.length) return;
+            list.splice(idx, 1);
+            stgSyncBranches(list);
+            return;
+        }
+        case 'stg-br-more':
+            return stgBranchMenu(b, +d.idx);
         case 'user-perm-save':
             return handleUserPermSave();
         case 'apply-preset': {
             const pDef = PRESETS[d.preset];
             if (!pDef) return;
+            const pInput = $('#upm-preset-val');
+            if (pInput) pInput.value = d.preset;
+            document.querySelectorAll('.upm-preset').forEach(btn => {
+                const on = btn.dataset.preset === d.preset;
+                btn.classList.toggle('on', on);
+                btn.setAttribute('aria-checked', on ? 'true' : 'false');
+            });
+            const pillSpan = $('#upm-role-pill span');
+            if (pillSpan) pillSpan.textContent = d.preset === 'admin' ? 'Administrator' : pDef.label;
             MODULE_DEFS.forEach(m => {
                 const mp = pDef.perms[m.id] || { enabled: false };
                 const en = document.querySelector(`[name="mod_${m.id}_enabled"]`);
@@ -4921,6 +7694,14 @@ function act(a, e) {
             save();
             npRef();
             toast('All notifications marked as read');
+            {
+                const p = $('#np');
+                if (p) npRender(p);
+            }
+            {
+                const p = $('#np');
+                if (p) npRender(p);
+            }
             render(true);
             return;
         case 'ntab':
@@ -4928,10 +7709,7 @@ function act(a, e) {
             npRef();
             {
                 const p = $('#np');
-                if (p) {
-                    p.remove();
-                    npToggle();
-                }
+                if (p) npRender(p);
             }
             return;
         case 'nread':
@@ -4961,18 +7739,45 @@ document.addEventListener('click', e => {
     if (np && !e.target.closest('#np') && !e.target.closest('#bl')) {
         npClose();
     }
+    if ($('#sm-row-menu') && !e.target.closest('#sm-row-menu') && !e.target.closest('[data-act="sm-more"]') && !e.target.closest('[data-act="sd-srv-more"]') && !e.target.closest('[data-act="inv-more"]') && !e.target.closest('[data-act="usr-more"]') && !e.target.closest('[data-act="stg-br-more"]')) {
+        smCloseMenu();
+    }
 });
 
 document.addEventListener('change', e => {
     const t = e.target;
-    if (t.id === 'sale-file-input' && t.files) {
+    if (t.id === 'sd-file-input' && t.files) {
+        const s = sale(t.dataset.saleId);
+        if (s) {
+            s.images = s.images || [];
+            const files = [...t.files];
+            let done = 0;
+            files.forEach(f => {
+                const r = new FileReader();
+                r.onload = ev => {
+                    s.images.push(ev.target.result);
+                    done++;
+                    if (done === files.length) {
+                        save();
+                        toast(done + (done === 1 ? ' file uploaded' : ' files uploaded'), 'ok');
+                        render(true);
+                    }
+                };
+                r.readAsDataURL(f);
+            });
+        }
+        t.value = '';
+    } else if (t.id === 'sale-file-input' && t.files) {
         const files = [...t.files];
         files.forEach(f => {
             const r = new FileReader();
             r.onload = ev => {
                 SALE_IMAGES.push(ev.target.result);
                 const g = $('#sale-img-preview-grid');
-                if (g) g.innerHTML = renderImageThumbnails();
+                if (g) {
+                    g.style.display = 'grid';
+                    g.innerHTML = renderImageThumbnails();
+                }
             };
             r.readAsDataURL(f);
         });
@@ -4988,6 +7793,10 @@ document.addEventListener('change', e => {
             if (scl) scl.value = c.locality || '';
             if (sclm) sclm.value = c.landmark || '';
             if (scpin) scpin.value = c.pincode || '';
+            const sphone = $('#sc-sum-phone'), saddr = $('#sc-sum-addr'), sloc = $('#sc-sum-loc');
+            if (sphone) sphone.textContent = c.phone || '—';
+            if (saddr) saddr.textContent = c.address || '—';
+            if (sloc) sloc.textContent = [c.locality, 'Vadodara', c.pincode].filter(Boolean).join(', ');
         }
     } else if (t.id === 'sale-prod-select') {
         const p = S.products.find(x => x.id === t.value);
@@ -4997,28 +7806,198 @@ document.addEventListener('change', e => {
             if (spm) spm.value = p.model;
             if (spc) spc.value = p.capacity;
             if (sps) sps.value = p.star;
+            const strip = $('#sp-spec-strip');
+            if (strip) {
+                strip.innerHTML = `<span>${esc(p.capacity || '1.5 Ton')}</span><span>•</span><span>${esc(p.star || '5 Star')}</span><span>•</span><span>${esc(p.invType || 'Inverter')}</span>`;
+            }
         }
     } else if (t.id === 'sale-date-input') {
         const d = t.value;
         if (d) {
             const p1 = $('#srv1-preview-date'), p2 = $('#srv2-preview-date');
-            if (p1) p1.textContent = fd(cdd(d, S.set.srv1Days || 120));
-            if (p2) p2.textContent = fd(cdd(d, S.set.srv2Days || 330));
+            if (p1) p1.textContent = fdt(cdd(d, S.set.srv1Days || 120));
+            if (p2) p2.textContent = fdt(cdd(d, S.set.srv2Days || 330));
         }
-    } else if (t.id === 'camp-tpl') {
+    } else if (t.id === 'camp-tpl' || t.id === 'camp-preview-cust') {
         updateCampPagePreview();
+    } else if (t.id === 'act-date-sel') {
+        V.actDate = t.value;
+        render(true);
+    } else if (t.id === 'acp-brand-sel') {
+        ACP_BRAND = t.value;
+        render(true);
+    } else if (t.id === 'acp-cap-sel') {
+        ACP_CAP = t.value;
+        render(true);
+    } else if (t.id === 'acp-stock-sel') {
+        ACP_STOCK = t.value;
+        render(true);
+    } else if (t.id === 'cul-loc-sel') {
+        CUL_LOC = t.value;
+        render(true);
+    } else if (t.id === 'sm-date-sel') {
+        SM_DATE = t.value;
+        render(true);
+    } else if (t.id === 'sm-branch-sel') {
+        SM_BRANCH = t.value;
+        render(true);
+    } else if (t.id === 'sm-inst-sel') {
+        SM_INST = t.value;
+        render(true);
+    } else if (t.id === 'sm-srv-sel') {
+        SM_SRV = t.value;
+        render(true);
+    } else if (t.id === 'inv-date-sel') {
+        INV_DATE = t.value;
+        render(true);
+    } else if (t.id === 'inv-branch-sel') {
+        INV_BRANCH = t.value;
+        render(true);
+    } else if (t.id === 'um-role-sel') {
+        const hint = $('#um-role-hint');
+        const pDef = PRESETS[t.value];
+        if (hint) {
+            if (pDef) {
+                const cnt = MODULE_DEFS.filter(m => pDef.perms[m.id] && pDef.perms[m.id].enabled).length;
+                hint.textContent = `${pDef.desc} (${cnt}/${MODULE_DEFS.length} modules enabled).`;
+            } else {
+                hint.textContent = 'Choose a role to preview module access.';
+            }
+        }
+    } else if (t.id === 'usr-access-sel') {
+        USR_ACCESS = t.value;
+        render(true);
+    } else if (t.id === 'cal-type-sel') {
+        CAL_TYPE = t.value;
+        render(true);
+    } else if (t.id === 'cal-status-sel') {
+        CAL_STATUS = t.value;
+        render(true);
+    } else if (t.id === 'tplv-cat-sel') {
+        V.tplCat = t.value;
+        render(true);
+    } else if (t.id === 'tplv-st-sel') {
+        V.tplStatus = t.value;
+        render(true);
     } else if (t.id === 'camp-aud') {
         updateCampPageAudience();
     }
 });
 
 document.addEventListener('input', e => {
-    if (['tpl-hdr', 'tpl-body', 'tpl-ftr', 'tpl-btn1', 'tpl-btn2', 'tpl-name'].includes(e.target.id)) {
+    if (e.target.id === 'upm-search') {
+        const q = (e.target.value || '').toLowerCase().trim();
+        let shown = 0;
+        document.querySelectorAll('#user-perm-form tr[data-mod-search]').forEach(tr => {
+            const match = !q || (tr.dataset.modSearch || '').includes(q);
+            tr.style.display = match ? '' : 'none';
+            if (match) shown++;
+        });
+        const emptyRow = $('#upm-empty-row');
+        if (emptyRow) emptyRow.style.display = shown === 0 ? '' : 'none';
+        return;
+    }
+    if (e.target.id === 'usr-search-input') {
+        USR_Q = e.target.value;
+        const pos = e.target.selectionStart;
+        render(true);
+        const ni = $('#usr-search-input');
+        if (ni) {
+            ni.focus();
+            try { ni.setSelectionRange(pos, pos); } catch (_) {}
+        }
+    } else if (e.target.id === 'rp-audit-q') {
+        RP_AUDIT_Q = e.target.value;
+        const pos = e.target.selectionStart;
+        render(true);
+        const ni = $('#rp-audit-q');
+        if (ni) {
+            ni.focus();
+            try { ni.setSelectionRange(pos, pos); } catch (_) {}
+        }
+    } else if (e.target.id === 'trv-search-input') {
+        V.trvQ = e.target.value;
+        const pos = e.target.selectionStart;
+        render(true);
+        const ni = $('#trv-search-input');
+        if (ni) {
+            ni.focus();
+            try { ni.setSelectionRange(pos, pos); } catch (_) {}
+        }
+    } else if (e.target.id === 'tplv-search-input') {
+        V.tplQ = e.target.value;
+        const pos = e.target.selectionStart;
+        render(true);
+        const ni = $('#tplv-search-input');
+        if (ni) {
+            ni.focus();
+            try { ni.setSelectionRange(pos, pos); } catch (_) {}
+        }
+    } else if (e.target.id === 'cal-search-input') {
+        CAL_Q = e.target.value;
+        const pos = e.target.selectionStart;
+        render(true);
+        const ni = $('#cal-search-input');
+        if (ni) {
+            ni.focus();
+            try { ni.setSelectionRange(pos, pos); } catch (_) {}
+        }
+    } else if (e.target.id === 'inv-search-input') {
+        INV_Q = e.target.value;
+        const pos = e.target.selectionStart;
+        render(true);
+        const ni = $('#inv-search-input');
+        if (ni) {
+            ni.focus();
+            try { ni.setSelectionRange(pos, pos); } catch (_) {}
+        }
+    } else if (e.target.id === 'cul-search-input') {
+        CUL_Q = e.target.value;
+        const pos = e.target.selectionStart;
+        render(true);
+        const ni = $('#cul-search-input');
+        if (ni) {
+            ni.focus();
+            try { ni.setSelectionRange(pos, pos); } catch (_) {}
+        }
+    } else if (e.target.id === 'pd-sn-search-input') {
+        PD_SN_Q = e.target.value;
+        const pos = e.target.selectionStart;
+        render(true);
+        const ni = $('#pd-sn-search-input');
+        if (ni) {
+            ni.focus();
+            try { ni.setSelectionRange(pos, pos); } catch (_) {}
+        }
+    } else if (e.target.id === 'acp-search-input') {
+        ACP_Q = e.target.value;
+        const pos = e.target.selectionStart;
+        render(true);
+        const ni = $('#acp-search-input');
+        if (ni) {
+            ni.focus();
+            try { ni.setSelectionRange(pos, pos); } catch (_) {}
+        }
+    } else if (e.target.id === 'act-search-input') {
+        V.actQ = e.target.value;
+        const pos = e.target.selectionStart;
+        render(true);
+        const ni = $('#act-search-input');
+        if (ni) {
+            ni.focus();
+            try { ni.setSelectionRange(pos, pos); } catch (_) {}
+        }
+    } else if (['tpl-hdr', 'tpl-body', 'tpl-ftr', 'tpl-btn1', 'tpl-btn2', 'tpl-name'].includes(e.target.id)) {
         updateTplPageLivePreview();
     } else if (e.target.id === 'sq') {
         SQ = e.target.value;
-        const main = $('#main');
-        if (V.page === 'sales' && main) main.innerHTML = salesPage();
+        const pos = e.target.selectionStart;
+        render(true);
+        const ni = $('#sq');
+        if (ni) {
+            ni.focus();
+            try { ni.setSelectionRange(pos, pos); } catch (_) {}
+        }
     } else if (e.target.id === 'lq') {
         V.q = e.target.value;
         V.p = 0;
@@ -5061,7 +8040,22 @@ document.addEventListener('input', e => {
 });
 
 document.addEventListener('keydown', e => {
+    if (e.target && e.target.id === 'pf-sn-input' && (e.key === 'Enter' || e.key === ',')) {
+        e.preventDefault();
+        if (e.target.value.trim()) {
+            pfAddSerials(e.target.value);
+            e.target.value = '';
+        }
+        return;
+    }
+    if (e.target && e.target.id === 'pf-sn-input' && e.key === 'Backspace' && !e.target.value && PF_SERIALS.length > 0) {
+        PF_SERIALS.pop();
+        pfRenderChips();
+        return;
+    }
     if (e.key === 'Escape') {
+        smCloseMenu();
+        closeDashDrawer();
         closeM();
         npClose();
         adClose();
@@ -5072,15 +8066,29 @@ document.addEventListener('keydown', e => {
 
 window.addEventListener('resize', npPos);
 
+document.addEventListener('paste', e => {
+    if (e.target && e.target.id === 'pf-sn-input') {
+        const text = (e.clipboardData || window.clipboardData).getData('text');
+        if (text && /[,\n\r]/.test(text)) {
+            e.preventDefault();
+            pfAddSerials(text);
+            e.target.value = '';
+        }
+    }
+});
+
 document.addEventListener('submit', e => {
     if (e.target && e.target.dataset && e.target.dataset.act === 'save-new-user') {
         e.preventDefault();
         const fd = new FormData(e.target);
         const name = (fd.get('name') || '').trim();
         const email = (fd.get('email') || '').trim();
-        const phone = (fd.get('phone') || '').trim();
-        const preset = fd.get('preset') || 'cashier';
+        const rawPhone = (fd.get('phone') || '').trim();
+        const digits = rawPhone.replace(/\D/g, '');
+        const phone = !rawPhone ? '' : rawPhone.startsWith('+') ? rawPhone : (digits.length === 10 ? '+91 ' + digits.slice(0, 5) + ' ' + digits.slice(5) : '+91 ' + rawPhone);
+        const preset = fd.get('preset') || '';
         if (!name || !email) return toast('Name and email are required', 'er');
+        if (!preset || !PRESETS[preset]) return toast('Please select a role preset', 'er');
         const newU = {
             id: 'U' + (S.users.length + 1),
             name,
@@ -5099,8 +8107,17 @@ document.addEventListener('submit', e => {
     }
 });
 
-const mb = $('#mb');
-if (mb) mb.innerHTML = ic('menu');
+function syncSidebarToggle() {
+    const mb = $('#mb');
+    if (!mb) return;
+    const isCol = $('#app') && $('#app').classList.contains('col');
+    mb.innerHTML = ic(isCol ? 'panelLeftOpen' : 'panelLeft');
+    const lbl = isCol ? 'Expand sidebar' : 'Collapse sidebar';
+    mb.setAttribute('aria-label', lbl);
+    mb.setAttribute('data-sh-tip', lbl);
+    mb.removeAttribute('title');
+}
+syncSidebarToggle();
 const bl = $('#bl');
 if (bl) bl.innerHTML = ic('bell');
 const ab = $('#ab');
@@ -5110,7 +8127,7 @@ if (th) th.innerHTML = ic('moon');
 const nb = $('#nb');
 if (nb) nb.innerHTML = ic('plus') + '<span>New</span>';
 const gsb = $('#gsb');
-if (gsb) gsb.innerHTML = ic('search') + '<input id="gq" placeholder="Global search customers, AC models, sales, serials..." aria-label="Global search">';
+if (gsb) gsb.innerHTML = ic('search') + '<input id="gq" placeholder="Search customers, models or serial numbers" aria-label="Global search">';
 
 V.page = location.hash.slice(1) || 'overview';
 if (!NAV.some(n => n[0] === V.page.split('/')[0])) V.page = 'overview';
@@ -5127,3 +8144,175 @@ document.addEventListener('mouseout', e => {
     const r = e.target.closest && e.target.closest('.dn3');
     if (r && !(e.relatedTarget && r.contains(e.relatedTarget))) dnSet(r, null);
 });
+
+/* ===== Global Shadcn Chart Tooltip & Donut Hover Engine ===== */
+(function initChartTooltips() {
+    let tipEl = null;
+    function getTip() {
+        if (!tipEl) {
+            tipEl = document.createElement('div');
+            tipEl.className = 'mp-ctip';
+            tipEl.setAttribute('role', 'tooltip');
+            document.body.appendChild(tipEl);
+        }
+        return tipEl;
+    }
+
+    function setDonutHover(wrap, idx) {
+        if (!wrap) return;
+        const isActive = idx !== null && idx !== undefined;
+        wrap.classList.toggle('hv', isActive);
+        wrap.querySelectorAll('[data-di]').forEach(el => {
+            el.classList.toggle('hot', isActive && el.dataset.di === String(idx));
+        });
+        const mainT = wrap.querySelector('.mpd-dc-main');
+        const subT = wrap.querySelector('.mpd-dc-sub');
+        if (!mainT) return;
+        if (isActive) {
+            const ref = wrap.querySelector(`[data-di="${idx}"]`);
+            if (ref) {
+                const v = +ref.dataset.dval || 0;
+                mainT.textContent = `${v} ${v === 1 ? 'unit' : 'units'}`;
+                if (subT) subT.textContent = ref.dataset.dlbl || '';
+            }
+        } else {
+            const tot = +wrap.dataset.total || 0;
+            mainT.textContent = `${tot} ${tot === 1 ? 'unit' : 'units'}`;
+            if (subT) subT.textContent = '';
+        }
+    }
+
+    document.addEventListener('pointermove', e => {
+        const target = e.target.closest && e.target.closest('[data-ctip-title]');
+        const tip = getTip();
+        if (!target) {
+            tip.classList.remove('show');
+            return;
+        }
+        const title = target.dataset.ctipTitle || '';
+        const label = target.dataset.ctipLabel || '';
+        const val = target.dataset.ctipVal || '';
+        const color = target.dataset.ctipColor || '#4F46E5';
+        tip.innerHTML = `<div class="mp-ctip-title">${esc(title)}</div>
+            <div class="mp-ctip-row">
+                <span class="mp-ctip-lbl"><span class="mp-ctip-dot" style="background:${esc(color)}"></span>${esc(label)}</span>
+                <span class="mp-ctip-val">${esc(val)}</span>
+            </div>`;
+        tip.style.left = Math.max(84, Math.min(innerWidth - 84, e.clientX)) + 'px';
+        tip.style.top = Math.max(60, e.clientY - 6) + 'px';
+        tip.classList.add('show');
+
+        const dWrap = target.closest('.mpd-donut-wrap');
+        if (dWrap && target.dataset.di !== undefined) {
+            setDonutHover(dWrap, target.dataset.di);
+        }
+    });
+
+    document.addEventListener('pointerleave', () => {
+        if (tipEl) tipEl.classList.remove('show');
+        document.querySelectorAll('.mpd-donut-wrap.hv').forEach(w => setDonutHover(w, null));
+    }, true);
+
+    document.addEventListener('pointerout', e => {
+        const dWrap = e.target.closest && e.target.closest('.mpd-donut-wrap');
+        if (dWrap && !(e.relatedTarget && dWrap.contains(e.relatedTarget))) {
+            setDonutHover(dWrap, null);
+        }
+    });
+})();
+
+
+/* ===== Global shadcn-style UI Tooltip & Dropdown Scroll Close ===== */
+let _mpTipEl = null;
+let _mpTipTarget = null;
+
+function mpGetTipEl() {
+    if (!_mpTipEl) {
+        _mpTipEl = document.createElement('div');
+        _mpTipEl.id = 'mp-ui-tip';
+        _mpTipEl.setAttribute('role', 'tooltip');
+        document.body.appendChild(_mpTipEl);
+    }
+    return _mpTipEl;
+}
+
+function mpHideTip() {
+    if (_mpTipEl) _mpTipEl.classList.remove('show');
+    _mpTipTarget = null;
+}
+
+function mpShowTip(el) {
+    if (!el) return;
+    if (el.hasAttribute('data-ctip-title') || el.closest('.upm-na')) return;
+    const app = $('#app');
+    const isCollapsed = app && app.classList.contains('col');
+    // Skip redundant sidebar nav / user badge tooltips when the sidebar is expanded
+    if (el.closest('#sd .ni') && !isCollapsed) return;
+    if (el.closest('#user-badge .av, #user-badge .us-info') && !isCollapsed) return;
+    if (el.hasAttribute('title')) {
+        const raw = el.getAttribute('title');
+        if (raw && raw.trim()) {
+            el.setAttribute('data-sh-tip', raw.trim());
+            el.removeAttribute('title');
+        }
+    }
+    const text = el.getAttribute('data-sh-tip');
+    if (!text) return;
+
+    const tip = mpGetTipEl();
+    tip.textContent = text;
+    tip.classList.remove('show');
+    tip.style.left = '-9999px';
+    tip.style.top = '-9999px';
+    tip.dataset.pos = 'top';
+
+    const r = el.getBoundingClientRect();
+    const tw = tip.offsetWidth || 100;
+    const th = tip.offsetHeight || 28;
+    if (el.closest('#sd') && isCollapsed) {
+        tip.dataset.pos = 'right';
+        tip.style.left = (r.right + 10) + 'px';
+        tip.style.top = (r.top + r.height / 2) + 'px';
+    } else {
+        const cx = Math.max(tw / 2 + 8, Math.min(r.left + r.width / 2, window.innerWidth - tw / 2 - 8));
+        let top = r.top - th - 8;
+        let pos = 'top';
+        if (top < 8) {
+            top = r.bottom + 8;
+            pos = 'bottom';
+        }
+        tip.dataset.pos = pos;
+        tip.style.left = cx + 'px';
+        tip.style.top = top + 'px';
+    }
+    _mpTipTarget = el;
+    requestAnimationFrame(() => {
+        if (_mpTipTarget === el) tip.classList.add('show');
+    });
+}
+
+document.addEventListener('mouseover', e => {
+    const el = e.target.closest && e.target.closest('[title],[data-sh-tip]');
+    if (!el || el === _mpTipTarget) return;
+    mpShowTip(el);
+});
+
+document.addEventListener('mouseout', e => {
+    if (!_mpTipTarget) return;
+    if (e.relatedTarget && _mpTipTarget.contains(e.relatedTarget)) return;
+    const next = e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('[title],[data-sh-tip]');
+    if (next === _mpTipTarget) return;
+    mpHideTip();
+});
+
+document.addEventListener('focusin', e => {
+    const el = e.target.closest && e.target.closest('[title],[data-sh-tip]');
+    if (el) mpShowTip(el);
+});
+
+document.addEventListener('focusout', () => mpHideTip());
+document.addEventListener('mousedown', () => mpHideTip());
+window.addEventListener('scroll', () => {
+    mpHideTip();
+    if ($('#sm-row-menu')) smCloseMenu();
+}, { passive: true });

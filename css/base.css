@@ -1,11 +1,11 @@
 :root {
-            --bg: #F7F8FA;
+            --bg: #F5F7FB;
             --sf: #fff;
-            --tx: #17191F;
-            --mu: #667085;
-            --bd: #E8EAEE;
+            --tx: #0F172A;
+            --mu: #64748B;
+            --bd: #E2E8F0;
             --ac: #4F46E5;
-            --acs: #EEF0FF;
+            --acs: #EEF2FF;
             --ok: #12805C;
             --oks: #E6F6EF;
             --wa: #B54708;
@@ -67,7 +67,7 @@
         }
 
         body {
-            font: 14px/1.5 'Plus Jakarta Sans', system-ui, sans-serif;
+            font: 500 14px/1.5 'Plus Jakarta Sans', system-ui, sans-serif;
             background: var(--bg);
             color: var(--tx);
             -webkit-font-smoothing: antialiased
@@ -158,11 +158,11 @@
         }
 
         .logo img {
-            width: 32px;
-            height: 32px;
+            width: 34px;
+            height: 34px;
             border-radius: 9px;
             flex: none;
-            object-fit: contain
+            object-fit: cover
         }
 
         .mk {

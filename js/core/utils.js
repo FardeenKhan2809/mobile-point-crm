@@ -32,6 +32,7 @@ function toast(m, t) {
 
 function modal(h) {
     $('#mdl').innerHTML = `<div class="ov" data-act="ovl"><div class="md" role="dialog" aria-modal="true">${h}</div></div>`;
+    if (typeof nsfInitCustomSelects === 'function') nsfInitCustomSelects($('#mdl'));
     const f = $('#mdl input,#mdl select,#mdl textarea,#mdl .md button');
     f && f.focus();
 }

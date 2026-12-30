@@ -100,76 +100,106 @@ function newTemplatePage() {
         ]
     };
 
-    return `<div class="pg">
-        <div class="ph">
-            <div>
-                <button class="btn sm" data-act="nav" data-p="automations" style="margin-bottom:8px">${ic('arrowLeft')} Back</button>
-                <h1>Create Template</h1>
+    const fileSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>`;
+    const msgSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`;
+    const layersSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7l10-5Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg>`;
+    const replySvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17 4 12l5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>`;
+    const phoneSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
+    const eyeSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    const waIcon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.01 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29z"/></svg>`;
+
+    return `<div class="pg nsf-page">
+        <div class="nsf-top">
+            <button type="button" class="nb-back" data-act="nav" data-p="automations">${ic('arrowLeft')} Back to templates</button>
+            <div class="ct-hd">
+                <h1>Create template</h1>
+                <div class="ct-hd-acts">
+                    <button type="button" class="mpd-btn mpd-btn-out" data-act="nav" data-p="automations">Cancel</button>
+                    <button type="button" class="mpd-btn mpd-btn-pri" data-act="wa-submit-tpl">${ic('check')} Save template</button>
+                </div>
             </div>
         </div>
-        <div class="wa-creator-grid">
-            <div class="panel pad">
-                <div class="fg">
-                    <label>Template Name
+
+        <div class="ct-grid">
+            <div class="ct-left">
+                <section class="nsf-card">
+                    <div class="nb-sec-t">${fileSvg}<h2>Template details</h2></div>
+                    <label class="nsf-field"><span>Template name</span>
                         <input id="tpl-name" placeholder="e.g. ac_service_reminder" value="ac_service_special_offer">
                     </label>
-                    <div class="g g2">
-                        <label>Category
-                            <select id="tpl-cat" class="shadcn-select">
+                    <div class="nsf-row2">
+                        <label class="nsf-field"><span>Category</span>
+                            <select id="tpl-cat">
                                 <option value="UTILITY" selected>Utility (Service &amp; Care)</option>
                                 <option value="MARKETING">Marketing (Promotions)</option>
                                 <option value="AUTHENTICATION">Authentication (OTP)</option>
                             </select>
                         </label>
-                        <label>Language
-                            <select id="tpl-lang" class="shadcn-select">
+                        <label class="nsf-field"><span>Language</span>
+                            <select id="tpl-lang">
                                 <option value="en_US" selected>English (en_US)</option>
                                 <option value="hi_IN">Hindi (hi_IN)</option>
                                 <option value="gu_IN">Gujarati (gu_IN)</option>
                             </select>
                         </label>
                     </div>
-                    <label>Header (Optional)
+                </section>
+
+                <section class="nsf-card">
+                    <div class="nb-sec-t">${msgSvg}<h2>Message content</h2></div>
+                    <label class="nsf-field"><span>Header <span class="ncf-opt">(optional)</span></span>
                         <input id="tpl-hdr" placeholder="e.g. AC Maintenance Alert" value="Special AC Care Alert">
                     </label>
-                    <label>Body
-                        <textarea id="tpl-body" rows="5">Hello {{customer_name}}, gentle reminder from {{store_name}}: Ensure your {{brand}} AC (S/N: {{serial_number}}) is ready for optimal cooling. Call {{shop_phone}} to book your OEM technician visit!</textarea>
-                    </label>
-                    <div>
-                        <span class="mu" style="font-size:12px;display:block;margin-bottom:6px;font-weight:600">Insert Variable</span>
-                        <div style="display:flex;flex-wrap:wrap;gap:6px">
-                            <button type="button" class="wa-var-pill" data-act="wa-var-pill" data-tag="{{customer_name}}">+ Customer Name</button>
-                            <button type="button" class="wa-var-pill" data-act="wa-var-pill" data-tag="{{brand}}">+ AC Brand</button>
-                            <button type="button" class="wa-var-pill" data-act="wa-var-pill" data-tag="{{model}}">+ Model</button>
-                            <button type="button" class="wa-var-pill" data-act="wa-var-pill" data-tag="{{serial_number}}">+ Serial Number</button>
-                            <button type="button" class="wa-var-pill" data-act="wa-var-pill" data-tag="{{due_date}}">+ Due Date</button>
-                            <button type="button" class="wa-var-pill" data-act="wa-var-pill" data-tag="{{store_name}}">+ Store Name</button>
-                            <button type="button" class="wa-var-pill" data-act="wa-var-pill" data-tag="{{shop_phone}}">+ Store Phone</button>
+                    <div class="nsf-field">
+                        <div class="ct-body-hd">
+                            <span>Body</span>
+                        </div>
+                        <textarea id="tpl-body" rows="4">Hello {{customer_name}}, gentle reminder from {{store_name}}: Ensure your {{brand}} AC (S/N: {{serial_number}}) is ready for optimal cooling. Call {{shop_phone}} to book your OEM technician visit!</textarea>
+                        <div class="ct-var-bar">
+                            <button type="button" class="ct-var-chip" data-act="wa-var-pill" data-tag="{{customer_name}}">+ Customer name</button>
+                            <button type="button" class="ct-var-chip" data-act="wa-var-pill" data-tag="{{brand}}">+ AC brand</button>
+                            <button type="button" class="ct-var-chip" data-act="wa-var-pill" data-tag="{{model}}">+ Model</button>
+                            <button type="button" class="ct-var-chip" data-act="wa-var-pill" data-tag="{{serial_number}}">+ Serial number</button>
+                            <button type="button" class="ct-var-chip" data-act="wa-var-pill" data-tag="{{due_date}}">+ Due date</button>
+                            <button type="button" class="ct-var-chip" data-act="wa-var-pill" data-tag="{{store_name}}">+ Store name</button>
+                            <button type="button" class="ct-var-chip" data-act="wa-var-pill" data-tag="{{shop_phone}}">+ Store phone</button>
                         </div>
                     </div>
-                    <label>Footer (Optional)
+                    <label class="nsf-field"><span>Footer <span class="ncf-opt">(optional)</span></span>
                         <input id="tpl-ftr" placeholder="e.g. Mobile Point AC Care" value="Mobile Point AC Care • Authorized Sales &amp; Support">
                     </label>
-                    <div class="g g2">
-                        <label>Button 1
+                </section>
+
+                <section class="nsf-card">
+                    <div class="nb-sec-t">${layersSvg}<h2>Action buttons</h2></div>
+                    <div class="nsf-row2">
+                        <label class="nsf-field"><span class="ct-lbl-ico">${replySvg} Quick reply</span>
                             <input id="tpl-btn1" placeholder="e.g. Confirm Service" value="Confirm Service">
                         </label>
-                        <label>Button 2
+                        <label class="nsf-field"><span class="ct-lbl-ico">${phoneSvg} Phone call</span>
                             <input id="tpl-btn2" placeholder="e.g. Call Support" value="Call Support">
                         </label>
                     </div>
-                </div>
-                <div class="sticky-form-acts">
-                    <button class="btn" data-act="nav" data-p="automations">Cancel</button>
-                    <button class="btn pri" data-act="wa-submit-tpl">${ic('check')} Save Template</button>
-                </div>
+                </section>
             </div>
-            <div>
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-                    <span class="mu" style="font-size:12px;font-weight:600">Preview</span>
-                    <span class="tag-pill" style="font-size:11px">Live</span>
-                </div>
-                <div id="tpl-live-phone-preview">${renderWABubble(dummy, {}, true)}</div>
+
+            <div class="ct-right">
+                <section class="nsf-card">
+                    <div class="nsf-card-hd">
+                        <div class="nb-sec-t">${waIcon}<h2>WhatsApp preview</h2></div>
+                        <span class="nb-live-pill"><i></i>Live</span>
+                    </div>
+                    <div class="nb-wa-frame" id="tpl-live-phone-preview">
+                        ${renderWABubble(dummy, {}, true)}
+                    </div>
+                    <div class="nb-preview-as">
+                        <span class="nb-preview-as-lbl">${eyeSvg}<span>Preview as</span></span>
+                        <select id="tpl-preview-cust" aria-label="Preview customer">
+                            ${(S.customers || []).map(cx => `<option value="${cx.id}">${esc(cx.name)}</option>`).join('')}
+                        </select>
+                    </div>
+                    <p class="ct-sample-note">Sample customer details appear in the preview.</p>
+                </section>
             </div>
         </div>
     </div>`;
@@ -179,67 +209,94 @@ function newBroadcastPage(preselectedTplId) {
     const tpls = (S.templates || []).filter(t => t.status === 'APPROVED');
     const selectedTplId = preselectedTplId || (tpls[0] ? tpls[0].id : '');
     const currentTpl = tpls.find(t => t.id === selectedTplId) || tpls[0] || { header: 'AC Service Alert', body: 'Service reminder' };
+    const previewCust = S.customers[0] || { name: 'Amit Sharma' };
 
-    return `<div class="pg">
-        <div class="ph">
-            <div>
-                <button class="btn sm" data-act="nav" data-p="automations" style="margin-bottom:8px">${ic('arrowLeft')} Back</button>
-                <h1>New Broadcast</h1>
+    const megaSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>`;
+    const clockSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+    const checkCircle = `<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.1 14.3-4-4 1.4-1.4 2.6 2.6 5.6-5.6 1.4 1.4-7 7z"/></svg>`;
+    const eyeSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+
+    return `<div class="pg nsf-page">
+        <div class="nsf-top">
+            <button type="button" class="nb-back" data-act="nav" data-p="automations">${ic('arrowLeft')} Back to campaigns</button>
+            <div class="nsf-title-row">
+                <h1>New broadcast</h1>
             </div>
         </div>
-        <div class="wa-creator-grid">
-            <div class="panel pad">
-                <div class="fg">
-                    <label>Campaign Name
-                        <input id="camp-name" placeholder="e.g. Summer Free Service Drive 2026" value="AC Service Drive ${fd(D(0))}">
-                    </label>
-                    <label>Template
-                        <select id="camp-tpl" class="shadcn-select">
-                            ${tpls.map(t => `<option value="${t.id}" ${t.id === selectedTplId ? 'selected' : ''}>${esc(t.name)} (${esc(t.cat)})</option>`).join('')}
+
+        <div class="nb-grid">
+            <section class="nsf-card">
+                <div class="nb-sec-t">${megaSvg}<h2>Campaign details</h2></div>
+
+                <label class="nsf-field"><span>Campaign name</span>
+                    <input id="camp-name" placeholder="e.g. Summer Free Service Drive 2026" value="AC Service Drive ${fd(D(0))}">
+                </label>
+
+                <label class="nsf-field"><span>Message template</span>
+                    <select id="camp-tpl">
+                        ${tpls.map(t => `<option value="${t.id}" ${t.id === selectedTplId ? 'selected' : ''}>${esc(t.name)} (${esc(t.cat)})</option>`).join('')}
+                    </select>
+                </label>
+
+                <div class="nb-div"></div>
+
+                <div class="nb-sec-t">${ic('users')}<h2>Audience</h2></div>
+
+                <select id="camp-aud" aria-label="Target audience">
+                    <option value="all">All registered customers (${S.customers.length})</option>
+                    <option value="srv1_due">1st AC Service Due (Next 30 Days)</option>
+                    <option value="srv2_due">2nd AC Service Due (Next 30 Days)</option>
+                    <option value="brand_daikin">Daikin AC Owners</option>
+                    <option value="brand_voltas">Voltas AC Owners</option>
+                    <option value="brand_hitachi">Hitachi AC Owners</option>
+                    <option value="alkapuri">Alkapuri Locality Customers</option>
+                </select>
+
+                <div class="nb-elig-row" id="camp-matched-info">
+                    <span class="nb-elig-left">${checkCircle}<span><b>${S.customers.length}</b> eligible recipients</span></span>
+                    <button type="button" class="pd-act-link" data-act="nav" data-p="customers">View recipients</button>
+                </div>
+
+                <div class="nb-div"></div>
+
+                <div class="nb-sec-t">${clockSvg}<h2>Delivery settings</h2></div>
+
+                <div class="nsf-row2">
+                    <label class="nsf-field"><span>Timing</span>
+                        <select id="camp-sched">
+                            <option value="now" selected>Send immediately</option>
+                            <option value="sched">Schedule tomorrow 10:00 AM</option>
                         </select>
                     </label>
-                    <label>Target Audience
-                        <select id="camp-aud" class="shadcn-select">
-                            <option value="all">All Registered Customers (${S.customers.length})</option>
-                            <option value="srv1_due">1st AC Service Due (Next 30 Days)</option>
-                            <option value="srv2_due">2nd AC Service Due (Next 30 Days)</option>
-                            <option value="brand_daikin">Daikin AC Owners</option>
-                            <option value="brand_voltas">Voltas AC Owners</option>
-                            <option value="brand_hitachi">Hitachi AC Owners</option>
-                            <option value="alkapuri">Alkapuri Locality Customers</option>
+                    <label class="nsf-field"><span>Dispatch rate</span>
+                        <select id="camp-throttle">
+                            <option value="safe" selected>Standard (30 messages/min)</option>
+                            <option value="fast">High speed (100 messages/min)</option>
                         </select>
                     </label>
-                    <div id="camp-matched-info" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);font-size:13px">
-                        <div><b>${S.customers.length}</b> recipients selected</div>
-                        <span class="b ok">Eligible</span>
-                    </div>
-                    <div class="g g2">
-                        <label>Timing
-                            <select id="camp-sched" class="shadcn-select">
-                                <option value="now" selected>Send Immediately</option>
-                                <option value="sched">Schedule Tomorrow 10:00 AM</option>
-                            </select>
-                        </label>
-                        <label>Dispatch Rate
-                            <select id="camp-throttle" class="shadcn-select">
-                                <option value="safe" selected>Standard (30 msg / min)</option>
-                                <option value="fast">High Speed (100 msg / min)</option>
-                            </select>
-                        </label>
-                    </div>
                 </div>
-                <div class="sticky-form-acts">
-                    <button class="btn" data-act="nav" data-p="automations">Cancel</button>
-                    <button class="btn pri" data-act="wa-launch-camp-page">${ic('send')} Launch Broadcast</button>
+
+                <div class="nb-acts">
+                    <button type="button" class="mpd-btn mpd-btn-out" data-act="nav" data-p="automations">Cancel</button>
+                    <button type="button" class="mpd-btn mpd-btn-pri" data-act="wa-launch-camp-page">${ic('send')} Launch broadcast</button>
                 </div>
-            </div>
-            <div>
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-                    <span class="mu" style="font-size:12px;font-weight:600">Preview</span>
-                    <span class="tag-pill" style="font-size:11px">Live</span>
+            </section>
+
+            <section class="nsf-card">
+                <div class="nsf-card-hd">
+                    <h2 style="font-size:18px;font-weight:700;margin:0">WhatsApp preview</h2>
+                    <span class="nb-live-pill"><i></i>Live</span>
                 </div>
-                <div id="camp-live-phone-preview">${renderWABubble(currentTpl, {}, true)}</div>
-            </div>
+                <div class="nb-wa-frame" id="camp-live-preview">
+                    ${renderWABubble(currentTpl, { name: previewCust.name }, true)}
+                </div>
+                <div class="nb-preview-as">
+                    <span class="nb-preview-as-lbl">${eyeSvg}<span>Preview as</span></span>
+                    <select id="camp-preview-cust" aria-label="Preview customer">
+                        ${(S.customers || []).map(cx => `<option value="${cx.id}">${esc(cx.name)}</option>`).join('')}
+                    </select>
+                </div>
+            </section>
         </div>
     </div>`;
 }
@@ -479,11 +536,13 @@ function updateCampPageAudience() {
 
 function updateCampPagePreview() {
     const sel = $('#camp-tpl');
-    const prevWrap = $('#camp-live-phone-preview');
+    const prevWrap = $('#camp-live-preview');
     if (!sel || !prevWrap) return;
     const tpl = (S.templates || []).find(t => t.id === sel.value);
+    const pcSel = $('#camp-preview-cust');
+    const pc = pcSel ? cust(pcSel.value) : (S.customers || [])[0];
     if (tpl) {
-        prevWrap.innerHTML = renderWABubble(tpl, {}, true);
+        prevWrap.innerHTML = renderWABubble(tpl, pc ? { name: pc.name } : {}, true);
     }
 }
 
@@ -500,36 +559,35 @@ function automationsPage() {
 
     const wa = S.whatsapp || { connected: true, phone: '+91 98250 12345', wabaId: 'WABA-919825012345', qualityRating: 'HIGH', dailyLimit: '10,000 / day (Tier 2)', lastSync: 'Just now' };
 
-    const tabsBar = `<div class="seg-nav" style="margin-bottom:20px">
-        <button class="seg-btn ${V.waTab === 'campaigns' ? 'active' : ''}" data-act="wa-tab" data-tab="campaigns">${ic('send')} Campaigns <span class="seg-badge">${totalCamps}</span></button>
-        <button class="seg-btn ${V.waTab === 'templates' ? 'active' : ''}" data-act="wa-tab" data-tab="templates">${ic('file')} Templates <span class="seg-badge">${(S.templates || []).length}</span></button>
-        <button class="seg-btn ${V.waTab === 'workflows' ? 'active' : ''}" data-act="wa-tab" data-tab="workflows">${ic('zap')} Triggers <span class="seg-badge">${(S.automations || []).length}</span></button>
-        <button class="seg-btn ${V.waTab === 'gateway' ? 'active' : ''}" data-act="wa-tab" data-tab="gateway">${ic('gear')} WhatsApp Setup</button>
+    const tabsBar = `<div class="au-tabs" role="tablist">
+        <button type="button" class="au-tab${V.waTab === 'campaigns' ? ' on' : ''}" data-act="wa-tab" data-tab="campaigns" role="tab">${ic('send')} <span>Campaigns</span> <span class="au-tab-cnt">${totalCamps}</span></button>
+        <button type="button" class="au-tab${V.waTab === 'templates' ? ' on' : ''}" data-act="wa-tab" data-tab="templates" role="tab">${ic('file')} <span>Templates</span> <span class="au-tab-cnt">${(S.templates || []).length}</span></button>
+        <button type="button" class="au-tab${V.waTab === 'workflows' ? ' on' : ''}" data-act="wa-tab" data-tab="workflows" role="tab">${ic('zap')} <span>Triggers</span> <span class="au-tab-cnt">${(S.automations || []).length}</span></button>
     </div>`;
 
     let content = '';
 
     if (V.waTab === 'campaigns') {
-        const kpis = `<div class="g g4" style="margin-bottom:20px">
-            <div class="wa-stat-card">
-                <span class="mu" style="font-size:12px">Total Broadcasts</span>
-                <b>${totalCamps}</b>
-                <span class="tag-pill" style="align-self:flex-start">All time</span>
+        const kpis = `<div class="au-kpis">
+            <div class="au-kpi">
+                <span class="au-kpi-lbl">Total Broadcasts</span>
+                <b class="au-kpi-val">${totalCamps}</b>
+                <span class="au-kpi-pill">All time</span>
             </div>
-            <div class="wa-stat-card">
-                <span class="mu" style="font-size:12px">Messages Sent</span>
-                <b>${totalMsgsSent.toLocaleString('en-IN')}</b>
-                <span class="b ok" style="align-self:flex-start">${totalDelivered} delivered</span>
+            <div class="au-kpi">
+                <span class="au-kpi-lbl">Messages Sent</span>
+                <b class="au-kpi-val">${totalMsgsSent.toLocaleString('en-IN')}</b>
+                <span class="au-kpi-pill ok">${totalDelivered} delivered</span>
             </div>
-            <div class="wa-stat-card">
-                <span class="mu" style="font-size:12px">Delivery Rate</span>
-                <b>${delPct}%</b>
-                <span class="b ok" style="align-self:flex-start">Standard SLA</span>
+            <div class="au-kpi">
+                <span class="au-kpi-lbl">Delivery Rate</span>
+                <b class="au-kpi-val">${delPct}%</b>
+                <span class="au-kpi-pill ok">Standard SLA</span>
             </div>
-            <div class="wa-stat-card">
-                <span class="mu" style="font-size:12px">Read Rate</span>
-                <b>${readPct}%</b>
-                <span class="tag-pill" style="align-self:flex-start;color:#0284c7">Read verified</span>
+            <div class="au-kpi">
+                <span class="au-kpi-lbl">Read Rate</span>
+                <b class="au-kpi-val">${readPct}%</b>
+                <span class="au-kpi-pill info">Read verified</span>
             </div>
         </div>`;
 
@@ -539,42 +597,32 @@ function automationsPage() {
             const rPct = c.deliveredCount ? Math.round((c.readCount / c.deliveredCount) * 100) : 95;
             return `<tr>
                 <td data-label="Campaign">
-                    <b>${esc(c.name)}</b>
+                    <b style="display:block;font-size:14.5px;color:var(--tx)">${esc(c.name)}</b>
                     <small class="mu" style="display:block;white-space:normal">${esc(c.createdAt)}</small>
                 </td>
-                <td data-label="Template"><span class="tag-pill" style="font-family:monospace;font-size:11px">${esc(tpl.name)}</span></td>
-                <td data-label="Segment"><span class="tag-pill">${esc(c.audience || 'Target Segment')}</span></td>
+                <td data-label="Template"><span class="au-code-pill">${esc(tpl.name)}</span></td>
+                <td data-label="Segment"><span class="au-seg-pill">${esc(c.audience || 'Target Segment')}</span></td>
                 <td data-label="Dispatched"><b>${c.sentCount || 0}</b></td>
-                <td data-label="Delivered">
-                    <div style="display:flex;align-items:center;gap:6px">
-                        <b>${c.deliveredCount || 0}</b>
-                        <small class="mu">(${pct}%)</small>
-                    </div>
-                </td>
-                <td data-label="Read">
-                    <div style="display:flex;align-items:center;gap:4px;color:#0284c7">
-                        <b>${c.readCount || 0}</b>
-                        <small>(${rPct}%)</small>
-                    </div>
-                </td>
-                <td data-label="Status"><span class="b ok">${esc(c.status || 'Completed')}</span></td>
+                <td data-label="Delivered"><span class="au-deliv">${c.deliveredCount || 0}<small>(${pct}%)</small></span></td>
+                <td data-label="Read"><span class="au-read">${c.readCount || 0}<small>(${rPct}%)</small></span></td>
+                <td data-label="Status"><span class="au-status-pill">${esc(c.status || 'Completed')}</span></td>
                 <td data-label="Actions">
-                    <div style="display:flex;gap:6px">
-                        <button class="btn sm" data-act="wa-preview-tpl" data-id="${tpl.id || ''}" title="Preview">${ic('send')} Preview</button>
-                        <button class="btn sm" data-act="wa-del-camp" data-id="${c.id}" title="Delete" style="color:var(--er)">${ic('trash')}</button>
+                    <div class="au-acts">
+                        <button type="button" class="au-prev-btn" data-act="wa-preview-tpl" data-id="${tpl.id || ''}" title="Preview">${ic('send')} Preview</button>
+                        <button type="button" class="au-del-btn" data-act="wa-del-camp" data-id="${c.id}" title="Delete" aria-label="Delete campaign">${ic('trash')}</button>
                     </div>
                 </td>
             </tr>`;
         }).join('');
 
         content = `${kpis}
-        <div class="panel">
-            <div class="panel pad" style="border:none;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-                <b>Broadcast History</b>
-                <button class="btn pri sm" data-act="nav" data-p="automations/broadcasts/new">${ic('send')} New Broadcast</button>
+        <div class="au-card">
+            <div class="au-card-hd">
+                <h2>Broadcast History</h2>
+                <button type="button" class="mpd-btn mpd-btn-pri" style="height:36px;padding:0 14px;font-size:13.5px" data-act="nav" data-p="automations/broadcasts/new">${ic('send')} New Broadcast</button>
             </div>
-            <div class="tw">
-                <table class="tbl rt">
+            <div class="au-tbl-wrap">
+                <table class="au-tbl">
                     <thead>
                         <tr>
                             <th>Campaign</th>
@@ -587,98 +635,193 @@ function automationsPage() {
                             <th>Actions</th>
                         </tr>
                     </thead>
-                    <tbody>${campsList || '<tr><td colspan="8" style="text-align:center;padding:24px" class="mu">No campaigns launched yet.</td></tr>'}</tbody>
+                    <tbody>${campsList || '<tr><td colspan="8" style="text-align:center;padding:28px" class="mu">No campaigns launched yet.</td></tr>'}</tbody>
                 </table>
             </div>
         </div>`;
     } else if (V.waTab === 'templates') {
-        const filter = V.tplFilter || 'All';
+        const filterCat = V.tplCat || 'all';
+        const filterSt = V.tplStatus || 'all';
+        const term = (V.tplQ || '').toLowerCase().trim();
+
         const filteredTpls = (S.templates || []).filter(t => {
-            if (filter === 'All') return true;
-            if (filter === 'UTILITY') return t.cat === 'UTILITY';
-            if (filter === 'MARKETING') return t.cat === 'MARKETING';
-            if (filter === 'Approved') return t.status === 'APPROVED';
-            if (filter === 'Pending') return t.status === 'PENDING';
+            if (filterCat !== 'all' && t.cat !== filterCat) return false;
+            if (filterSt !== 'all' && t.status !== filterSt) return false;
+            if (term && !((t.name || '') + ' ' + (t.body || '') + ' ' + (t.header || '')).toLowerCase().includes(term)) return false;
             return true;
         });
 
-        const filterChips = ['All', 'UTILITY', 'MARKETING', 'Approved', 'Pending'].map(cat =>
-            `<button class="chip ${filter === cat ? 'on' : ''}" data-act="tpl-filter" data-cat="${cat}">${cat}</button>`
-        ).join('');
+        const selectedTpl = filteredTpls.find(t => t.id === V.tplSelId) || filteredTpls[0] || (S.templates || [])[0];
+        if (selectedTpl) V.tplSelId = selectedTpl.id;
 
-        const tplCards = filteredTpls.map(t => {
-            return `<div class="panel pad" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px">
-                <div>
-                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px">
-                        <div>
-                            <b style="font-size:14px;font-family:monospace;color:var(--pr)">${esc(t.name)}</b>
-                            <div class="mu" style="font-size:11px;margin-top:2px">${esc(t.lang || 'en_US')} · <b>${esc(t.cat)}</b></div>
-                        </div>
-                        <span class="b ${t.status === 'APPROVED' ? 'ok' : 'wa'}">${esc(t.status)}</span>
+        const niceTitle = n => String(n || '')
+            .replace(/^ac_/, '')
+            .replace(/_/g, ' ')
+            .replace(/\b\w/g, c => c.toUpperCase());
+
+        const chevR = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`;
+        const chkSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.1 14.3-4-4 1.4-1.4 2.6 2.6 5.6-5.6 1.4 1.4-7 7z"/></svg>`;
+        const clkSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+
+        content = `<div class="tplv-grid">
+            <section class="au-card">
+                <div class="au-card-hd">
+                    <h2>Message templates</h2>
+                    <button type="button" class="mpd-btn mpd-btn-pri" style="height:36px;padding:0 14px;font-size:13.5px" data-act="nav" data-p="automations/templates/new">${ic('plus')} New template</button>
+                </div>
+                <div class="tplv-toolbar">
+                    <div class="acp-search" style="height:38px">
+                        ${ic('search')}
+                        <input id="tplv-search-input" type="text" placeholder="Search templates" value="${esc(V.tplQ || '')}" aria-label="Search templates">
                     </div>
-                    <div style="margin:12px 0">${renderWABubble(t)}</div>
+                    <select id="tplv-cat-sel" class="sc-sel" aria-label="Filter category">
+                        <option value="all"${filterCat === 'all' ? ' selected' : ''}>All categories</option>
+                        <option value="UTILITY"${filterCat === 'UTILITY' ? ' selected' : ''}>Utility</option>
+                        <option value="MARKETING"${filterCat === 'MARKETING' ? ' selected' : ''}>Marketing</option>
+                    </select>
+                    <select id="tplv-st-sel" class="sc-sel" aria-label="Filter status">
+                        <option value="all"${filterSt === 'all' ? ' selected' : ''}>All statuses</option>
+                        <option value="APPROVED"${filterSt === 'APPROVED' ? ' selected' : ''}>Approved</option>
+                        <option value="PENDING"${filterSt === 'PENDING' ? ' selected' : ''}>Pending</option>
+                    </select>
                 </div>
-                <div style="display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--bd);padding-top:10px;flex-wrap:wrap">
-                    <button class="btn sm" data-act="wa-test-tpl" data-id="${t.id}">${ic('phone')} Test</button>
-                    <button class="btn sm pri" data-act="nav" data-p="automations/broadcasts/new/${t.id}">${ic('send')} Broadcast</button>
-                    <button class="btn sm" data-act="wa-del-tpl" data-id="${t.id}" style="color:var(--er)">${ic('trash')}</button>
-                </div>
-            </div>`;
-        }).join('');
+                <table class="tplv-tbl">
+                    <thead>
+                        <tr>
+                            <th>Template</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th style="width:36px"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${filteredTpls.map(t => {
+                            const isSel = selectedTpl && selectedTpl.id === t.id;
+                            const isApp = t.status === 'APPROVED';
+                            const catLbl = t.cat === 'MARKETING' ? 'Marketing' : t.cat === 'AUTHENTICATION' ? 'Auth' : 'Utility';
+                            return `<tr class="${isSel ? 'active' : ''}" data-act="tplv-sel" data-id="${esc(t.id)}">
+                                <td>
+                                    <div class="tplv-name">
+                                        <b>${esc(niceTitle(t.name))}</b>
+                                        <small>${esc(t.name)}</small>
+                                    </div>
+                                </td>
+                                <td>${esc(catLbl)}</td>
+                                <td>
+                                    <span class="tplv-st ${isApp ? 'ok' : 'wa'}">${isApp ? chkSvg : clkSvg}${isApp ? 'Approved' : 'Pending'}</span>
+                                </td>
+                                <td style="text-align:right;color:var(--mu)">${chevR}</td>
+                            </tr>`;
+                        }).join('') || `<tr><td colspan="4" class="empty" style="padding:28px">No templates found.</td></tr>`}
+                    </tbody>
+                </table>
+            </section>
 
-        content = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px">
-            <div class="chips" style="overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch">${filterChips}</div>
-            <button class="btn pri sm" data-act="nav" data-p="automations/templates/new">${ic('plus')} New Template</button>
-        </div>
-        <div class="g g2">${tplCards || '<div class="panel pad mu" style="grid-column:1/-1;text-align:center">No templates found.</div>'}</div>`;
+            <section class="au-card">
+                <div class="au-card-hd">
+                    <h2>WhatsApp preview</h2>
+                    <span class="mu" style="font-size:13px;font-weight:500">${selectedTpl && selectedTpl.lang === 'hi_IN' ? 'Hindi (IN)' : selectedTpl && selectedTpl.lang === 'gu_IN' ? 'Gujarati (IN)' : 'English (US)'}</span>
+                </div>
+                <div class="tplv-wall">
+                    ${selectedTpl ? renderWABubble(selectedTpl) : '<div class="empty">Select a template to preview</div>'}
+                </div>
+                ${selectedTpl ? `<div class="tplv-prev-ft">
+                    <button type="button" class="au-del-btn" data-act="wa-del-tpl" data-id="${esc(selectedTpl.id)}" title="Delete template" aria-label="Delete template">${ic('trash')}</button>
+                    <div class="tplv-prev-ft-r">
+                        <button type="button" class="mpd-btn mpd-btn-out" style="height:36px;padding:0 14px;font-size:13.5px" data-act="wa-test-tpl" data-id="${esc(selectedTpl.id)}">${ic('send')} Send test</button>
+                        <button type="button" class="mpd-btn mpd-btn-pri" style="height:36px;padding:0 15px;font-size:13.5px" data-act="nav" data-p="automations/broadcasts/new/${esc(selectedTpl.id)}">${ic('send')} Broadcast</button>
+                    </div>
+                </div>` : ''}
+            </section>
+        </div>`;
     } else if (V.waTab === 'workflows') {
-        const workflowsList = (S.automations || []).map(a => {
-            const matchedTpl = (S.templates || []).find(t => t.name.toLowerCase().includes(a.id === 'W1' ? 'welcome' : a.id === 'W2' ? 'purchase' : a.id === 'W3' ? 'reminder_1' : a.id === 'W4' ? 'reminder_2' : 'offer')) || S.templates[0];
-            return `<div class="panel pad" style="margin-bottom:12px">
-                <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px">
-                    <div style="flex:1;min-width:260px">
-                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                            <b>${esc(a.name)}</b>
-                            <span class="tag-pill" style="font-family:monospace;font-size:11px">${esc(matchedTpl ? matchedTpl.name : 'default')}</span>
-                            <span class="b ${a.on ? 'ok' : 'wa'}">${a.on ? 'Active' : 'Paused'}</span>
-                        </div>
-                        <div class="mu" style="font-size:12px;margin-top:4px">Trigger: <b>${esc(a.trig)}</b> · ${a.lead ? a.lead + ' days prior' : 'Immediate'}</div>
-                        <div style="margin-top:10px;background:var(--sf);padding:10px 12px;border-radius:var(--r);font-size:12.5px;line-height:1.45;color:var(--fg);border:1px solid var(--bd)">
-                            ${esc(a.body)}
-                        </div>
-                    </div>
-                    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px">
-                        <button class="sw" role="switch" aria-checked="${a.on}" aria-label="Toggle ${esc(a.name)}" data-act="auto-toggle" data-id="${a.id}"></button>
-                        <div style="display:flex;gap:6px">
-                            <button class="btn sm" data-act="auto-test" data-id="${a.id}">${ic('send')} Test</button>
-                            <button class="btn sm" data-act="auto-edit" data-id="${a.id}">${ic('edit')} Edit</button>
-                        </div>
-                    </div>
-                </div>
-            </div>`;
-        }).join('');
+        const allAutos = S.automations || [];
+        const activeCnt = allAutos.filter(a => a.on).length;
+        const term = (V.trvQ || '').toLowerCase().trim();
+        const expandedId = V.trvOpenId === undefined ? (allAutos[2] ? allAutos[2].id : (allAutos[0] ? allAutos[0].id : '')) : V.trvOpenId;
 
-        content = `<div>${workflowsList}</div>`;
+        const filteredAutos = allAutos.filter(a => {
+            if (!term) return true;
+            return ((a.name || '') + ' ' + (a.trig || '') + ' ' + (a.body || '')).toLowerCase().includes(term);
+        });
+
+        const chevR = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`;
+        const editSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`;
+        const waMini = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.01 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29z"/></svg>`;
+        const highlightVars = txt => esc(txt).replace(/(\{\{[^}]+\}\})/g, '<span class="trv-var-tok">$1</span>');
+
+        content = `<section class="au-card">
+            <div class="au-card-hd">
+                <div class="trv-hd-left">
+                    <h2>Message triggers</h2>
+                    <span class="trv-active-pill"><i></i>${activeCnt} active</span>
+                </div>
+                <div class="acp-search" style="height:38px;width:260px">
+                    ${ic('search')}
+                    <input id="trv-search-input" type="text" placeholder="Search triggers" value="${esc(V.trvQ || '')}" aria-label="Search triggers">
+                </div>
+            </div>
+            <table class="trv-tbl">
+                <thead>
+                    <tr>
+                        <th style="width:36px"></th>
+                        <th>Trigger &amp; template</th>
+                        <th>Event</th>
+                        <th>Send time</th>
+                        <th>Enabled</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${filteredAutos.map(a => {
+                        const matchedTpl = (S.templates || []).find(t => t.name.toLowerCase().includes(a.id === 'W1' ? 'welcome' : a.id === 'W2' ? 'purchase' : a.id === 'W3' ? 'reminder_1' : a.id === 'W4' ? 'reminder_2' : 'offer')) || (S.templates || [])[0];
+                        const isOpen = expandedId === a.id;
+                        return `<tr class="trv-row${isOpen ? ' open' : ''}" data-act="trv-toggle" data-id="${esc(a.id)}">
+                            <td style="width:36px;padding-right:0"><span class="trv-chev">${chevR}</span></td>
+                            <td>
+                                <div class="trv-name">
+                                    <b>${esc(a.name)}</b>
+                                    <small>${esc(matchedTpl ? matchedTpl.name : 'default')}</small>
+                                </div>
+                            </td>
+                            <td>${esc(a.trig)}</td>
+                            <td>${a.lead ? a.lead + ' days before' : 'Immediately'}</td>
+                            <td onclick="event.stopPropagation()">
+                                <button type="button" class="trv-sw" role="switch" aria-checked="${a.on}" aria-label="Toggle ${esc(a.name)}" data-act="auto-toggle" data-id="${esc(a.id)}"></button>
+                            </td>
+                            <td onclick="event.stopPropagation()">
+                                <div class="trv-acts">
+                                    <button type="button" class="trv-act-btn" data-act="auto-test" data-id="${esc(a.id)}">${ic('send')} Test</button>
+                                    <button type="button" class="trv-act-btn" data-act="auto-edit" data-id="${esc(a.id)}">${editSvg} Edit</button>
+                                </div>
+                            </td>
+                        </tr>
+                        ${isOpen ? `<tr class="trv-prev-row">
+                            <td colspan="6">
+                                <div class="trv-prev-box">
+                                    <div class="trv-prev-hd">${waMini}<span>Message preview</span></div>
+                                    <p class="trv-prev-body">${highlightVars(a.body || '')}</p>
+                                </div>
+                            </td>
+                        </tr>` : ''}`;
+                    }).join('') || `<tr><td colspan="6" class="empty" style="padding:28px">No triggers matching this search.</td></tr>`}
+                </tbody>
+            </table>
+        </section>`;
     } else if (V.waTab === 'gateway') {
         content = renderWhatsAppAccountSetup(false);
     }
 
-    return `<div class="pg">
-        <div class="ph">
-            <div>
-                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-                    <h1>Automations</h1>
-                    <span class="live-pill">
-                        <span class="wa-pulse"></span>
-                        <span>WhatsApp Cloud</span>
-                        <span class="live-sub">${esc(wa.phone)}</span>
-                    </span>
-                </div>
+    return `<div class="pg au-page">
+        <div class="au-hd">
+            <div class="au-hd-left">
+                <h1>Automations</h1>
+                <span class="au-live-pill"><i></i><b>WhatsApp Cloud</b> <span>${esc(wa.phone)}</span></span>
             </div>
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                <button class="btn sm" data-act="wa-sync" title="Sync">${ic('refresh')} Sync</button>
-                <button class="btn sm" data-act="nav" data-p="automations/templates/new">${ic('plus')} Template</button>
-                <button class="btn pri sm" data-act="nav" data-p="automations/broadcasts/new">${ic('send')} New Campaign</button>
+            <div class="au-hd-acts">
+                <button type="button" class="mpd-btn mpd-btn-out" style="height:38px;padding:0 14px;font-size:13.5px" data-act="wa-sync" title="Sync">${ic('refresh')} Sync</button>
+                <button type="button" class="mpd-btn mpd-btn-out" style="height:38px;padding:0 14px;font-size:13.5px" data-act="nav" data-p="automations/templates/new">${ic('plus')} Template</button>
+                <button type="button" class="mpd-btn mpd-btn-pri" style="height:38px;padding:0 15px;font-size:13.5px" data-act="nav" data-p="automations/broadcasts/new">${ic('send')} New Campaign</button>
             </div>
         </div>
         ${tabsBar}

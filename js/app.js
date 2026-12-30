@@ -111,6 +111,7 @@ function render(keep) {
     if (!main) return;
     const p0 = V.page || 'overview';
     const p = p0.split('/')[0];
+    document.body.classList.toggle('is-overview', p === 'overview');
 
     const nv = $('#nv');
     if (nv) {
@@ -136,7 +137,7 @@ function render(keep) {
         ].map(n => `<button class="${n[0] == p ? 'on' : ''}" data-act="nav" data-p="${n[0]}">${ic(n[2])}${n[1]}</button>`).join('') + `<button data-act="menu">${ic('more')}More</button>`;
     }
 
-    const mb = $('#mb'); if (mb) mb.innerHTML = ic('menu');
+    syncSidebarToggle();
     const nb = $('#nb'); if (nb) nb.innerHTML = ic('plus') + '<span class="cl">New</span>';
     const bl = $('#bl'); if (bl) bl.innerHTML = ic('bell') + bellBdg();
     const th = $('#th'); if (th) th.innerHTML = ic('moon');
@@ -145,6 +146,14 @@ function render(keep) {
     const sub = subPage(p0);
     if (sub) {
         main.innerHTML = sub;
+    } else if (p === 'products') {
+        main.innerHTML = productsListPage();
+    } else if (p === 'customers') {
+        main.innerHTML = customersListPage();
+    } else if (p === 'invoices') {
+        main.innerHTML = invoicesListPage();
+    } else if (p === 'users') {
+        main.innerHTML = usersListPage();
     } else if (p === 'sales') {
         main.innerHTML = salesPage();
     } else if (p === 'overview') {
@@ -164,12 +173,26 @@ function render(keep) {
     }
 
     npRef();
+    if (keep) {
+        const pgEl = main.querySelector('.pg');
+        if (pgEl) {
+            pgEl.classList.add('no-anim');
+            pgEl.querySelectorAll('.ntp-tbl tbody, .sm-tbl tbody, .cul-tbl tbody, .acp-tbl tbody, .inv-tbl tbody, .au-tbl tbody, .trv-tbl tbody, .tplv-body, .act-groups, .sc-main, .rp-grid, .mpd-srv-tbl tbody').forEach(el => {
+                el.classList.add('mp-tab-fade');
+            });
+        }
+    }
+    if (typeof nsfInitCustomSelects === 'function') nsfInitCustomSelects();
     if (!keep) window.scrollTo(0, 0);
 }
 
 function go(p, f, q) {
     if (DIRTY && !confirm('You have unsaved changes. Leave this page?')) return;
     DIRTY = false;
+    smCloseMenu();
+    npClose();
+    adClose();
+    if (typeof mpHideTip === 'function') mpHideTip();
     V.k = ['overview', 'calendar', 'reports', 'settings', 'sales', 'notifications', 'activity', 'automations'].includes(p.split('/')[0]) ? '' : p.split('/')[0];
     V.f = f || 'All';
     V.q = q || '';
@@ -190,7 +213,13 @@ function act(a, e) {
         case 'close-np':
             return npClose();
         case 'menu':
-            return innerWidth <= 820 ? $('#app').classList.toggle('dr') : $('#app').classList.toggle('col');
+            if (innerWidth <= 820) {
+                $('#app').classList.toggle('dr');
+            } else {
+                $('#app').classList.toggle('col');
+                syncSidebarToggle();
+            }
+            return;
         case 'drawer':
             return $('#app').classList.remove('dr');
         case 'nav':
@@ -235,12 +264,275 @@ function act(a, e) {
         case 'notif-filter':
             V.notifFilter = d.v;
             return render(true);
+        case 'notif-sort':
+            V.notifSort = V.notifSort === 'desc' ? 'asc' : 'desc';
+            return render(true);
         case 'act-filter':
             V.actFilter = d.v;
             return render(true);
         case 'sales-chip':
             SF = d.v;
             return render(true);
+        case 'sm-kpi':
+            if (d.k === 'all') { SM_INST = 'all'; SM_SRV = 'all'; }
+            else if (d.k === 'installed') { SM_INST = 'installed'; SM_SRV = 'all'; }
+            else if (d.k === 'pending') { SM_INST = 'pending'; SM_SRV = 'all'; }
+            else if (d.k === 'due30') { SM_INST = 'all'; SM_SRV = 'due30'; }
+            return render(true);
+        case 'sm-more':
+            return smOpenMenu(a, d.id);
+        case 'sm-act': {
+            smCloseMenu();
+            const s = sale(d.id);
+            if (!s) return;
+            if (d.op === 'view' || d.op === 'docs') return go('sales/' + s.id);
+            if (d.op === 'edit') return go('sales/edit/' + s.id);
+            if (d.op === 'inv') return go('invoices/' + s.invId);
+            if (d.op === 'hist') { CAL_FILTER = 'all'; return go('calendar'); }
+            if (d.op === 'wa') return waRemindM(s.id, s.srv1Status !== 'Completed' ? '1' : '2');
+            if (d.op === 'inst') {
+                modal(`<h1>Update installation</h1>
+                    <p class="mu" style="margin-top:4px">${esc(s.id)} · ${esc(s.custName)} · ${esc(s.brand)} ${esc(s.model)}</p>
+                    <label style="display:block;margin:14px 0">Installation date
+                        <input id="sm-inst-date-inp" type="date" value="${esc(s.installDate || D(0))}">
+                    </label>
+                    <div class="acts">
+                        <button type="button" class="btn" data-act="close">Cancel</button>
+                        <button type="button" class="btn pri" data-act="sm-inst-save" data-id="${esc(s.id)}">Save date</button>
+                    </div>`);
+                return;
+            }
+            return;
+        }
+        case 'sm-inst-save': {
+            const s = sale(d.id);
+            const inp = $('#sm-inst-date-inp');
+            if (s && inp) {
+                s.installDate = inp.value;
+                save();
+                closeM();
+                toast('Installation date updated', 'ok');
+                render(true);
+            }
+            return;
+        }
+        case 'sd-srv-more':
+            return sdOpenSrvMenu(a, d.id, d.type);
+        case 'sd-srv-wa':
+            smCloseMenu();
+            return waRemindM(d.id, d.type);
+        case 'sd-srv-mark': {
+            smCloseMenu();
+            const s = sale(d.id);
+            if (s) {
+                if (d.type === '1') {
+                    s.srv1Status = s.srv1Status === 'Completed' ? 'Upcoming' : 'Completed';
+                    s.srv1DoneDate = s.srv1Status === 'Completed' ? D(0) : '';
+                } else {
+                    s.srv2Status = s.srv2Status === 'Completed' ? 'Upcoming' : 'Completed';
+                    s.srv2DoneDate = s.srv2Status === 'Completed' ? D(0) : '';
+                }
+                save();
+                toast('Service milestone updated', 'ok');
+                render(true);
+            }
+            return;
+        }
+        case 'sd-upload-trigger': {
+            const fi = $('#sd-file-input');
+            if (fi) fi.click();
+            return;
+        }
+        case 'sd-doc-del': {
+            const s = sale(d.id);
+            const idx = +d.idx;
+            if (s && s.images && !isNaN(idx)) {
+                s.images.splice(idx, 1);
+                save();
+                toast('Document removed');
+                render(true);
+            }
+            return;
+        }
+        case 'sd-note-toggle': {
+            const v = $('#sd-note-view');
+            const ed = $('#sd-note-editor');
+            if (v && ed) {
+                const opening = ed.style.display === 'none';
+                ed.style.display = opening ? 'flex' : 'none';
+                v.style.display = opening ? 'none' : 'block';
+                if (opening) {
+                    const inp = $('#sd-note-input');
+                    if (inp) inp.focus();
+                }
+            }
+            return;
+        }
+        case 'sd-note-cancel': {
+            const v = $('#sd-note-view');
+            const ed = $('#sd-note-editor');
+            if (v && ed) {
+                ed.style.display = 'none';
+                v.style.display = 'block';
+            }
+            return;
+        }
+        case 'sd-note-save': {
+            const s = sale(d.id);
+            const inp = $('#sd-note-input');
+            if (s && inp) {
+                s.notes = inp.value.trim();
+                save();
+                toast('Internal note saved', 'ok');
+                render(true);
+            }
+            return;
+        }
+        case 'pd-tab':
+            PD_TAB = d.v;
+            return render(true);
+        case 'cul-tab':
+            CUL_TAB = d.v;
+            return render(true);
+        case 'cul-sort':
+            CUL_SORT = CUL_SORT === 'asc' ? 'desc' : 'asc';
+            return render(true);
+        case 'inv-tab':
+            INV_TAB = d.v;
+            return render(true);
+        case 'usr-tab':
+            USR_TAB = d.v;
+            return render(true);
+        case 'usr-more':
+            return usrOpenMenu(a, d.id);
+        case 'usr-toggle-status': {
+            smCloseMenu();
+            const u = (S.users || []).find(x => x.id === d.id);
+            if (u) {
+                u.status = u.status === 'Active' ? 'Inactive' : 'Active';
+                save();
+                toast(u.name + ' marked ' + u.status);
+                render(true);
+            }
+            return;
+        }
+        case 'inv-export':
+            return invExportCsv();
+        case 'inv-more':
+            return invOpenMenu(a, d.id);
+        case 'inv-act': {
+            smCloseMenu();
+            const inv = (S.invoices || []).find(x => x.id === d.id);
+            if (!inv) return;
+            const c = cust(inv.cid) || {};
+            if (d.op === 'view' || d.op === 'warranty') return go('invoices/' + inv.id);
+            if (d.op === 'print') {
+                go('invoices/' + inv.id);
+                setTimeout(() => window.print(), 220);
+                return;
+            }
+            if (d.op === 'wa') {
+                const ph = (c.phone || '').replace(/\D/g, '');
+                if (ph) {
+                    const txt = `Hello ${c.name || ''}, thank you for choosing ${S.set.store}. Your invoice ref is ${inv.id} for ${inv.brand} ${inv.model} (S/N: ${inv.sn}).`;
+                    window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+                }
+                return;
+            }
+            if (d.op === 'sale' && inv.saleId) return go('sales/' + inv.saleId);
+            if (d.op === 'cust' && inv.cid) return go('customers/' + inv.cid);
+            return;
+        }
+        case 'pf-toggle-brand': {
+            PF_BRAND_CUSTOM = !PF_BRAND_CUSTOM;
+            const wrap = $('#pf-brand-sel-wrap');
+            const inp = $('#pf-brand-input');
+            if (wrap) wrap.style.display = PF_BRAND_CUSTOM ? 'none' : 'flex';
+            if (inp) {
+                inp.style.display = PF_BRAND_CUSTOM ? 'block' : 'none';
+                if (PF_BRAND_CUSTOM) {
+                    inp.value = '';
+                    inp.focus();
+                }
+            }
+            a.innerHTML = PF_BRAND_CUSTOM ? 'Select brand' : `${ic('plus')} New brand`;
+            return;
+        }
+        case 'pf-del-sn': {
+            const idx = +d.idx;
+            if (!isNaN(idx)) {
+                PF_SERIALS.splice(idx, 1);
+                pfRenderChips();
+            }
+            return;
+        }
+        case 'pd-copy-sn': {
+            const sn = d.sn || '';
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(sn).then(() => toast('Serial copied: ' + sn, 'ok')).catch(() => toast('Serial: ' + sn));
+            } else {
+                toast('Serial: ' + sn);
+            }
+            return;
+        }
+        case 'pd-record-sale': {
+            const pid = d.pid || '';
+            const sn = d.sn || '';
+            go('sales/new');
+            setTimeout(() => {
+                const ps = $('#sale-prod-select');
+                if (ps && pid) {
+                    ps.value = pid;
+                    ps.dispatchEvent(new Event('change', { bubbles: true }));
+                    const ddVal = ps.closest('.nsf-dd')?.querySelector('.nsf-dd-val');
+                    const activeOpt = ps.options[ps.selectedIndex];
+                    if (ddVal && activeOpt) ddVal.textContent = activeOpt.textContent.trim();
+                }
+                const snEl = $('#sp_sn');
+                if (snEl && sn) snEl.value = sn;
+            }, 30);
+            return;
+        }
+        case 'dash-srv-filter':
+            DB_SRV_FILTER = d.v;
+            return render(true);
+        case 'dash-kpi':
+            if (d.target === 'sales') {
+                SF = d.filter || 'All';
+                return go('sales');
+            }
+            if (d.target === 'calendar') {
+                CAL_FILTER = d.filter || 'all';
+                return go('calendar');
+            }
+            return go(d.target);
+        case 'dash-drawer':
+            return dashDrawer(d.id, d.type);
+        case 'dash-drawer-ovl':
+            if (e && e.target !== a) return;
+            return closeDashDrawer();
+        case 'dash-drawer-close':
+            return closeDashDrawer();
+        case 'dash-open-sale':
+            closeDashDrawer();
+            return go('sales/' + d.id);
+        case 'dash-mark-srv': {
+            const s = sale(d.id);
+            if (s) {
+                if (d.type === '1') {
+                    s.srv1Status = s.srv1Status === 'Completed' ? 'Upcoming' : 'Completed';
+                    s.srv1DoneDate = s.srv1Status === 'Completed' ? D(0) : '';
+                } else {
+                    s.srv2Status = s.srv2Status === 'Completed' ? 'Upcoming' : 'Completed';
+                    s.srv2DoneDate = s.srv2Status === 'Completed' ? D(0) : '';
+                }
+                save();
+                toast('Service milestone updated');
+                render(true);
+                dashDrawer(d.id, d.type);
+            }
+            return;
+        }
         case 'cal':
             if (d.v === 'prev') {
                 if (CV === 'month') {
@@ -292,6 +584,63 @@ function act(a, e) {
             const box = $('#sale-prod-existing-box');
             if (box) box.style.display = d.v === 'existing' ? 'block' : 'none';
             $$e($('#sale-form'), '[data-act="sale-pmode"]').forEach(b => b.classList.toggle('on', b.dataset.v === d.v));
+            return;
+        }
+        case 'nsf-toggle-cust': {
+            const fields = $('#sale-cust-fields');
+            const summary = $('#sale-cust-summary');
+            const selBox = $('#sale-cust-existing-box');
+            const goingNew = SALE_CUST_MODE !== 'new';
+            SALE_CUST_MODE = goingNew ? 'new' : 'existing';
+            if (fields) fields.style.display = goingNew ? 'flex' : 'none';
+            if (summary) summary.style.display = goingNew ? 'none' : 'flex';
+            if (selBox) selBox.style.display = goingNew ? 'none' : 'flex';
+            a.innerHTML = goingNew ? 'Select existing' : `${ic('plus')} New customer`;
+            if (goingNew) {
+                ['#sc_name', '#sc_phone', '#sc_alt', '#sc_addr', '#sc_loc', '#sc_land', '#sc_pin'].forEach(sel => {
+                    const el = $(sel);
+                    if (el) el.value = '';
+                });
+                const nm = $('#sc_name');
+                if (nm) nm.focus();
+            } else {
+                const cs = $('#sale-cust-select');
+                if (cs) cs.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            return;
+        }
+        case 'nsf-edit-cust': {
+            const fields = $('#sale-cust-fields');
+            if (!fields) return;
+            const isOpen = fields.style.display === 'flex';
+            fields.style.display = isOpen ? 'none' : 'flex';
+            if (!isOpen) {
+                const ph = $('#sc_phone');
+                if (ph) ph.focus();
+            }
+            return;
+        }
+        case 'nsf-toggle-prod': {
+            const fields = $('#sale-prod-fields');
+            const strip = $('#sp-spec-strip');
+            const selBox = $('#sale-prod-existing-box');
+            const goingNew = SALE_PROD_MODE !== 'new';
+            SALE_PROD_MODE = goingNew ? 'new' : 'existing';
+            if (fields) fields.style.display = goingNew ? 'flex' : 'none';
+            if (strip) strip.style.display = goingNew ? 'none' : 'flex';
+            if (selBox) selBox.style.display = goingNew ? 'none' : 'flex';
+            a.innerHTML = goingNew ? 'From catalog' : `${ic('plus')} New model`;
+            if (goingNew) {
+                ['#sp_brand', '#sp_model'].forEach(sel => {
+                    const el = $(sel);
+                    if (el) el.value = '';
+                });
+                const br = $('#sp_brand');
+                if (br) br.focus();
+            } else {
+                const ps = $('#sale-prod-select');
+                if (ps) ps.dispatchEvent(new Event('change', { bubbles: true }));
+            }
             return;
         }
         case 'img-del': {
@@ -560,6 +909,12 @@ function act(a, e) {
             }
             return;
         }
+        case 'tplv-sel':
+            V.tplSelId = d.id;
+            return render(true);
+        case 'trv-toggle':
+            V.trvOpenId = V.trvOpenId === d.id ? '' : d.id;
+            return render(true);
         case 'wa-preview-tpl': {
             waPreviewM(d.id);
             return;
@@ -625,11 +980,72 @@ function act(a, e) {
             return handleProdSave();
         case 'settings-save':
             return handleSettingsSave();
+        case 'settings-cancel':
+            render(true);
+            toast('Changes discarded');
+            return;
+        case 'stg-br-add': {
+            const name = prompt('Enter new branch name:');
+            if (!name || !name.trim()) return;
+            const list = stgParseBranches($('#stg-branches-val')?.value);
+            if (list.some(x => x.toLowerCase() === name.trim().toLowerCase())) {
+                return toast('Branch already exists', 'err');
+            }
+            list.push(name.trim());
+            stgSyncBranches(list);
+            toast('Branch added — click Save changes to apply');
+            return;
+        }
+        case 'stg-br-edit': {
+            const m = document.getElementById('sm-row-menu');
+            if (m) m.remove();
+            const idx = +d.idx;
+            const list = stgParseBranches($('#stg-branches-val')?.value);
+            if (idx < 0 || idx >= list.length) return;
+            const next = prompt('Rename branch:', list[idx]);
+            if (!next || !next.trim() || next.trim() === list[idx]) return;
+            list[idx] = next.trim();
+            stgSyncBranches(list);
+            return;
+        }
+        case 'stg-br-main': {
+            const m = document.getElementById('sm-row-menu');
+            if (m) m.remove();
+            const idx = +d.idx;
+            const list = stgParseBranches($('#stg-branches-val')?.value);
+            if (idx <= 0 || idx >= list.length) return;
+            const [picked] = list.splice(idx, 1);
+            list.unshift(picked);
+            stgSyncBranches(list);
+            toast(picked + ' set as main branch');
+            return;
+        }
+        case 'stg-br-del': {
+            const m = document.getElementById('sm-row-menu');
+            if (m) m.remove();
+            const idx = +d.idx;
+            const list = stgParseBranches($('#stg-branches-val')?.value);
+            if (idx < 0 || idx >= list.length) return;
+            list.splice(idx, 1);
+            stgSyncBranches(list);
+            return;
+        }
+        case 'stg-br-more':
+            return stgBranchMenu(b, +d.idx);
         case 'user-perm-save':
             return handleUserPermSave();
         case 'apply-preset': {
             const pDef = PRESETS[d.preset];
             if (!pDef) return;
+            const pInput = $('#upm-preset-val');
+            if (pInput) pInput.value = d.preset;
+            document.querySelectorAll('.upm-preset').forEach(btn => {
+                const on = btn.dataset.preset === d.preset;
+                btn.classList.toggle('on', on);
+                btn.setAttribute('aria-checked', on ? 'true' : 'false');
+            });
+            const pillSpan = $('#upm-role-pill span');
+            if (pillSpan) pillSpan.textContent = d.preset === 'admin' ? 'Administrator' : pDef.label;
             MODULE_DEFS.forEach(m => {
                 const mp = pDef.perms[m.id] || { enabled: false };
                 const en = document.querySelector(`[name="mod_${m.id}_enabled"]`);
@@ -663,6 +1079,14 @@ function act(a, e) {
             save();
             npRef();
             toast('All notifications marked as read');
+            {
+                const p = $('#np');
+                if (p) npRender(p);
+            }
+            {
+                const p = $('#np');
+                if (p) npRender(p);
+            }
             render(true);
             return;
         case 'ntab':
@@ -670,10 +1094,7 @@ function act(a, e) {
             npRef();
             {
                 const p = $('#np');
-                if (p) {
-                    p.remove();
-                    npToggle();
-                }
+                if (p) npRender(p);
             }
             return;
         case 'nread':
@@ -703,18 +1124,45 @@ document.addEventListener('click', e => {
     if (np && !e.target.closest('#np') && !e.target.closest('#bl')) {
         npClose();
     }
+    if ($('#sm-row-menu') && !e.target.closest('#sm-row-menu') && !e.target.closest('[data-act="sm-more"]') && !e.target.closest('[data-act="sd-srv-more"]') && !e.target.closest('[data-act="inv-more"]') && !e.target.closest('[data-act="usr-more"]') && !e.target.closest('[data-act="stg-br-more"]')) {
+        smCloseMenu();
+    }
 });
 
 document.addEventListener('change', e => {
     const t = e.target;
-    if (t.id === 'sale-file-input' && t.files) {
+    if (t.id === 'sd-file-input' && t.files) {
+        const s = sale(t.dataset.saleId);
+        if (s) {
+            s.images = s.images || [];
+            const files = [...t.files];
+            let done = 0;
+            files.forEach(f => {
+                const r = new FileReader();
+                r.onload = ev => {
+                    s.images.push(ev.target.result);
+                    done++;
+                    if (done === files.length) {
+                        save();
+                        toast(done + (done === 1 ? ' file uploaded' : ' files uploaded'), 'ok');
+                        render(true);
+                    }
+                };
+                r.readAsDataURL(f);
+            });
+        }
+        t.value = '';
+    } else if (t.id === 'sale-file-input' && t.files) {
         const files = [...t.files];
         files.forEach(f => {
             const r = new FileReader();
             r.onload = ev => {
                 SALE_IMAGES.push(ev.target.result);
                 const g = $('#sale-img-preview-grid');
-                if (g) g.innerHTML = renderImageThumbnails();
+                if (g) {
+                    g.style.display = 'grid';
+                    g.innerHTML = renderImageThumbnails();
+                }
             };
             r.readAsDataURL(f);
         });
@@ -730,6 +1178,10 @@ document.addEventListener('change', e => {
             if (scl) scl.value = c.locality || '';
             if (sclm) sclm.value = c.landmark || '';
             if (scpin) scpin.value = c.pincode || '';
+            const sphone = $('#sc-sum-phone'), saddr = $('#sc-sum-addr'), sloc = $('#sc-sum-loc');
+            if (sphone) sphone.textContent = c.phone || '—';
+            if (saddr) saddr.textContent = c.address || '—';
+            if (sloc) sloc.textContent = [c.locality, 'Vadodara', c.pincode].filter(Boolean).join(', ');
         }
     } else if (t.id === 'sale-prod-select') {
         const p = S.products.find(x => x.id === t.value);
@@ -739,28 +1191,198 @@ document.addEventListener('change', e => {
             if (spm) spm.value = p.model;
             if (spc) spc.value = p.capacity;
             if (sps) sps.value = p.star;
+            const strip = $('#sp-spec-strip');
+            if (strip) {
+                strip.innerHTML = `<span>${esc(p.capacity || '1.5 Ton')}</span><span>•</span><span>${esc(p.star || '5 Star')}</span><span>•</span><span>${esc(p.invType || 'Inverter')}</span>`;
+            }
         }
     } else if (t.id === 'sale-date-input') {
         const d = t.value;
         if (d) {
             const p1 = $('#srv1-preview-date'), p2 = $('#srv2-preview-date');
-            if (p1) p1.textContent = fd(cdd(d, S.set.srv1Days || 120));
-            if (p2) p2.textContent = fd(cdd(d, S.set.srv2Days || 330));
+            if (p1) p1.textContent = fdt(cdd(d, S.set.srv1Days || 120));
+            if (p2) p2.textContent = fdt(cdd(d, S.set.srv2Days || 330));
         }
-    } else if (t.id === 'camp-tpl') {
+    } else if (t.id === 'camp-tpl' || t.id === 'camp-preview-cust') {
         updateCampPagePreview();
+    } else if (t.id === 'act-date-sel') {
+        V.actDate = t.value;
+        render(true);
+    } else if (t.id === 'acp-brand-sel') {
+        ACP_BRAND = t.value;
+        render(true);
+    } else if (t.id === 'acp-cap-sel') {
+        ACP_CAP = t.value;
+        render(true);
+    } else if (t.id === 'acp-stock-sel') {
+        ACP_STOCK = t.value;
+        render(true);
+    } else if (t.id === 'cul-loc-sel') {
+        CUL_LOC = t.value;
+        render(true);
+    } else if (t.id === 'sm-date-sel') {
+        SM_DATE = t.value;
+        render(true);
+    } else if (t.id === 'sm-branch-sel') {
+        SM_BRANCH = t.value;
+        render(true);
+    } else if (t.id === 'sm-inst-sel') {
+        SM_INST = t.value;
+        render(true);
+    } else if (t.id === 'sm-srv-sel') {
+        SM_SRV = t.value;
+        render(true);
+    } else if (t.id === 'inv-date-sel') {
+        INV_DATE = t.value;
+        render(true);
+    } else if (t.id === 'inv-branch-sel') {
+        INV_BRANCH = t.value;
+        render(true);
+    } else if (t.id === 'um-role-sel') {
+        const hint = $('#um-role-hint');
+        const pDef = PRESETS[t.value];
+        if (hint) {
+            if (pDef) {
+                const cnt = MODULE_DEFS.filter(m => pDef.perms[m.id] && pDef.perms[m.id].enabled).length;
+                hint.textContent = `${pDef.desc} (${cnt}/${MODULE_DEFS.length} modules enabled).`;
+            } else {
+                hint.textContent = 'Choose a role to preview module access.';
+            }
+        }
+    } else if (t.id === 'usr-access-sel') {
+        USR_ACCESS = t.value;
+        render(true);
+    } else if (t.id === 'cal-type-sel') {
+        CAL_TYPE = t.value;
+        render(true);
+    } else if (t.id === 'cal-status-sel') {
+        CAL_STATUS = t.value;
+        render(true);
+    } else if (t.id === 'tplv-cat-sel') {
+        V.tplCat = t.value;
+        render(true);
+    } else if (t.id === 'tplv-st-sel') {
+        V.tplStatus = t.value;
+        render(true);
     } else if (t.id === 'camp-aud') {
         updateCampPageAudience();
     }
 });
 
 document.addEventListener('input', e => {
-    if (['tpl-hdr', 'tpl-body', 'tpl-ftr', 'tpl-btn1', 'tpl-btn2', 'tpl-name'].includes(e.target.id)) {
+    if (e.target.id === 'upm-search') {
+        const q = (e.target.value || '').toLowerCase().trim();
+        let shown = 0;
+        document.querySelectorAll('#user-perm-form tr[data-mod-search]').forEach(tr => {
+            const match = !q || (tr.dataset.modSearch || '').includes(q);
+            tr.style.display = match ? '' : 'none';
+            if (match) shown++;
+        });
+        const emptyRow = $('#upm-empty-row');
+        if (emptyRow) emptyRow.style.display = shown === 0 ? '' : 'none';
+        return;
+    }
+    if (e.target.id === 'usr-search-input') {
+        USR_Q = e.target.value;
+        const pos = e.target.selectionStart;
+        render(true);
+        const ni = $('#usr-search-input');
+        if (ni) {
+            ni.focus();
+            try { ni.setSelectionRange(pos, pos); } catch (_) {}
+        }
+    } else if (e.target.id === 'rp-audit-q') {
+        RP_AUDIT_Q = e.target.value;
+        const pos = e.target.selectionStart;
+        render(true);
+        const ni = $('#rp-audit-q');
+        if (ni) {
+            ni.focus();
+            try { ni.setSelectionRange(pos, pos); } catch (_) {}
+        }
+    } else if (e.target.id === 'trv-search-input') {
+        V.trvQ = e.target.value;
+        const pos = e.target.selectionStart;
+        render(true);
+        const ni = $('#trv-search-input');
+        if (ni) {
+            ni.focus();
+            try { ni.setSelectionRange(pos, pos); } catch (_) {}
+        }
+    } else if (e.target.id === 'tplv-search-input') {
+        V.tplQ = e.target.value;
+        const pos = e.target.selectionStart;
+        render(true);
+        const ni = $('#tplv-search-input');
+        if (ni) {
+            ni.focus();
+            try { ni.setSelectionRange(pos, pos); } catch (_) {}
+        }
+    } else if (e.target.id === 'cal-search-input') {
+        CAL_Q = e.target.value;
+        const pos = e.target.selectionStart;
+        render(true);
+        const ni = $('#cal-search-input');
+        if (ni) {
+            ni.focus();
+            try { ni.setSelectionRange(pos, pos); } catch (_) {}
+        }
+    } else if (e.target.id === 'inv-search-input') {
+        INV_Q = e.target.value;
+        const pos = e.target.selectionStart;
+        render(true);
+        const ni = $('#inv-search-input');
+        if (ni) {
+            ni.focus();
+            try { ni.setSelectionRange(pos, pos); } catch (_) {}
+        }
+    } else if (e.target.id === 'cul-search-input') {
+        CUL_Q = e.target.value;
+        const pos = e.target.selectionStart;
+        render(true);
+        const ni = $('#cul-search-input');
+        if (ni) {
+            ni.focus();
+            try { ni.setSelectionRange(pos, pos); } catch (_) {}
+        }
+    } else if (e.target.id === 'pd-sn-search-input') {
+        PD_SN_Q = e.target.value;
+        const pos = e.target.selectionStart;
+        render(true);
+        const ni = $('#pd-sn-search-input');
+        if (ni) {
+            ni.focus();
+            try { ni.setSelectionRange(pos, pos); } catch (_) {}
+        }
+    } else if (e.target.id === 'acp-search-input') {
+        ACP_Q = e.target.value;
+        const pos = e.target.selectionStart;
+        render(true);
+        const ni = $('#acp-search-input');
+        if (ni) {
+            ni.focus();
+            try { ni.setSelectionRange(pos, pos); } catch (_) {}
+        }
+    } else if (e.target.id === 'act-search-input') {
+        V.actQ = e.target.value;
+        const pos = e.target.selectionStart;
+        render(true);
+        const ni = $('#act-search-input');
+        if (ni) {
+            ni.focus();
+            try { ni.setSelectionRange(pos, pos); } catch (_) {}
+        }
+    } else if (['tpl-hdr', 'tpl-body', 'tpl-ftr', 'tpl-btn1', 'tpl-btn2', 'tpl-name'].includes(e.target.id)) {
         updateTplPageLivePreview();
     } else if (e.target.id === 'sq') {
         SQ = e.target.value;
-        const main = $('#main');
-        if (V.page === 'sales' && main) main.innerHTML = salesPage();
+        const pos = e.target.selectionStart;
+        render(true);
+        const ni = $('#sq');
+        if (ni) {
+            ni.focus();
+            try { ni.setSelectionRange(pos, pos); } catch (_) {}
+        }
     } else if (e.target.id === 'lq') {
         V.q = e.target.value;
         V.p = 0;
@@ -803,7 +1425,22 @@ document.addEventListener('input', e => {
 });
 
 document.addEventListener('keydown', e => {
+    if (e.target && e.target.id === 'pf-sn-input' && (e.key === 'Enter' || e.key === ',')) {
+        e.preventDefault();
+        if (e.target.value.trim()) {
+            pfAddSerials(e.target.value);
+            e.target.value = '';
+        }
+        return;
+    }
+    if (e.target && e.target.id === 'pf-sn-input' && e.key === 'Backspace' && !e.target.value && PF_SERIALS.length > 0) {
+        PF_SERIALS.pop();
+        pfRenderChips();
+        return;
+    }
     if (e.key === 'Escape') {
+        smCloseMenu();
+        closeDashDrawer();
         closeM();
         npClose();
         adClose();
@@ -814,15 +1451,29 @@ document.addEventListener('keydown', e => {
 
 window.addEventListener('resize', npPos);
 
+document.addEventListener('paste', e => {
+    if (e.target && e.target.id === 'pf-sn-input') {
+        const text = (e.clipboardData || window.clipboardData).getData('text');
+        if (text && /[,\n\r]/.test(text)) {
+            e.preventDefault();
+            pfAddSerials(text);
+            e.target.value = '';
+        }
+    }
+});
+
 document.addEventListener('submit', e => {
     if (e.target && e.target.dataset && e.target.dataset.act === 'save-new-user') {
         e.preventDefault();
         const fd = new FormData(e.target);
         const name = (fd.get('name') || '').trim();
         const email = (fd.get('email') || '').trim();
-        const phone = (fd.get('phone') || '').trim();
-        const preset = fd.get('preset') || 'cashier';
+        const rawPhone = (fd.get('phone') || '').trim();
+        const digits = rawPhone.replace(/\D/g, '');
+        const phone = !rawPhone ? '' : rawPhone.startsWith('+') ? rawPhone : (digits.length === 10 ? '+91 ' + digits.slice(0, 5) + ' ' + digits.slice(5) : '+91 ' + rawPhone);
+        const preset = fd.get('preset') || '';
         if (!name || !email) return toast('Name and email are required', 'er');
+        if (!preset || !PRESETS[preset]) return toast('Please select a role preset', 'er');
         const newU = {
             id: 'U' + (S.users.length + 1),
             name,
@@ -841,8 +1492,17 @@ document.addEventListener('submit', e => {
     }
 });
 
-const mb = $('#mb');
-if (mb) mb.innerHTML = ic('menu');
+function syncSidebarToggle() {
+    const mb = $('#mb');
+    if (!mb) return;
+    const isCol = $('#app') && $('#app').classList.contains('col');
+    mb.innerHTML = ic(isCol ? 'panelLeftOpen' : 'panelLeft');
+    const lbl = isCol ? 'Expand sidebar' : 'Collapse sidebar';
+    mb.setAttribute('aria-label', lbl);
+    mb.setAttribute('data-sh-tip', lbl);
+    mb.removeAttribute('title');
+}
+syncSidebarToggle();
 const bl = $('#bl');
 if (bl) bl.innerHTML = ic('bell');
 const ab = $('#ab');
@@ -852,7 +1512,7 @@ if (th) th.innerHTML = ic('moon');
 const nb = $('#nb');
 if (nb) nb.innerHTML = ic('plus') + '<span>New</span>';
 const gsb = $('#gsb');
-if (gsb) gsb.innerHTML = ic('search') + '<input id="gq" placeholder="Global search customers, AC models, sales, serials..." aria-label="Global search">';
+if (gsb) gsb.innerHTML = ic('search') + '<input id="gq" placeholder="Search customers, models or serial numbers" aria-label="Global search">';
 
 V.page = location.hash.slice(1) || 'overview';
 if (!NAV.some(n => n[0] === V.page.split('/')[0])) V.page = 'overview';
@@ -869,3 +1529,175 @@ document.addEventListener('mouseout', e => {
     const r = e.target.closest && e.target.closest('.dn3');
     if (r && !(e.relatedTarget && r.contains(e.relatedTarget))) dnSet(r, null);
 });
+
+/* ===== Global Shadcn Chart Tooltip & Donut Hover Engine ===== */
+(function initChartTooltips() {
+    let tipEl = null;
+    function getTip() {
+        if (!tipEl) {
+            tipEl = document.createElement('div');
+            tipEl.className = 'mp-ctip';
+            tipEl.setAttribute('role', 'tooltip');
+            document.body.appendChild(tipEl);
+        }
+        return tipEl;
+    }
+
+    function setDonutHover(wrap, idx) {
+        if (!wrap) return;
+        const isActive = idx !== null && idx !== undefined;
+        wrap.classList.toggle('hv', isActive);
+        wrap.querySelectorAll('[data-di]').forEach(el => {
+            el.classList.toggle('hot', isActive && el.dataset.di === String(idx));
+        });
+        const mainT = wrap.querySelector('.mpd-dc-main');
+        const subT = wrap.querySelector('.mpd-dc-sub');
+        if (!mainT) return;
+        if (isActive) {
+            const ref = wrap.querySelector(`[data-di="${idx}"]`);
+            if (ref) {
+                const v = +ref.dataset.dval || 0;
+                mainT.textContent = `${v} ${v === 1 ? 'unit' : 'units'}`;
+                if (subT) subT.textContent = ref.dataset.dlbl || '';
+            }
+        } else {
+            const tot = +wrap.dataset.total || 0;
+            mainT.textContent = `${tot} ${tot === 1 ? 'unit' : 'units'}`;
+            if (subT) subT.textContent = '';
+        }
+    }
+
+    document.addEventListener('pointermove', e => {
+        const target = e.target.closest && e.target.closest('[data-ctip-title]');
+        const tip = getTip();
+        if (!target) {
+            tip.classList.remove('show');
+            return;
+        }
+        const title = target.dataset.ctipTitle || '';
+        const label = target.dataset.ctipLabel || '';
+        const val = target.dataset.ctipVal || '';
+        const color = target.dataset.ctipColor || '#4F46E5';
+        tip.innerHTML = `<div class="mp-ctip-title">${esc(title)}</div>
+            <div class="mp-ctip-row">
+                <span class="mp-ctip-lbl"><span class="mp-ctip-dot" style="background:${esc(color)}"></span>${esc(label)}</span>
+                <span class="mp-ctip-val">${esc(val)}</span>
+            </div>`;
+        tip.style.left = Math.max(84, Math.min(innerWidth - 84, e.clientX)) + 'px';
+        tip.style.top = Math.max(60, e.clientY - 6) + 'px';
+        tip.classList.add('show');
+
+        const dWrap = target.closest('.mpd-donut-wrap');
+        if (dWrap && target.dataset.di !== undefined) {
+            setDonutHover(dWrap, target.dataset.di);
+        }
+    });
+
+    document.addEventListener('pointerleave', () => {
+        if (tipEl) tipEl.classList.remove('show');
+        document.querySelectorAll('.mpd-donut-wrap.hv').forEach(w => setDonutHover(w, null));
+    }, true);
+
+    document.addEventListener('pointerout', e => {
+        const dWrap = e.target.closest && e.target.closest('.mpd-donut-wrap');
+        if (dWrap && !(e.relatedTarget && dWrap.contains(e.relatedTarget))) {
+            setDonutHover(dWrap, null);
+        }
+    });
+})();
+
+
+/* ===== Global shadcn-style UI Tooltip & Dropdown Scroll Close ===== */
+let _mpTipEl = null;
+let _mpTipTarget = null;
+
+function mpGetTipEl() {
+    if (!_mpTipEl) {
+        _mpTipEl = document.createElement('div');
+        _mpTipEl.id = 'mp-ui-tip';
+        _mpTipEl.setAttribute('role', 'tooltip');
+        document.body.appendChild(_mpTipEl);
+    }
+    return _mpTipEl;
+}
+
+function mpHideTip() {
+    if (_mpTipEl) _mpTipEl.classList.remove('show');
+    _mpTipTarget = null;
+}
+
+function mpShowTip(el) {
+    if (!el) return;
+    if (el.hasAttribute('data-ctip-title') || el.closest('.upm-na')) return;
+    const app = $('#app');
+    const isCollapsed = app && app.classList.contains('col');
+    // Skip redundant sidebar nav / user badge tooltips when the sidebar is expanded
+    if (el.closest('#sd .ni') && !isCollapsed) return;
+    if (el.closest('#user-badge .av, #user-badge .us-info') && !isCollapsed) return;
+    if (el.hasAttribute('title')) {
+        const raw = el.getAttribute('title');
+        if (raw && raw.trim()) {
+            el.setAttribute('data-sh-tip', raw.trim());
+            el.removeAttribute('title');
+        }
+    }
+    const text = el.getAttribute('data-sh-tip');
+    if (!text) return;
+
+    const tip = mpGetTipEl();
+    tip.textContent = text;
+    tip.classList.remove('show');
+    tip.style.left = '-9999px';
+    tip.style.top = '-9999px';
+    tip.dataset.pos = 'top';
+
+    const r = el.getBoundingClientRect();
+    const tw = tip.offsetWidth || 100;
+    const th = tip.offsetHeight || 28;
+    if (el.closest('#sd') && isCollapsed) {
+        tip.dataset.pos = 'right';
+        tip.style.left = (r.right + 10) + 'px';
+        tip.style.top = (r.top + r.height / 2) + 'px';
+    } else {
+        const cx = Math.max(tw / 2 + 8, Math.min(r.left + r.width / 2, window.innerWidth - tw / 2 - 8));
+        let top = r.top - th - 8;
+        let pos = 'top';
+        if (top < 8) {
+            top = r.bottom + 8;
+            pos = 'bottom';
+        }
+        tip.dataset.pos = pos;
+        tip.style.left = cx + 'px';
+        tip.style.top = top + 'px';
+    }
+    _mpTipTarget = el;
+    requestAnimationFrame(() => {
+        if (_mpTipTarget === el) tip.classList.add('show');
+    });
+}
+
+document.addEventListener('mouseover', e => {
+    const el = e.target.closest && e.target.closest('[title],[data-sh-tip]');
+    if (!el || el === _mpTipTarget) return;
+    mpShowTip(el);
+});
+
+document.addEventListener('mouseout', e => {
+    if (!_mpTipTarget) return;
+    if (e.relatedTarget && _mpTipTarget.contains(e.relatedTarget)) return;
+    const next = e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('[title],[data-sh-tip]');
+    if (next === _mpTipTarget) return;
+    mpHideTip();
+});
+
+document.addEventListener('focusin', e => {
+    const el = e.target.closest && e.target.closest('[title],[data-sh-tip]');
+    if (el) mpShowTip(el);
+});
+
+document.addEventListener('focusout', () => mpHideTip());
+document.addEventListener('mousedown', () => mpHideTip());
+window.addEventListener('scroll', () => {
+    mpHideTip();
+    if ($('#sm-row-menu')) smCloseMenu();
+}, { passive: true });

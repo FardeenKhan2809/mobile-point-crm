@@ -22,7 +22,7 @@
         }
 
         .gs {
-            width: min(360px, 40vw)
+            width: min(460px, 48vw)
         }
 
         .ib {
@@ -52,12 +52,22 @@
         }
 
         .pg {
-            padding: 24px;
-            max-width: 1280px;
-            margin: 0 auto;
+            padding: 20px 24px 28px;
+            max-width: 100%;
+            margin: 0;
             width: 100%;
             box-sizing: border-box;
             animation: in .22s var(--ease)
+        }
+
+        @media (max-width: 640px) {
+            .pg {
+                padding: 16px 14px 24px;
+            }
+        }
+
+        .pg.no-anim {
+            animation: none !important;
         }
 
         @keyframes in {
@@ -72,7 +82,6 @@
             justify-content: space-between;
             gap: 16px;
             align-items: flex-end;
-            margin-bottom: 20px;
             flex-wrap: wrap
         }
 
