@@ -812,7 +812,18 @@ function automationsPage() {
         content = renderWhatsAppAccountSetup(false);
     }
 
+    const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+
     return `<div class="pg au-page">
+        <div class="au-mob-bar">
+            <div class="au-mob-bar-l">
+                <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="overview" aria-label="Back">${backSvg}</button>
+                <h1>Automations</h1>
+            </div>
+            <button type="button" class="mpd-btn mpd-btn-out au-mob-sync" data-act="wa-sync" title="Sync">${ic('refresh')} Sync</button>
+        </div>
+        <div class="au-mob-live"><span class="au-live-pill"><i></i><b>WhatsApp Cloud</b> <span>${esc(wa.phone)}</span></span></div>
+
         <div class="au-hd">
             <div class="au-hd-left">
                 <h1>Automations</h1>

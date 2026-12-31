@@ -2349,80 +2349,312 @@
     }
 }
 
-/* Improved Mobile Responsive View for Automations */
+/* Improved Mobile Responsive View for Automations (Matches Mockups) */
+.au-mob-bar,
+.au-mob-live {
+    display: none;
+}
+
 @media (max-width: 680px) {
     .pg.au-page {
-        padding: 14px 14px calc(94px + env(safe-area-inset-bottom, 0px)) !important;
+        padding: 0 14px calc(94px + env(safe-area-inset-bottom, 0px)) !important;
         gap: 12px;
     }
-    .au-page .au-hd {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 10px;
+    .au-page > .au-hd {
+        display: none !important;
     }
-    .au-page .au-hd h1 {
-        font-size: 22px;
+
+    .au-mob-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin: 0 -14px;
+        padding: 12px 14px 8px;
+        background: var(--sf);
+        position: sticky;
+        top: 0;
+        z-index: 30;
+    }
+    .au-mob-bar-l {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .au-mob-bar h1 {
+        margin: 0;
+        font-size: 20px;
         font-weight: 800;
-        letter-spacing: -0.02em;
+        color: var(--tx);
     }
+    .au-mob-sync {
+        height: 34px;
+        padding: 0 12px;
+        font-size: 13px;
+        font-weight: 700;
+        border-radius: 10px;
+    }
+    .au-mob-live {
+        display: flex;
+        margin: -12px -14px 0;
+        padding: 0 14px 10px;
+        background: var(--sf);
+    }
+    .au-mob-live .au-live-pill {
+        font-size: 12.5px;
+        padding: 5px 12px;
+    }
+
     .au-page .au-tabs {
         display: flex;
-        gap: 16px;
+        justify-content: space-between;
+        gap: 8px;
+        margin: -12px -14px 0;
+        padding: 0 14px;
+        background: var(--sf);
+        border-bottom: 1px solid var(--bd);
         overflow-x: auto;
         scrollbar-width: none;
-        border-bottom: 1px solid var(--bd);
     }
     .au-page .au-tabs::-webkit-scrollbar {
         display: none;
     }
     .au-page .au-tab {
-        white-space: nowrap;
         flex: none;
-        font-size: 13.5px;
+        padding: 10px 2px 11px;
+        border: 0;
+        border-bottom: 2.5px solid transparent;
+        border-radius: 0;
+        background: transparent;
+        font-size: 13px;
+        font-weight: 600;
+        gap: 5px;
+        white-space: nowrap;
     }
-    .au-page .au-kpis,
-    .au-page .cmp-kpis {
+    .au-page .au-tab > svg {
+        display: none;
+    }
+    .au-page .au-tab.on {
+        color: var(--ac);
+        border-bottom-color: var(--ac);
+        background: transparent;
+    }
+    .au-page .au-tab.on .au-tab-cnt {
+        background: #EDE9FE;
+        color: var(--ac);
+    }
+
+    .au-page .au-kpis {
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 10px !important;
     }
-    .au-page .au-kpi,
-    .au-page .cmp-kpi {
-        padding: 13px 14px !important;
-        border-radius: 14px !important;
+    .au-page .au-kpi {
+        padding: 14px !important;
+        border-radius: 15px !important;
+        gap: 4px !important;
     }
+    .au-page .au-kpi-val {
+        font-size: 24px !important;
+    }
+
+    .au-page .au-card {
+        border-radius: 16px !important;
+        padding: 14px !important;
+        gap: 12px !important;
+    }
+    .au-page .au-card-hd {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .au-page .au-card-hd h2 {
+        font-size: 17px;
+        font-weight: 800;
+    }
+    .au-page .au-card-hd .acp-search {
+        width: 100% !important;
+        height: 40px !important;
+        border-radius: 12px !important;
+    }
+
+    /* Campaigns history rows as crisp cards */
+    .au-page .au-tbl-wrap {
+        overflow-x: visible !important;
+    }
+    .au-page .au-tbl thead {
+        display: none !important;
+    }
+    .au-page .au-tbl,
+    .au-page .au-tbl tbody {
+        display: flex !important;
+        flex-direction: column;
+        gap: 10px;
+        width: 100%;
+    }
+    .au-page .au-tbl tr {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px 6px;
+        padding: 12px !important;
+        border: 1px solid var(--bd) !important;
+        border-radius: 14px !important;
+        background: var(--sf) !important;
+    }
+    .au-page .au-tbl td {
+        padding: 0 !important;
+        border: 0 !important;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+    .au-page .au-tbl td[data-label="Campaign"],
+    .au-page .au-tbl td[data-label="Template"],
+    .au-page .au-tbl td[data-label="Segment"] {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    .au-page .au-tbl td[data-label="Status"] {
+        grid-column: 1 / 3;
+        align-self: center;
+    }
+    .au-page .au-tbl td[data-label="Actions"] {
+        grid-column: 3 / 4;
+        justify-self: end;
+    }
+    .au-page .au-tbl td[data-label="Dispatched"]::before,
+    .au-page .au-tbl td[data-label="Delivered"]::before,
+    .au-page .au-tbl td[data-label="Read"]::before {
+        content: attr(data-label);
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--mu);
+    }
+
+    /* Templates list + preview stack */
     .au-page .tplv-grid {
         grid-template-columns: 1fr !important;
         gap: 12px !important;
     }
-    .au-page .tplv-card,
-    .au-page .trv-card,
-    .au-page .cmp-card {
-        border-radius: 16px !important;
-        overflow: hidden;
+    .au-page .tplv-toolbar {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px !important;
     }
-    .trv-prev-box {
+    .au-page .tplv-toolbar .acp-search {
+        grid-column: 1 / -1;
+        width: 100% !important;
+    }
+    .au-page .tplv-tbl thead {
+        display: none !important;
+    }
+    .au-page .tplv-tbl,
+    .au-page .tplv-tbl tbody {
+        display: flex !important;
+        flex-direction: column;
+        gap: 8px;
+        width: 100%;
+    }
+    .au-page .tplv-tbl tr {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 12px 13px !important;
         border: 1px solid var(--bd) !important;
-        border-radius: 12px !important;
-        padding: 13px 14px !important;
+        border-radius: 13px !important;
+        background: var(--sf) !important;
     }
-    .trv-acts {
+    .au-page .tplv-tbl tr.active {
+        border-color: var(--ac) !important;
+        background: #F5F3FF !important;
+    }
+    .au-page .tplv-tbl td {
+        padding: 0 !important;
+        border: 0 !important;
+    }
+    .au-page .tplv-tbl td:nth-child(2) {
+        display: none;
+    }
+    .au-page .tplv-prev-ft {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .au-page .tplv-prev-ft-r {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+    .au-page .tplv-prev-ft-r .mpd-btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    /* Triggers clean accordion cards */
+    .au-page .trv-tbl thead {
+        display: none !important;
+    }
+    .au-page .trv-tbl,
+    .au-page .trv-tbl tbody {
+        display: flex !important;
+        flex-direction: column;
+        gap: 8px;
+        width: 100%;
+    }
+    .au-page .trv-tbl tbody tr.trv-row {
+        display: grid !important;
+        grid-template-columns: 28px 1fr auto;
+        align-items: center;
+        gap: 6px 8px;
+        padding: 12px 12px !important;
+        border: 1px solid var(--bd) !important;
+        border-radius: 14px !important;
+        background: var(--sf) !important;
+    }
+    .au-page .trv-tbl tbody tr.trv-row td {
+        padding: 0 !important;
+        border: 0 !important;
+        width: auto !important;
+    }
+    .au-page .trv-tbl tbody tr.trv-row td:nth-child(3),
+    .au-page .trv-tbl tbody tr.trv-row td:nth-child(4) {
+        grid-column: 2 / 3;
+        font-size: 12px;
+        color: var(--mu);
+    }
+    .au-page .trv-tbl tbody tr.trv-row td:nth-child(5) {
+        grid-column: 3 / 4;
+        grid-row: 1 / 2;
+        justify-self: end;
+    }
+    .au-page .trv-tbl tbody tr.trv-row td:nth-child(6) {
+        grid-column: 1 / -1;
+        margin-top: 6px;
+    }
+    .au-page .trv-acts {
         display: grid !important;
         grid-template-columns: 1fr 1fr;
         gap: 8px;
         width: 100%;
     }
-    .trv-acts > * {
+    .au-page .trv-act-btn {
         width: 100%;
         justify-content: center;
-        height: 40px;
+        height: 38px;
         border-radius: 10px;
     }
-    .au-page .au-toolbar,
-    .au-page .tplv-toolbar,
-    .au-page .trv-toolbar {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
+    .au-page .trv-prev-row {
+        margin-top: -4px;
+    }
+    .au-page .trv-prev-row td {
+        padding: 0 !important;
+        background: transparent !important;
+    }
+    .au-page .trv-prev-box {
+        border: 1px solid var(--bd) !important;
+        border-radius: 12px !important;
+        padding: 13px 14px !important;
     }
 }
