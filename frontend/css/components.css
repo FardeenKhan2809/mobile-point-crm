@@ -12098,3 +12098,156 @@ td.empty,
         font-weight: 700;
     }
 }
+
+/* Mobile Record Sale 2-Step Wizard */
+.nsf-mob-hdr,
+.nsf-mob-doc-btns,
+.nsf-mob-ft {
+    display: none;
+}
+
+@media (max-width: 680px) {
+    .app:has(.nsf-page) .bn {
+        display: none !important;
+    }
+    .pg.nsf-page {
+        padding: 0 14px calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+        gap: 14px;
+    }
+    .nsf-page .nsf-top,
+    .nsf-page .nsf-footer,
+    .nsf-page .nsf-upz {
+        display: none !important;
+    }
+
+    .nsf-mob-hdr {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin: 0 -14px;
+        padding: 12px 14px 10px;
+        background: var(--sf);
+        position: sticky;
+        top: 0;
+        z-index: 30;
+    }
+    .nsf-mob-hdr-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .nsf-mob-hdr-row h1 {
+        flex: 1;
+        margin: 0;
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--tx);
+    }
+    .nsf-mob-step-lbl {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--mu);
+        white-space: nowrap;
+    }
+    .nsf-mob-prog {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+    .nsf-mob-pseg {
+        height: 4px;
+        border-radius: 99px;
+        background: #E2E8F0;
+        transition: background .2s ease;
+    }
+    .nsf-mob-pseg.on {
+        background: var(--ac);
+    }
+
+    .nsf-page.nsf-step-1 .nsf-s2 {
+        display: none !important;
+    }
+    .nsf-page.nsf-step-2 .nsf-s1 {
+        display: none !important;
+    }
+
+    .nsf-mob-doc-btns {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 6px;
+    }
+    .nsf-mob-doc-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        height: 44px;
+        border-radius: 12px;
+        border: 1px solid #CBD5E1;
+        background: var(--sf);
+        color: var(--tx);
+        font: inherit;
+        font-size: 13.5px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+    .nsf-mob-doc-btn svg {
+        color: var(--ac);
+    }
+
+    .nsf-page.nsf-step-2 .nsf-sched-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding-top: 12px;
+    }
+    .nsf-page.nsf-step-2 .nsf-sched-col {
+        padding: 12px 14px;
+        border: 1px solid var(--bd);
+        border-radius: 12px;
+        background: var(--sf);
+    }
+    .nsf-page.nsf-step-2 .nsf-sched-col + .nsf-sched-col {
+        border-left: 1px solid var(--bd);
+        border-top: 1px solid var(--bd);
+        margin-top: 0;
+        padding-top: 12px;
+        padding-left: 14px;
+    }
+
+    .nsf-page.nsf-step-1 .nsf-mob-ft-1 {
+        display: grid;
+        grid-template-columns: 1fr 1.35fr;
+        gap: 10px;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+        background: rgba(255, 255, 255, .96);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        border-top: 1px solid var(--bd);
+        z-index: 45;
+    }
+    .nsf-page.nsf-step-2 .nsf-mob-ft-2 {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+        background: rgba(255, 255, 255, .96);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        border-top: 1px solid var(--bd);
+        z-index: 45;
+    }
+    .nsf-mob-ft .mpd-btn {
+        height: 46px;
+        border-radius: 12px;
+        justify-content: center;
+        font-size: 14.5px;
+        font-weight: 700;
+    }
+}

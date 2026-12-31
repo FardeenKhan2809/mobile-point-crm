@@ -583,6 +583,47 @@ function act(a, e) {
         case 'sm-mob-date-set':
             SM_DATE = d.v;
             return render(true);
+        case 'nsf-step-next': {
+            const pg = $('#nsf-page');
+            if (!pg) return;
+            const sn = $('#sp_sn');
+            if (sn && !sn.value.trim()) {
+                sn.focus();
+                return toast('Please enter AC serial number', 'er');
+            }
+            pg.classList.remove('nsf-step-1');
+            pg.classList.add('nsf-step-2');
+            const lbl = $('#nsf-mob-step-lbl');
+            if (lbl) lbl.textContent = '2 of 2';
+            const p2 = $('#nsf-p2');
+            if (p2) p2.classList.add('on');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+        }
+        case 'nsf-step-back': {
+            const pg = $('#nsf-page');
+            if (pg && pg.classList.contains('nsf-step-2')) {
+                pg.classList.remove('nsf-step-2');
+                pg.classList.add('nsf-step-1');
+                const lbl = $('#nsf-mob-step-lbl');
+                if (lbl) lbl.textContent = '1 of 2';
+                const p2 = $('#nsf-p2');
+                if (p2) p2.classList.remove('on');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+            return go('sales');
+        }
+        case 'nsf-cam-trigger': {
+            const ci = $('#sale-cam-input');
+            if (ci) ci.click();
+            return;
+        }
+        case 'nsf-up-trigger': {
+            const fi = $('#sale-file-input');
+            if (fi) fi.click();
+            return;
+        }
         case 'sm-mob-filters':
             return openSmMobFilters();
         case 'sm-mf-close':
@@ -1505,7 +1546,7 @@ document.addEventListener('change', e => {
             }
         }
         t.value = '';
-    } else if (t.id === 'sale-file-input' && t.files) {
+    } else if ((t.id === 'sale-file-input' || t.id === 'sale-cam-input') && t.files) {
         const files = [...t.files];
         files.forEach(f => {
             SALE_PENDING_FILES.push(f);

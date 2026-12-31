@@ -149,10 +149,6 @@ function salesPage() {
 
     return `<div class="pg sm-page">
     <div class="sm-mob-hero">
-        <div class="sm-mob-brand">
-            <img src="assets/icon.svg" alt="" width="24" height="24">
-            <b>Mobile Point AC Care</b>
-        </div>
         <div class="sm-mob-title-row">
             <h1>Sales</h1>
             <button type="button" class="mpd-btn mpd-btn-pri sm-mob-rec" data-act="nav" data-p="sales/new">${ic('plus')} Record sale</button>
@@ -390,7 +386,23 @@ function saleFormPage(id) {
     const waSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.01 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29z"/></svg>`;
     const searchLead = `<svg class="nsf-lead-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`;
 
-    return `<div class="pg nsf-page">
+    const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+    const camSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`;
+    const upSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>`;
+
+    return `<div class="pg nsf-page nsf-step-1" id="nsf-page">
+    <div class="nsf-mob-hdr">
+        <div class="nsf-mob-hdr-row">
+            <button type="button" class="sd-mob-icon-btn" data-act="nsf-step-back" aria-label="Back">${backSvg}</button>
+            <h1>${s ? 'Edit AC sale' : 'Record new AC sale'}</h1>
+            <span class="nsf-mob-step-lbl" id="nsf-mob-step-lbl">1 of 2</span>
+        </div>
+        <div class="nsf-mob-prog" aria-hidden="true">
+            <span class="nsf-mob-pseg on" id="nsf-p1"></span>
+            <span class="nsf-mob-pseg" id="nsf-p2"></span>
+        </div>
+    </div>
+
     <div class="nsf-top">
         <nav class="nsf-bc">
             <button type="button" data-act="nav" data-p="sales">Sales</button>
@@ -407,7 +419,7 @@ function saleFormPage(id) {
         <input type="hidden" name="sale_id" value="${s ? esc(s.id) : ''}">
 
         <div class="nsf-grid">
-            <section class="nsf-card">
+            <section class="nsf-card nsf-s1">
                 <div class="nsf-card-hd">
                     <div class="nsf-card-t">${custIcon}<h2>Customer</h2></div>
                     <button type="button" class="nsf-link-btn" data-act="nsf-toggle-cust">${ic('plus')} New customer</button>
@@ -457,7 +469,7 @@ function saleFormPage(id) {
                 </div>
             </section>
 
-            <section class="nsf-card">
+            <section class="nsf-card nsf-s1">
                 <div class="nsf-card-hd">
                     <div class="nsf-card-t">${acIcon}<h2>AC product</h2></div>
                     <button type="button" class="nsf-link-btn" data-act="nsf-toggle-prod">${ic('plus')} New model</button>
@@ -510,7 +522,7 @@ function saleFormPage(id) {
                 </div>
             </section>
 
-            <section class="nsf-card">
+            <section class="nsf-card nsf-s2">
                 <div class="nsf-card-hd">
                     <div class="nsf-card-t">${calIcon}<h2>Purchase &amp; installation</h2></div>
                 </div>
@@ -535,12 +547,18 @@ function saleFormPage(id) {
                 </label>
             </section>
 
-            <section class="nsf-card">
+            <section class="nsf-card nsf-s1">
                 <div class="nsf-card-hd">
                     <div class="nsf-card-t">${clipIcon}<h2>Documents &amp; photos</h2></div>
                     <span class="nsf-opt-lbl">Optional</span>
                 </div>
                 <p class="nsf-desc">Add invoices, warranty cards, installation photos or serial plates.</p>
+
+                <div class="nsf-mob-doc-btns">
+                    <button type="button" class="nsf-mob-doc-btn" data-act="nsf-cam-trigger">${camSvg}<span>Take photo</span></button>
+                    <button type="button" class="nsf-mob-doc-btn" data-act="nsf-up-trigger">${upSvg}<span>Upload files</span></button>
+                    <input type="file" id="sale-cam-input" accept="image/*" capture="environment" style="display:none">
+                </div>
 
                 <div class="nsf-upz" id="sale-upz">
                     <span class="nsf-upz-ico">${cloudUpIcon}</span>
@@ -555,7 +573,7 @@ function saleFormPage(id) {
             </section>
         </div>
 
-        <section class="nsf-sched-card" style="margin-top:18px">
+        <section class="nsf-sched-card nsf-s2" style="margin-top:18px">
             <div class="nsf-sched-hd">
                 <div class="nsf-card-t">${calCheckIcon}<h2>Free service schedule</h2></div>
                 <span class="nsf-sched-sub">Based on purchase date &middot; <span id="sched-purchase-date">${fdt(purchaseDate)}</span></span>
@@ -589,6 +607,14 @@ function saleFormPage(id) {
         <div class="nsf-footer" style="margin-top:18px">
             <button type="button" class="mpd-btn mpd-btn-out" data-act="nav" data-p="sales">Cancel</button>
             <button type="button" class="mpd-btn mpd-btn-pri" data-act="sale-save">${ic('check')} ${s ? 'Save changes' : 'Record sale & schedule services'}</button>
+        </div>
+
+        <div class="nsf-mob-ft nsf-mob-ft-1">
+            <button type="button" class="mpd-btn mpd-btn-out" data-act="nav" data-p="sales">Cancel</button>
+            <button type="button" class="mpd-btn mpd-btn-pri" data-act="nsf-step-next">Continue →</button>
+        </div>
+        <div class="nsf-mob-ft nsf-mob-ft-2">
+            <button type="button" class="mpd-btn mpd-btn-pri" style="width:100%" data-act="sale-save">${ic('check')} ${s ? 'Save changes' : 'Record sale & schedule services'}</button>
         </div>
     </form>
 </div>`;
