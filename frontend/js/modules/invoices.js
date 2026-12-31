@@ -267,11 +267,6 @@ function invoicesListPage() {
             </table>
         </div>
     </div>
-
-    <div class="invd-mob-ft">
-        ${cleanPhone ? `<a class="invd-mob-wa" href="https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener">${waSvg}<span>Share on WhatsApp</span></a>` : ''}
-        <button type="button" class="mpd-btn mpd-btn-pri" onclick="window.print()">${dlSvg} Download PDF</button>
-    </div>
 </div>`;
 }
 
@@ -435,6 +430,11 @@ function invPage(id) {
 
             <div class="invd-print-hint">${infoSvg}<span>Only the document on the left will print.</span></div>
         </aside>
+    </div>
+
+    <div class="invd-mob-ft">
+        ${cleanPhone ? `<a class="invd-mob-wa" href="https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener">${waSvg}<span>Share on WhatsApp</span></a>` : ''}
+        <button type="button" class="mpd-btn mpd-btn-pri" onclick="window.print()">${dlSvg} Download PDF</button>
     </div>
 </div>`;
 }
