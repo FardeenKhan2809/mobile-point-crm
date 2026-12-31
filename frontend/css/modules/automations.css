@@ -2463,25 +2463,30 @@
 
     .au-page .au-card {
         border-radius: 16px !important;
-        padding: 14px !important;
-        gap: 12px !important;
+        padding: 13px !important;
+        gap: 10px !important;
     }
     .au-page .au-card-hd {
-        display: flex;
+        display: flex !important;
         align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
         gap: 8px;
+        margin: 0 !important;
+        padding: 0 0 10px !important;
+        border-bottom: 1px solid var(--bd) !important;
+        width: 100%;
+        box-sizing: border-box;
     }
     .au-page .au-card-hd .mpd-btn {
-        height: 34px !important;
-        padding: 0 12px !important;
+        height: 32px !important;
+        padding: 0 11px !important;
         font-size: 12.5px !important;
         white-space: nowrap;
         flex: none;
     }
     .au-page .au-card-hd h2 {
-        font-size: 16.5px;
+        font-size: 15.5px;
         font-weight: 800;
         white-space: nowrap;
     }
@@ -2508,8 +2513,8 @@
     .au-page .au-tbl tr {
         display: grid !important;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 8px 6px;
-        padding: 13px !important;
+        gap: 6px;
+        padding: 12px !important;
         border: 1px solid var(--bd) !important;
         border-radius: 14px !important;
         background: var(--sf) !important;
@@ -2543,15 +2548,36 @@
         white-space: normal !important;
         word-break: break-word;
         text-align: left;
+        font-size: 11.5px;
+        padding: 3px 8px;
     }
     .au-page .au-tbl td[data-label="Status"] {
-        grid-column: 1 / 3;
+        grid-column: 1 / 2;
         align-self: center;
         flex-direction: row;
+        padding-top: 6px !important;
     }
     .au-page .au-tbl td[data-label="Actions"] {
-        grid-column: 3 / 4;
+        grid-column: 2 / 4;
         justify-self: end;
+        align-self: center;
+        flex-direction: row;
+        padding-top: 6px !important;
+    }
+    .au-page .au-acts {
+        display: flex !important;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: nowrap;
+    }
+    .au-page .au-prev-btn {
+        height: 32px;
+        padding: 0 10px;
+        font-size: 12px;
+    }
+    .au-page .au-del-btn {
+        width: 32px;
+        height: 32px;
     }
     .au-page .au-tbl td[data-label="Dispatched"],
     .au-page .au-tbl td[data-label="Delivered"],
