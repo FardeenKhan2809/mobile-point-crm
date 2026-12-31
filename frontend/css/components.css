@@ -4580,7 +4580,7 @@
         display: none !important;
     }
     .pg.mpd-page {
-        padding: 0 14px 28px !important;
+        padding: 0 14px calc(108px + env(safe-area-inset-bottom, 0px)) !important;
         gap: 16px;
     }
     .mpd-hd,
