@@ -13563,3 +13563,153 @@ td.empty,
         color: #16A34A;
     }
 }
+
+/* Mobile Service Calendar */
+.sc-mob-bar {
+    display: none;
+}
+
+@media (max-width: 680px) {
+    .pg.sc-page {
+        padding: 0 14px calc(94px + env(safe-area-inset-bottom, 0px)) !important;
+        gap: 12px;
+    }
+    .sc-page > .ntp-hd .ntp-hd-left,
+    .sc-page > .ntp-hd .mpd-btn {
+        display: none !important;
+    }
+    .sc-page > .ntp-hd {
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+    .sc-mob-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin: 0 -14px;
+        padding: 12px 14px 10px;
+        background: var(--sf);
+        border-bottom: 1px solid var(--bd);
+        position: sticky;
+        top: 0;
+        z-index: 30;
+    }
+    .sc-mob-bar-l {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .sc-mob-bar h1 {
+        margin: 0;
+        font-size: 19px;
+        font-weight: 800;
+        color: var(--tx);
+    }
+    .sc-mob-rec {
+        height: 36px;
+        padding: 0 13px;
+        font-size: 13px;
+        font-weight: 700;
+        border-radius: 10px;
+        white-space: nowrap;
+    }
+    .sc-page .sc-hd-right,
+    .sc-page .sc-search {
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+    .sc-page .sc-search {
+        height: 42px;
+        border-radius: 12px;
+    }
+
+    .sc-page .sc-toolbar {
+        flex-direction: column-reverse !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+    }
+    .sc-page .sc-ctrl-right {
+        display: flex !important;
+        flex-direction: column-reverse !important;
+        gap: 8px !important;
+        width: 100% !important;
+    }
+    .sc-page .sc-seg {
+        display: grid !important;
+        grid-template-columns: repeat(4, 1fr) !important;
+        width: 100% !important;
+        padding: 4px !important;
+        border-radius: 12px !important;
+        background: var(--sf) !important;
+        border: 1px solid var(--bd) !important;
+    }
+    .sc-page .sc-seg button {
+        height: 34px !important;
+        border-radius: 9px !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+    }
+    .sc-page .sc-seg button.on {
+        background: var(--ac) !important;
+        color: #fff !important;
+    }
+    .sc-page .sc-nav-grp {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        width: 100% !important;
+        padding: 6px 8px !important;
+        border-radius: 12px !important;
+        background: var(--sf) !important;
+        border: 1px solid var(--bd) !important;
+        gap: 6px !important;
+    }
+    .sc-page .sc-period-title {
+        font-size: 14.5px !important;
+        font-weight: 800 !important;
+        text-align: center;
+        flex: 1;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .sc-page .sc-ev-cnt {
+        display: none !important;
+    }
+    .sc-page .sc-today-btn {
+        height: 30px !important;
+        padding: 0 10px !important;
+        font-size: 12px !important;
+        border-radius: 8px !important;
+    }
+
+    .sc-page .sc-layout {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+    .sc-page .sc-main-card {
+        border-radius: 16px !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+    .sc-page .sc-side {
+        gap: 12px !important;
+    }
+    .sc-page .sc-side-card {
+        border-radius: 16px !important;
+        padding: 15px !important;
+    }
+    .sc-page .sc-ov-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 8px !important;
+    }
+    .sc-page .sc-ov-item {
+        padding: 10px 6px !important;
+        border-radius: 12px !important;
+    }
+    .sc-page .sc-ov-item b {
+        font-size: 20px !important;
+    }
+}

@@ -267,7 +267,17 @@ function calendar() {
         </div>`;
     }
 
+    const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+
     return `<div class="pg sc-page">
+    <div class="sc-mob-bar">
+        <div class="sc-mob-bar-l">
+            <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="overview" aria-label="Back">${backSvg}</button>
+            <h1>Service calendar</h1>
+        </div>
+        <button type="button" class="mpd-btn mpd-btn-pri sc-mob-rec" data-act="nav" data-p="sales/new">${ic('plus')} Record sale</button>
+    </div>
+
     <div class="ntp-hd">
         <div class="ntp-hd-left">
             <span class="ntp-hd-ico">${ic('cal')}</span>
