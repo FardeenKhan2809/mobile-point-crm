@@ -14874,6 +14874,8 @@ td.empty,
     .upm-page .upm-tbl tbody {
         display: block;
         width: 100%;
+        min-width: 0 !important;
+        max-width: 100%;
     }
     .upm-page .upm-tbl tbody {
         display: flex;
@@ -14881,33 +14883,46 @@ td.empty,
         gap: 10px;
     }
     .upm-page .upm-tbl tr[data-mod-search] {
-        display: flex;
-        flex-wrap: wrap;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-areas:
+            "mod mod en"
+            "c1 c2 c3";
         align-items: center;
+        column-gap: 0;
+        row-gap: 0;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
         background: var(--sf, #fff);
         border: 1px solid var(--bd, #e2e8f0);
         border-radius: 14px;
         padding: 12px 14px;
-        gap: 0;
+        overflow: hidden;
     }
-    .upm-page .upm-tbl td {
+    .upm-page .upm-tbl td,
+    .upm-page .upm-tbl td.c {
+        width: auto !important;
+        min-width: 0 !important;
         border: 0 !important;
         padding: 0 !important;
         background: transparent !important;
         text-align: left !important;
     }
     .upm-page .upm-tbl td.upm-td-mod {
-        flex: 1;
+        grid-area: mod;
         min-width: 0;
     }
     .upm-page .upm-mod-cell {
         gap: 10px;
+        min-width: 0;
     }
     .upm-page .upm-mod-ico {
         width: 28px;
         height: 28px;
         background: transparent;
         color: var(--ac, #4f46e5);
+        flex-shrink: 0;
     }
     .upm-page .upm-mod-ico svg {
         width: 20px;
@@ -14917,20 +14932,24 @@ td.empty,
         font-size: 14.5px;
         font-weight: 700;
         color: var(--tx, #0f172a);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
     .upm-page .upm-tbl td.upm-td-en {
+        grid-area: en;
+        justify-self: end;
         display: inline-flex;
         align-items: center;
-        gap: 8px;
-        margin-left: auto;
+        gap: 6px;
         flex-shrink: 0;
     }
     .upm-mob-chev {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 26px;
-        height: 26px;
+        width: 24px;
+        height: 24px;
         border: 0;
         background: transparent;
         color: var(--tx, #334155);
@@ -14947,11 +14966,13 @@ td.empty,
         transform: rotate(0deg);
     }
     .upm-page .upm-tbl td.upm-td-chk {
-        margin-top: 12px;
-        margin-right: 22px;
+        margin-top: 10px;
         padding-top: 10px !important;
-        border-top: 1px solid rgba(15, 23, 42, .05) !important;
+        border-top: 1px solid rgba(15, 23, 42, .06) !important;
     }
+    .upm-page .upm-tbl td.upm-td-chk:nth-of-type(3) { grid-area: c1; }
+    .upm-page .upm-tbl td.upm-td-chk:nth-of-type(4) { grid-area: c2; }
+    .upm-page .upm-tbl td.upm-td-chk:nth-of-type(5) { grid-area: c3; }
     .upm-page .upm-tbl td.upm-td-na,
     .upm-page .upm-tbl tr.upm-mob-collapsed td.upm-td-chk {
         display: none !important;
@@ -14959,8 +14980,9 @@ td.empty,
     .upm-page .upm-chk {
         display: inline-flex;
         align-items: center;
-        gap: 8px;
+        gap: 7px;
         cursor: pointer;
+        white-space: nowrap;
     }
     .upm-mob-chk-lbl {
         display: inline;
@@ -14968,26 +14990,6 @@ td.empty,
         font-weight: 500;
         color: var(--tx, #1e293b);
     }
-    /* Make row 2 start on a new line cleanly */
-    .upm-page .upm-tbl tr[data-mod-search] td.upm-td-en::after {
-        content: "";
-    }
-    .upm-page .upm-tbl tr[data-mod-search] td.upm-td-chk:nth-of-type(3) {
-        flex-basis: auto;
-    }
-    .upm-page .upm-tbl tr[data-mod-search] {
-        display: grid;
-        grid-template-columns: auto auto 1fr;
-        grid-template-areas:
-            "mod mod en"
-            "c1 c2 c3";
-        align-items: center;
-    }
-    .upm-page .upm-tbl td.upm-td-mod { grid-area: mod; }
-    .upm-page .upm-tbl td.upm-td-en { grid-area: en; justify-self: end; }
-    .upm-page .upm-tbl td.upm-td-chk:nth-of-type(3) { grid-area: c1; }
-    .upm-page .upm-tbl td.upm-td-chk:nth-of-type(4) { grid-area: c2; }
-    .upm-page .upm-tbl td.upm-td-chk:nth-of-type(5) { grid-area: c3; }
 
     /* Sticky bottom Save bar */
     .upm-mob-ft {
