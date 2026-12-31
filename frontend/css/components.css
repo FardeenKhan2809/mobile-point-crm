@@ -4579,9 +4579,6 @@
     .app .top {
         display: none !important;
     }
-    .pg:not(.mpd-page) {
-        padding-top: calc(20px + env(safe-area-inset-top, 0px)) !important;
-    }
     .pg.mpd-page {
         padding: 0 14px 28px !important;
         gap: 16px;
@@ -15081,14 +15078,20 @@ td.empty,
     .stg-page .stg-grid {
         display: flex;
         flex-direction: column;
+        align-items: stretch;
+        width: 100%;
         gap: 14px;
     }
     .stg-page .stg-right {
         display: flex;
         flex-direction: column;
+        align-items: stretch;
+        width: 100%;
         gap: 14px;
     }
     .stg-page .stg-card {
+        width: 100%;
+        box-sizing: border-box;
         background: var(--sf, #fff);
         border: 1px solid var(--bd, #e2e8f0);
         border-radius: 16px;
@@ -15183,7 +15186,7 @@ td.empty,
         background: var(--sf, #fff);
     }
     .stg-page .stg-field textarea {
-        min-height: 76px;
+        min-height: 96px;
         line-height: 1.45;
         resize: vertical;
     }
@@ -15341,10 +15344,18 @@ td.empty,
     }
     .stg-mob-ft .mpd-btn {
         flex: 1;
+        display: inline-flex;
+        align-items: center;
         justify-content: center;
+        gap: 7px;
         height: 44px;
         border-radius: 12px;
         font-size: 14px;
         font-weight: 700;
+    }
+    .stg-mob-ft .mpd-btn svg {
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
     }
 }
