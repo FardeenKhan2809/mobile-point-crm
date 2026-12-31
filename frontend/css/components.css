@@ -11666,16 +11666,16 @@ td.empty,
 }
 
 @media (max-width: 680px) {
-    .pg.sm-page {
+    .pg.sm-page:has(.sm-mob-hero) {
         padding: 0 14px calc(94px + env(safe-area-inset-bottom, 0px)) !important;
         gap: 14px;
     }
-    .sm-page > .ntp-hd,
-    .sm-page .sm-toolbar,
-    .sm-page .sm-tbl-wrap {
+    .sm-page:has(.sm-mob-hero) > .ntp-hd,
+    .sm-page:has(.sm-mob-hero) .sm-toolbar,
+    .sm-page:has(.sm-mob-hero) .sm-tbl-wrap {
         display: none !important;
     }
-    .sm-page .acp-card {
+    .sm-page:has(.sm-mob-hero) .acp-card {
         background: transparent;
         border: 0;
         box-shadow: none;
@@ -12107,16 +12107,16 @@ td.empty,
 }
 
 @media (max-width: 680px) {
-    .app:has(.nsf-page) .bn {
+    .app:has(#nsf-page) .bn {
         display: none !important;
     }
-    .pg.nsf-page {
+    .pg#nsf-page {
         padding: 0 14px calc(92px + env(safe-area-inset-bottom, 0px)) !important;
         gap: 14px;
     }
-    .nsf-page .nsf-top,
-    .nsf-page .nsf-footer,
-    .nsf-page .nsf-upz {
+    #nsf-page .nsf-top,
+    #nsf-page .nsf-footer,
+    #nsf-page .nsf-upz {
         display: none !important;
     }
 
@@ -12249,5 +12249,180 @@ td.empty,
         justify-content: center;
         font-size: 14.5px;
         font-weight: 700;
+    }
+}
+
+/* Unified Mobile Polish for All Listing Pages, Detail Pages & Forms */
+@media (max-width: 680px) {
+    /* Listing headers (Customers, AC Products, Invoices, Notifications, Reports, Settings, Users) */
+    .acp-page .ntp-hd,
+    .sm-page:not(:has(.sm-mob-hero)) .ntp-hd,
+    .ntp-page .ntp-hd,
+    .rp-page .ntp-hd,
+    .stg-page .ntp-hd,
+    .upm-page .ntp-hd,
+    .au-page .ntp-hd {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+    .acp-page .ntp-hd h1,
+    .sm-page:not(:has(.sm-mob-hero)) .ntp-hd h1,
+    .ntp-page .ntp-hd h1,
+    .rp-page .ntp-hd h1,
+    .stg-page .ntp-hd h1,
+    .upm-page .ntp-hd h1,
+    .au-page .ntp-hd h1 {
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+    }
+    .sm-hd-acts,
+    .ntp-hd-acts,
+    .acp-hd-acts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        width: 100%;
+    }
+    .sm-hd-acts .mpd-btn,
+    .ntp-hd-acts .mpd-btn,
+    .acp-hd-acts .mpd-btn {
+        flex: 1 1 auto;
+        justify-content: center;
+        height: 42px;
+        border-radius: 11px;
+        font-size: 13.5px;
+        font-weight: 700;
+    }
+
+    /* Compact 2-column KPIs across listing pages */
+    .acp-kpis,
+    .rp-kpis,
+    .ntp-kpis,
+    .sm-page:not(:has(.sm-mob-hero)) .sm-kpis {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+    }
+    .acp-kpi,
+    .rp-kpi,
+    .sm-page:not(:has(.sm-mob-hero)) .sm-kpi {
+        padding: 13px 14px !important;
+        border-radius: 14px !important;
+    }
+
+    /* Clean toolbars & search inputs */
+    .acp-toolbar,
+    .sm-page:not(:has(.sm-mob-hero)) .sm-toolbar {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+    }
+    .acp-search,
+    .sm-search {
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 44px;
+        border-radius: 12px;
+    }
+    .sm-filters-right,
+    .acp-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        width: 100%;
+    }
+    .sm-filters-right > *,
+    .acp-filters > * {
+        flex: 1 1 calc(50% - 4px);
+        min-width: 130px;
+    }
+
+    /* Clean responsive cards for Customers, Products, Invoices & Users tables */
+    .acp-page .acp-card,
+    .sm-page:not(:has(.sm-mob-hero)) .acp-card {
+        border-radius: 16px;
+        padding: 14px;
+        gap: 12px;
+    }
+    .acp-tbl-wrap,
+    .sm-page:not(:has(.sm-mob-hero)) .sm-tbl-wrap {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        margin: 0 -4px;
+        padding: 0 4px;
+    }
+
+    /* Touch-friendly forms (Customer, Product, Automations — excludes #nsf-page wizard) */
+    .nsf-page:not(#nsf-page) {
+        padding: 18px 14px calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+        gap: 14px;
+    }
+    .nsf-page:not(#nsf-page) .nsf-title-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+    .nsf-page:not(#nsf-page) .nsf-title-row h1 {
+        font-size: 23px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+    }
+    .nsf-page:not(#nsf-page) .nsf-grid {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+    .nsf-page:not(#nsf-page) .nsf-card {
+        padding: 16px !important;
+        border-radius: 14px !important;
+    }
+    .nsf-page .nsf-field input,
+    .nsf-page .nsf-field select,
+    .nsf-page .nsf-field textarea {
+        font-size: 16px !important;
+        border-radius: 11px !important;
+    }
+    .nsf-page .nsf-field input,
+    .nsf-page .nsf-field select {
+        min-height: 44px;
+    }
+    .nsf-page:not(#nsf-page) .nsf-footer {
+        display: grid !important;
+        grid-template-columns: 1fr 1.4fr;
+        gap: 10px;
+        padding: 12px 14px !important;
+        border-radius: 14px !important;
+    }
+    .nsf-page:not(#nsf-page) .nsf-footer .mpd-btn {
+        width: 100%;
+        height: 44px;
+        justify-content: center;
+        border-radius: 11px;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    /* Detail pages (Customer detail, Product detail, Invoice detail) */
+    .cd-page .cd-hd,
+    .pd-page .cd-hd,
+    .invd-page .invd-top {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+    .cd-page .cd-hd-acts,
+    .pd-page .cd-hd-acts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        width: 100%;
+    }
+    .cd-page .cd-hd-acts > *,
+    .pd-page .cd-hd-acts > * {
+        flex: 1 1 auto;
+        justify-content: center;
+        height: 42px;
+        border-radius: 11px;
     }
 }
