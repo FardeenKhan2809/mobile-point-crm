@@ -78,8 +78,15 @@ function settings() {
     const pinSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`;
     const calSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`;
     const checkSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
+    const backSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`;
+    const waSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><path d="M9.5 9.5c.3 1.7 1.3 3.2 2.8 4.2.5.3 1.1.4 1.6.1l.8-.5c.3-.2.7-.2 1 0l1.1.7c.3.2.4.6.2 1l-.4.7c-.3.5-.9.8-1.5.7-2.6-.3-5.2-1.8-6.9-4.1-1-1.3-1.6-2.9-1.6-4.5 0-.6.3-1.1.8-1.4l.7-.4c.4-.2.8-.1 1 .2l.7 1.1c.2.3.2.7 0 1l-.5.7c-.1.2-.1.4-.1.5z" fill="#16a34a" stroke="none"/></svg>`;
 
     return `<div class="pg stg-page">
+    <div class="stg-mob-bar">
+        <button type="button" class="stg-mob-back" data-act="nav" data-p="overview" aria-label="Back">${backSvg}</button>
+        <h1>Settings</h1>
+    </div>
+
     <div class="stg-hd">
         <div class="stg-hd-left">
             <span class="stg-hd-ico">${gearSvg}</span>
@@ -168,9 +175,12 @@ function settings() {
                             </label>
                         </div>
                         <div class="stg-rem-row">
-                            <div>
-                                <div class="stg-rem-title">WhatsApp reminder</div>
-                                <div class="stg-rem-sub">Before each service due date</div>
+                            <div class="stg-rem-wa-l">
+                                <span class="stg-wa-ico" aria-hidden="true">${waSvg}</span>
+                                <div>
+                                    <div class="stg-rem-title">WhatsApp reminder</div>
+                                    <div class="stg-rem-sub">Before each service due date</div>
+                                </div>
                             </div>
                             <label class="stg-days-box">
                                 <input name="leadDays" type="number" min="0" value="${S.set.leadDays || 14}">
@@ -180,6 +190,10 @@ function settings() {
                     </div>
                 </section>
             </div>
+        </div>
+        <div class="stg-mob-ft">
+            <button type="button" class="mpd-btn mpd-btn-out" data-act="settings-cancel">Cancel</button>
+            <button type="button" class="mpd-btn mpd-btn-pri" data-act="settings-save">${checkSvg} Save changes</button>
         </div>
     </form>
 </div>`;
