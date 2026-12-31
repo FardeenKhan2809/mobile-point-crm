@@ -2473,10 +2473,16 @@
         flex-wrap: wrap;
         gap: 8px;
         margin: 0 !important;
-        padding: 0 0 10px !important;
-        border-bottom: 1px solid var(--bd) !important;
+        padding: 0 0 2px !important;
+        border-bottom: 0 !important;
         width: 100%;
         box-sizing: border-box;
+    }
+    .au-page .au-tbl-wrap,
+    .au-page .trv-tbl,
+    .au-page .au-tbl {
+        border-top: 0 !important;
+        margin-top: 0 !important;
     }
     .au-page .au-card-hd .mpd-btn {
         height: 32px !important;
@@ -2553,13 +2559,14 @@
     }
     .au-page .au-tbl td[data-label="Status"] {
         grid-column: 1 / 2;
+        justify-self: start;
         align-self: center;
         flex-direction: row;
         padding-top: 6px !important;
     }
     .au-page .au-tbl td[data-label="Actions"] {
         grid-column: 2 / 4;
-        justify-self: end;
+        justify-self: end !important;
         align-self: center;
         flex-direction: row;
         padding-top: 6px !important;
