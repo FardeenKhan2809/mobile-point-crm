@@ -39,7 +39,19 @@ function customersListPage() {
         { id: 'inactive', label: 'Inactive', cnt: inactiveCount }
     ];
 
-    return `<div class="pg acp-page">
+    const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+
+    return `<div class="pg acp-page cul-list-page">
+    <div class="cul-mob-bar">
+        <div class="cul-mob-bar-l">
+            <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="overview" aria-label="Back">${backSvg}</button>
+            <h1>Customers</h1>
+        </div>
+        <button type="button" class="mpd-btn mpd-btn-pri cul-mob-add" data-act="nav" data-p="customers/new">${ic('plus')} Add customer</button>
+    </div>
+
+    <div class="cul-mob-sub">${allCusts.length} ${allCusts.length === 1 ? 'customer' : 'customers'} &bull; ${totalAcUnits} AC ${totalAcUnits === 1 ? 'unit' : 'units'}</div>
+
     <div class="ntp-hd">
         <div class="ntp-hd-left">
             <span class="ntp-hd-ico">${ic('users')}</span>
@@ -69,6 +81,37 @@ function customersListPage() {
                     ${localities.map(l => `<option value="${esc(l)}"${CUL_LOC === l ? ' selected' : ''}>${esc(l)}</option>`).join('')}
                 </select>
             </div>
+        </div>
+
+        <div class="cul-mob-list">
+            ${rows.map((c, idx) => {
+                const unitCount = (S.sales || []).filter(s => s.cid === c.id).length;
+                const isActive = c.active !== false;
+                const locLine = [c.locality, c.pincode].filter(Boolean).join(' • ');
+                return `<button type="button" class="cul-mob-card" data-act="nav" data-p="customers/${c.id}">
+                    <div class="cul-mob-top">
+                        <span class="cul-av cul-av-${idx % 6}">${esc(ini(c.name))}</span>
+                        <div class="cul-mob-main">
+                            <div class="cul-mob-r1">
+                                <b>${esc(c.name)}</b>
+                                <span class="cul-status ${isActive ? 'on' : 'off'}"><i></i>${isActive ? 'Active' : 'Inactive'}</span>
+                                <span class="cul-mob-chev" aria-hidden="true">${chevRight}</span>
+                            </div>
+                            <div class="cul-mob-r2">
+                                <div class="cul-phones">
+                                    <span class="cul-phone-line wa">${waSvg}<span>${esc(c.phone || '—')}</span></span>
+                                    ${c.altPhone ? `<span class="cul-phone-line alt">${phoneSvg}<span>${esc(c.altPhone)}</span></span>` : ''}
+                                </div>
+                                <span class="cul-mob-units">${unitCount} AC ${unitCount === 1 ? 'unit' : 'units'}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="cul-mob-addr">
+                        ${c.address ? `<span>${esc(c.address)}</span>` : ''}
+                        ${locLine ? `<b>${esc(locLine)}</b>` : ''}
+                    </div>
+                </button>`;
+            }).join('') || `<div class="empty" style="padding:36px 16px">No customers matching these filters.</div>`}
         </div>
 
         <div class="cul-tbl-wrap">
@@ -153,7 +196,14 @@ function custPage(id) {
 
     const locLine = [c.locality, 'Vadodara', c.pincode].filter(Boolean).join(', ');
 
+    const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+
     return `<div class="pg cd-page">
+    <div class="cd-mob-bar">
+        <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="customers" aria-label="Back">${backSvg}</button>
+        <h1>Customer details</h1>
+    </div>
+
     <div class="nsf-top">
         <nav class="nsf-bc">
             <button type="button" data-act="nav" data-p="customers">Customers</button>
@@ -172,6 +222,11 @@ function custPage(id) {
                 <button type="button" class="mpd-btn mpd-btn-pri" data-act="nav" data-p="sales/new">${ic('plus')} New sale</button>
             </div>
         </div>
+    </div>
+
+    <div class="cd-mob-ft">
+        <button type="button" class="mpd-btn mpd-btn-out" data-act="nav" data-p="customers/edit/${id}">${editSvg} Edit customer</button>
+        <button type="button" class="mpd-btn mpd-btn-pri" data-act="nav" data-p="sales/new">${ic('plus')} New sale</button>
     </div>
 
     <div class="cd-grid">
@@ -293,7 +348,14 @@ function custFormPage(id) {
     const phoneSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
     const userPlusSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-3.5 3.1-6 7-6s7 2.5 7 6M19 8v6M16 11h6"/></svg>`;
 
-    return `<div class="pg nsf-page">
+    const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+
+    return `<div class="pg nsf-page ncf-page">
+    <div class="ncf-mob-bar">
+        <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="customers" aria-label="Back">${backSvg}</button>
+        <h1>${c ? 'Edit customer' : 'Add customer'}</h1>
+    </div>
+
     <div class="nsf-top">
         <nav class="nsf-bc">
             <button type="button" data-act="nav" data-p="customers">Customers</button>
