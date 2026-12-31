@@ -96,7 +96,147 @@ function reports() {
         return esc(fd(dt));
     };
 
+    const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+    const chevD = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
+    const mobTab = window.RP_MOB_TAB || 'overview';
+    const mobOpen = window.RP_MOB_OPEN === undefined ? (auditRows[0] ? auditRows[0].id : '') : window.RP_MOB_OPEN;
+    const rangeLbl = (rangeTabs.find(t => t.id === REP_RANGE) || rangeTabs[0]).label;
+
+    const mobAuditStatus = (s) => {
+        const isInst = s.installDate && s.installDate <= t0;
+        if (!isInst) return { lbl: 'Pending', cls: 'ac' };
+        const d1 = s.srv1Status !== 'Completed' && s.srv1Date ? mpdDaysDiff(s.srv1Date) : 9999;
+        const d2 = s.srv2Status !== 'Completed' && s.srv2Date ? mpdDaysDiff(s.srv2Date) : 9999;
+        const mn = Math.min(d1, d2);
+        if (mn < 0) return { lbl: 'Overdue', cls: 'er' };
+        if (mn <= 30) return { lbl: 'Due soon', cls: 'wa' };
+        return null;
+    };
+
     return `<div class="pg rp-page">
+    <div class="rp-mob-bar">
+        <div class="rp-mob-bar-l">
+            <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="overview" aria-label="Back">${backSvg}</button>
+            <h1>Reports &amp; analytics</h1>
+        </div>
+        <button type="button" class="rp-mob-dl-ico" data-act="export" aria-label="Export JSON">${dlSvg}</button>
+    </div>
+
+    <div class="rp-mob-wrap">
+        <div class="rp-mob-tools">
+            <div class="act-date-wrap rp-mob-range">
+                <span class="act-date-ico">${calSvg}</span>
+                <select aria-label="Report date range" onchange="REP_RANGE=this.value;render(true)">
+                    ${rangeTabs.map(t => `<option value="${t.id}"${REP_RANGE === t.id ? ' selected' : ''}>${esc(t.label)}</option>`).join('')}
+                </select>
+            </div>
+            <button type="button" class="rp-mob-exp-lnk" data-act="export">Export JSON</button>
+        </div>
+
+        <div class="rp-mob-tabs" role="tablist">
+            ${[['overview', 'Overview'], ['breakdown', 'Breakdown'], ['audit', 'Audit']].map(([id, lbl]) =>
+                `<button type="button" class="${mobTab === id ? 'on' : ''}" onclick="window.RP_MOB_TAB='${id}';render(true)">${lbl}</button>`
+            ).join('')}
+        </div>
+
+        ${mobTab === 'overview' ? `
+            <div class="rp-mob-kpis">
+                <div class="rp-mob-kpi" data-act="nav" data-p="sales">
+                    <span class="sm-kpi-ico indigo">${acSvg}</span>
+                    <div><small>Units sold</small><b>${totalSales}</b></div>
+                </div>
+                <div class="rp-mob-kpi" data-act="nav" data-p="customers">
+                    <span class="sm-kpi-ico green">${ic('users')}</span>
+                    <div><small>Active customers</small><b>${totalCust}</b></div>
+                </div>
+                <div class="rp-mob-kpi" data-act="nav" data-p="calendar">
+                    <span class="sm-kpi-ico rp-kpi-ico-blue">${ic('wrench')}</span>
+                    <div><small>Free services done</small><b>${totalSrvDone} of ${totalSrvAll}</b></div>
+                </div>
+                <div class="rp-mob-kpi" data-act="nav" data-p="calendar">
+                    <span class="sm-kpi-ico amber">${calSvg}</span>
+                    <div><small>Due in 30 days</small><b>${due30}</b></div>
+                </div>
+            </div>
+            <section class="rp-card rp-mob-card">
+                <div class="rp-card-hd"><h2>Monthly AC sales</h2><span class="mu" style="font-size:12.5px;font-weight:600">${new Date().getFullYear()}</span></div>
+                ${mpdBarChart(trendItems, { showValues: true })}
+            </section>
+            <section class="rp-card rp-mob-card">
+                <div class="rp-card-hd">
+                    <h2>Free service milestones</h2>
+                    <span class="rp-pct-pill">${srvPct}% complete</span>
+                </div>
+                <table class="rp-ms-tbl">
+                    <thead><tr><th>Service</th><th class="num">Done</th><th class="num">Upcoming</th></tr></thead>
+                    <tbody>
+                        <tr><td>First &bull; 3–5 months</td><td class="num"><b>${srv1Done}</b></td><td class="num"><b>${srv1Upcoming}</b></td></tr>
+                        <tr><td>Second &bull; Before 11 months</td><td class="num"><b>${srv2Done}</b></td><td class="num"><b>${srv2Upcoming}</b></td></tr>
+                    </tbody>
+                </table>
+                ${nextDue ? `<div class="rp-next-due">${calSvg}<span><b>Next due</b> &bull; ${esc(nextDue.custName)} &bull; ${esc(fdt(nextDue.date))}</span></div>` : ''}
+            </section>
+        ` : mobTab === 'breakdown' ? `
+            <section class="rp-card rp-mob-card">
+                <div class="rp-card-hd"><h2>Sales by brand</h2></div>
+                ${mpdDonut(brandItems, totalSales)}
+            </section>
+            <section class="rp-card rp-mob-card">
+                <div class="rp-card-hd"><h2>Sales by locality</h2></div>
+                <div class="rp-loc-list">
+                    ${locItems.map(([loc, cnt]) => {
+                        const pct = Math.max(8, Math.round((cnt / maxLoc) * 100));
+                        return `<div class="rp-loc-row">
+                            <span class="rp-loc-name">${esc(loc)}</span>
+                            <div class="rp-loc-track"><div class="rp-loc-fill" style="width:${pct}%"></div></div>
+                            <span class="rp-loc-val">${cnt} ${cnt === 1 ? 'unit' : 'units'}</span>
+                        </div>`;
+                    }).join('') || '<div class="empty">No locality data in this range</div>'}
+                </div>
+            </section>
+        ` : `
+            <section class="rp-card rp-mob-card">
+                <div class="rp-card-hd">
+                    <h2>Sales &amp; service audit</h2>
+                    <span class="rp-pct-pill">${auditRows.length}</span>
+                </div>
+                <div class="acp-search" style="height:40px;width:100%;border-radius:11px;margin-bottom:4px">
+                    ${ic('search')}
+                    <input id="rp-mob-audit-q" type="text" placeholder="Search records" value="${esc(RP_AUDIT_Q)}" oninput="RP_AUDIT_Q=this.value;const pos=this.selectionStart;render(true);const n=document.getElementById('rp-mob-audit-q');if(n){n.focus();n.setSelectionRange(pos,pos);}">
+                </div>
+                <div class="rp-mob-aud-list">
+                    ${auditRows.map(s => {
+                        const isOpen = mobOpen === s.id;
+                        const st = mobAuditStatus(s);
+                        const isInst = s.installDate && s.installDate <= t0;
+                        return `<div class="rp-aud-item${isOpen ? ' open' : ''}">
+                            <button type="button" class="rp-aud-hd" onclick="window.RP_MOB_OPEN='${isOpen ? '' : esc(s.id)}';render(true)">
+                                <div class="rp-aud-hl">
+                                    <div class="rp-aud-r1">
+                                        <b>${esc(s.custName)}</b>
+                                        ${st ? `<span class="scm-pill ${st.cls}">${st.lbl}</span>` : ''}
+                                    </div>
+                                    <span class="rp-aud-sub">${esc(s.id)} &bull; ${esc(isOpen ? fdt(s.date) : fd(s.date))}</span>
+                                </div>
+                                <span class="rp-aud-chev" aria-hidden="true">${chevD}</span>
+                            </button>
+                            ${isOpen ? `<div class="rp-aud-body">
+                                <span class="rp-aud-ph">${esc(s.custPhone || '—')}${s.custLocality ? ' &bull; ' + esc(s.custLocality) : ''}</span>
+                                <div class="rp-aud-mod"><b>${esc(s.brand)} ${esc(s.model)}</b><span>${esc(s.sn || '—')}</span></div>
+                                <dl class="rp-aud-kv">
+                                    <div><dt>Installed</dt><dd>${s.installDate ? esc(fdt(s.installDate)) : 'Pending'}${!isInst && s.installDate ? ' (Pending)' : ''}</dd></div>
+                                    <div><dt>First service</dt><dd>${s.srv1Date ? esc(fdt(s.srv1Date)) : '—'}</dd></div>
+                                    <div><dt>Second service</dt><dd>${s.srv2Date ? esc(fdt(s.srv2Date)) : '—'}</dd></div>
+                                </dl>
+                                <button type="button" class="rp-aud-go" data-act="nav" data-p="sales/${s.id}">Open sale ↗</button>
+                            </div>` : ''}
+                        </div>`;
+                    }).join('') || '<div class="empty" style="padding:20px">No records found.</div>'}
+                </div>
+            </section>
+        `}
+    </div>
+
     <div class="ntp-hd">
         <div class="ntp-hd-left">
             <span class="ntp-hd-ico">${ic('chart')}</span>
