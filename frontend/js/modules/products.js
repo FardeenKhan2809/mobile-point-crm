@@ -41,13 +41,28 @@ function productsListPage() {
     const starSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>`;
     const chevRight = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`;
 
-    return `<div class="pg acp-page">
+    const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+
+    return `<div class="pg acp-page acp-list-page">
+    <div class="acp-mob-bar">
+        <div class="acp-mob-bar-l">
+            <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="overview" aria-label="Back">${backSvg}</button>
+            <h1>AC Products</h1>
+        </div>
+        <button type="button" class="mpd-btn mpd-btn-pri acp-mob-add" data-act="nav" data-p="products/new">${ic('plus')} Add model</button>
+    </div>
+
+    <div class="acp-mob-sub">
+        <b>${allProds.length} ${allProds.length === 1 ? 'model' : 'models'} &bull; ${totalSold} units sold</b>
+        <span>9,703 BEE models searchable in Sales</span>
+    </div>
+
     <div class="ntp-hd">
         <div class="ntp-hd-left">
             <span class="ntp-hd-ico">${acSvg}</span>
             <div>
                 <h1>AC Products</h1>
-                <p>${allProds.length} models &bull; ${totalSold} units sold &bull; 9,485+ BEE catalog models searchable in Sales</p>
+                <p>${allProds.length} models &bull; ${totalSold} units sold &bull; 9,703 BEE catalog models searchable in Sales</p>
             </div>
         </div>
         <button type="button" class="mpd-btn mpd-btn-pri" data-act="nav" data-p="products/new">${ic('plus')} Add AC model</button>
@@ -72,6 +87,25 @@ function productsListPage() {
                     ${caps.map(c => `<option value="${esc(c)}"${ACP_CAP === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}
                 </select>
             </div>
+        </div>
+
+        <div class="acp-mob-list">
+            ${filtered.map(p => {
+                const soldCnt = getSoldCount(p);
+                const capLabel = String(p.capacity || '—').toLowerCase();
+                const starLabel = String(p.star || '—').toLowerCase();
+                return `<button type="button" class="acp-mob-card" data-act="nav" data-p="products/${p.id}">
+                    <div class="acp-mob-card-b">
+                        <div class="acp-mob-card-top">
+                            <span class="acp-mob-bm"><b>${esc(p.brand)}</b><span class="acp-mob-sep">|</span><span class="acp-mob-mdl">${esc(p.model)}</span></span>
+                            <span class="acp-mob-sold${soldCnt > 0 ? ' ok' : ''}">${soldCnt} sold</span>
+                        </div>
+                        <span class="acp-mob-specs">${esc(capLabel)} &bull; <span class="acp-mob-star">${starSvg} ${esc(starLabel)}</span> &bull; ${esc(p.invType || 'Inverter')}</span>
+                        <span class="acp-mob-gas">${esc(p.condenser || '100% Copper')} &bull; ${esc(p.gas || 'R32')}</span>
+                    </div>
+                    <span class="acp-mob-chev" aria-hidden="true">${chevRight}</span>
+                </button>`;
+            }).join('') || `<div class="empty" style="padding:36px 16px">No AC models matching these filters.</div>`}
         </div>
 
         <div class="acp-tbl-wrap">
@@ -323,7 +357,14 @@ function prodFormPage(id) {
     const starSvg = `<svg class="pf-star-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>`;
     const searchLead = `<svg class="nsf-lead-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`;
 
-    return `<div class="pg nsf-page">
+    const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+
+    return `<div class="pg nsf-page pf-page">
+    <div class="pf-mob-bar">
+        <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="products" aria-label="Back">${backSvg}</button>
+        <h1>${e ? 'Edit AC model' : 'Add AC model'}</h1>
+    </div>
+
     <div class="nsf-top">
         <nav class="nsf-bc">
             <button type="button" data-act="nav" data-p="products">AC Products</button>
