@@ -246,7 +246,16 @@ function notifPage() {
         { id: 'Sales', label: 'Installations', cnt: insCount }
     ];
 
-    return `<div class="pg ntp-page">
+    const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+    const snowSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07"/><path d="m9 4 3 3 3-3M9 20l3-3 3 3M4 9l3 3-3 3M20 9l-3 3 3 3"/></svg>`;
+
+    return `<div class="pg ntp-page ntp-main-page">
+        <div class="ntp-mob-bar">
+            <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="overview" aria-label="Back">${backSvg}</button>
+            <h1>Notifications</h1>
+            <button type="button" class="sd-mob-icon-btn" data-act="nall" aria-label="Mark all as read"${unreadCount === 0 ? ' disabled style="opacity:.45"' : ''}>${npCheckDoubleIcon()}</button>
+        </div>
+
         <div class="ntp-hd">
             <div class="ntp-hd-left">
                 <span class="ntp-hd-ico">${ic('bell')}</span>
@@ -274,6 +283,46 @@ function notifPage() {
                     <span>${curSort === 'asc' ? 'Earliest first' : 'Latest first'}</span>
                     ${chevSvg}
                 </button>
+            </div>
+
+            <div class="ntp-mob-meta">
+                <span class="ntp-mob-status">${npCheckDoubleIcon()}<span>${unreadCount === 0 ? 'All read' : unreadCount + ' unread'}</span></span>
+                <button type="button" class="ntp-sort-btn" data-act="notif-sort" title="Toggle sort order">
+                    ${sortSvg}
+                    <span>${curSort === 'asc' ? 'Earliest first' : 'Latest first'}</span>
+                    ${chevSvg}
+                </button>
+            </div>
+
+            <div class="ntp-mob-list">
+                ${filteredN.map(n => {
+                    const isInstall = n.cat === 'Sales';
+                    const rd = isRd(n.id);
+                    const shortTitle = isInstall
+                        ? 'Pending installation'
+                        : (n.type && n.type.startsWith('2nd') ? 'Second AC service due' : 'First AC service due');
+                    const rel = ntpRelLabel(n.diff ?? 0);
+                    const cleanPhone = (n.custPhone || '').replace(/\D/g, '');
+                    const waUrl = cleanPhone
+                        ? 'https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent('Hello ' + n.custName + ', message from ' + S.set.store + ' regarding your AC ' + n.type + ' due on ' + n.time)
+                        : '';
+                    return `<div class="ntp-mob-card${rd ? ' read' : ' unread'}" data-act="nav" data-p="${n.go[0]}">
+                        <div class="ntp-mob-top">
+                            <span class="ntp-mob-ico ${isInstall ? 'amber' : 'indigo'}">${isInstall ? ic('wrench') : snowSvg}</span>
+                            <div class="ntp-mob-txt">
+                                <b>${esc(shortTitle)}</b>
+                                <span class="ntp-mob-mod">${esc(n.brand)} ${esc(n.model)}</span>
+                                <span class="ntp-mob-cust">${esc(n.custName)}${n.custPhone ? ' &bull; ' + esc(n.custPhone) : ''}</span>
+                                <strong class="ntp-mob-dt">${esc(fdt(n.rawDate))}</strong>
+                                <span class="ntp-rel ${rel.cls}">${esc(rel.text)}</span>
+                            </div>
+                        </div>
+                        <div class="ntp-mob-acts" onclick="event.stopPropagation()">
+                            ${waUrl ? `<a class="ntp-mob-wa" href="${waUrl}" target="_blank" rel="noopener">${waSvg}<span>WhatsApp</span></a>` : ''}
+                            <button type="button" class="ntp-mob-open" data-act="nav" data-p="${n.go[0]}">Open sale <span aria-hidden="true">↗</span></button>
+                        </div>
+                    </div>`;
+                }).join('') || `<div class="empty" style="padding:36px 16px">All clear — no notifications matching this filter.</div>`}
             </div>
 
             <div class="ntp-tbl-wrap">
