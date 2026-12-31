@@ -1,0 +1,35 @@
+<?php
+
+return [
+
+    'postmark' => [
+        'key' => env('POSTMARK_API_KEY'),
+    ],
+
+    'resend' => [
+        'key' => env('RESEND_API_KEY'),
+    ],
+
+    'ses' => [
+        'key' => env('AWS_ACCESS_KEY_ID'),
+        'secret' => env('AWS_SECRET_ACCESS_KEY'),
+        'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
+    ],
+
+    'slack' => [
+        'notifications' => [
+            'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
+            'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
+        ],
+    ],
+
+    'whatsapp' => [
+        'mode' => env('WHATSAPP_MODE', 'mock'),
+        'endpoint' => env('WHATSAPP_ENDPOINT', 'https://graph.facebook.com/v19.0'),
+        'api_key' => env('WHATSAPP_API_KEY'),
+        'waba_id' => env('WHATSAPP_WABA_ID'),
+        'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID'),
+        'webhook_verify_token' => env('WHATSAPP_WEBHOOK_VERIFY_TOKEN', 'mobile-point-verify-token'),
+    ],
+
+];

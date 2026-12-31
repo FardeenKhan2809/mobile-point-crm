@@ -1,0 +1,330 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\ActivityFeed;
+use App\Models\Automation;
+use App\Models\Customer;
+use App\Models\Sale;
+use App\Models\ServiceReview;
+use App\Models\WhatsappCampaign;
+use App\Models\WhatsappMessage;
+use App\Models\WhatsappTemplate;
+use App\Services\WhatsAppService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+
+class WhatsAppController extends Controller
+{
+    public function settings(WhatsAppService $wa): JsonResponse
+    {
+        return response()->json($wa->getSettings()->toFrontendArray());
+    }
+
+    public function updateSettings(Request $request, WhatsAppService $wa): JsonResponse
+    {
+        $settings = $wa->getSettings();
+        $data = $request->validate([
+            'connected' => ['nullable', 'boolean'],
+            'mode' => ['nullable', 'in:mock,live'],
+            'endpoint' => ['nullable', 'url', 'max:255'],
+            'apiKey' => ['nullable', 'string'],
+            'wabaId' => ['nullable', 'string', 'max:80'],
+            'phoneNumberId' => ['nullable', 'string', 'max:80'],
+            'phone' => ['nullable', 'string', 'max:40'],
+            'displayName' => ['nullable', 'string', 'max:255'],
+            'category' => ['nullable', 'string', 'max:255'],
+            'locality' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $updates = [
+            'connected' => array_key_exists('connected', $data) ? (bool) $data['connected'] : $settings->connected,
+            'mode' => $data['mode'] ?? $settings->mode,
+            'endpoint' => $data['endpoint'] ?? $settings->endpoint,
+            'waba_id' => array_key_exists('wabaId', $data) ? ($data['wabaId'] ?? '') : $settings->waba_id,
+            'phone_number_id' => array_key_exists('phoneNumberId', $data) ? ($data['phoneNumberId'] ?? '') : $settings->phone_number_id,
+            'phone' => array_key_exists('phone', $data) ? ($data['phone'] ?? '') : $settings->phone,
+            'display_name' => array_key_exists('displayName', $data) ? ($data['displayName'] ?? '') : $settings->display_name,
+            'category' => array_key_exists('category', $data) ? ($data['category'] ?? '') : $settings->category,
+            'locality' => array_key_exists('locality', $data) ? ($data['locality'] ?? '') : $settings->locality,
+            'last_sync_at' => now(),
+        ];
+
+        if (!empty($data['apiKey']) && !str_contains($data['apiKey'], '•')) {
+            $updates['api_key'] = $data['apiKey'];
+        }
+
+        $settings->update($updates);
+        return response()->json($settings->fresh()->toFrontendArray());
+    }
+
+    public function automations(): JsonResponse
+    {
+        return response()->json(Automation::orderBy('id')->get()->map->toFrontendArray()->values());
+    }
+
+    public function updateAutomation(Request $request, string $id): JsonResponse
+    {
+        $auto = Automation::findOrFail($id);
+        $data = $request->validate([
+            'name' => ['sometimes', 'string', 'max:255'],
+            'trig' => ['sometimes', 'string', 'max:255'],
+            'lead' => ['sometimes', 'integer', 'min:0', 'max:365'],
+            'on' => ['sometimes', 'boolean'],
+            'body' => ['sometimes', 'string'],
+        ]);
+
+        $auto->update([
+            'name' => $data['name'] ?? $auto->name,
+            'trigger_event' => $data['trig'] ?? $auto->trigger_event,
+            'lead_days' => array_key_exists('lead', $data) ? (int) $data['lead'] : $auto->lead_days,
+            'enabled' => array_key_exists('on', $data) ? (bool) $data['on'] : $auto->enabled,
+            'body' => $data['body'] ?? $auto->body,
+        ]);
+
+        return response()->json($auto->toFrontendArray());
+    }
+
+    public function templates(): JsonResponse
+    {
+        return response()->json(WhatsappTemplate::orderBy('name')->get()->map->toFrontendArray()->values());
+    }
+
+    public function storeTemplate(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'id' => ['nullable', 'string', 'max:60'],
+            'name' => ['required', 'string', 'max:120'],
+            'cat' => ['nullable', 'string', 'max:30'],
+            'status' => ['nullable', 'string', 'max:30'],
+            'lang' => ['nullable', 'string', 'max:20'],
+            'header' => ['nullable', 'string', 'max:255'],
+            'body' => ['required', 'string'],
+            'footer' => ['nullable', 'string', 'max:255'],
+            'buttons' => ['nullable', 'array'],
+        ]);
+
+        $id = $data['id'] ?? ('tpl_' . Str::slug($data['name'], '_') . '_' . Str::lower(Str::random(3)));
+        $tpl = WhatsappTemplate::create([
+            'id' => $id,
+            'name' => Str::slug($data['name'], '_'),
+            'category' => strtoupper($data['cat'] ?? 'UTILITY'),
+            'status' => strtoupper($data['status'] ?? 'PENDING'),
+            'language' => $data['lang'] ?? 'en_US',
+            'header' => $data['header'] ?? '',
+            'body' => $data['body'],
+            'footer' => $data['footer'] ?? '',
+            'buttons' => $data['buttons'] ?? [],
+        ]);
+
+        return response()->json($tpl->toFrontendArray(), 201);
+    }
+
+    public function deleteTemplate(string $id): JsonResponse
+    {
+        WhatsappTemplate::findOrFail($id)->delete();
+        return response()->json(['deleted' => true, 'id' => $id]);
+    }
+
+    public function campaigns(): JsonResponse
+    {
+        return response()->json(WhatsappCampaign::orderByDesc('created_at')->get()->map->toFrontendArray()->values());
+    }
+
+    public function storeCampaign(Request $request, WhatsAppService $wa): JsonResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'tplId' => ['nullable', 'string', 'max:60'],
+            'tplName' => ['nullable', 'string', 'max:120'],
+            'audience' => ['nullable', 'string', 'max:255'],
+            'body' => ['nullable', 'string'],
+            'customerIds' => ['nullable', 'array'],
+        ]);
+
+        $tpl = !empty($data['tplId']) ? WhatsappTemplate::find($data['tplId']) : null;
+        $targets = !empty($data['customerIds'])
+            ? Customer::whereIn('id', $data['customerIds'])->get()
+            : Customer::where('active', true)->get();
+
+        $sent = 0;
+        $delivered = 0;
+        $bodyTemplate = $data['body'] ?? $tpl?->body ?? "Hello {{customer_name}}, greeting from Mobile Point AC Care!";
+
+        foreach ($targets as $customer) {
+            $text = str_replace(
+                ['{{customer_name}}', '{{name}}'],
+                [$customer->name, $customer->name],
+                $bodyTemplate
+            );
+            $msg = $wa->sendTextMessage($customer->phone, $text, $customer->id, null, $tpl?->name ?? $data['tplName'] ?? $data['name']);
+            $sent++;
+            if (in_array($msg->status, ['Delivered', 'Sent'], true)) {
+                $delivered++;
+            }
+        }
+
+        $campId = 'CAMP-' . (WhatsappCampaign::count() + 101);
+        while (WhatsappCampaign::where('id', $campId)->exists()) {
+            $campId = 'CAMP-' . random_int(200, 9999);
+        }
+
+        $campaign = WhatsappCampaign::create([
+            'id' => $campId,
+            'name' => $data['name'],
+            'template_id' => $tpl?->id,
+            'template_name' => $tpl?->name ?? ($data['tplName'] ?? ''),
+            'audience' => $data['audience'] ?? 'All Active Customers',
+            'sent_count' => $sent,
+            'delivered_count' => $delivered,
+            'read_count' => 0,
+            'reply_count' => 0,
+            'status' => 'Completed',
+            'created_label' => now()->format('Y-m-d h:i A'),
+        ]);
+
+        ActivityFeed::create([
+            'id' => 'EV-' . Str::upper(Str::random(6)),
+            'title' => "Broadcast campaign launched: {$campaign->name} ({$sent} sent)",
+            'time_label' => 'Just now',
+            'category' => 'messages',
+            'target_path' => 'automations',
+            'user_id' => $request->user()?->id,
+        ]);
+
+        return response()->json($campaign->toFrontendArray(), 201);
+    }
+
+    public function messages(): JsonResponse
+    {
+        return response()->json(WhatsappMessage::orderByDesc('created_at')->limit(200)->get()->map->toFrontendArray()->values());
+    }
+
+    public function sendMessage(Request $request, WhatsAppService $wa): JsonResponse
+    {
+        $data = $request->validate([
+            'cid' => ['nullable', 'string', 'max:32'],
+            'saleId' => ['nullable', 'string', 'max:40'],
+            'phone' => ['nullable', 'string', 'max:40'],
+            'tpl' => ['nullable', 'string', 'max:255'],
+            'text' => ['required', 'string'],
+        ]);
+
+        $phone = $data['phone'] ?? '';
+        if (!$phone && !empty($data['cid'])) {
+            $phone = Customer::find($data['cid'])?->phone ?? '';
+        }
+        if (!$phone) {
+            return response()->json(['message' => 'Recipient phone number is required.'], 422);
+        }
+
+        $msg = $wa->sendTextMessage($phone, $data['text'], $data['cid'] ?? null, $data['saleId'] ?? null, $data['tpl'] ?? null);
+
+        ActivityFeed::create([
+            'id' => 'EV-' . Str::upper(Str::random(6)),
+            'title' => 'WhatsApp sent: ' . Str::limit($data['text'], 60),
+            'time_label' => 'Just now',
+            'category' => 'messages',
+            'target_path' => 'automations',
+            'user_id' => $request->user()?->id,
+        ]);
+
+        return response()->json($msg->toFrontendArray(), 201);
+    }
+
+    public function verifyWebhook(Request $request): Response
+    {
+        $mode = $request->query('hub_mode');
+        $token = $request->query('hub_verify_token');
+        $challenge = $request->query('hub_challenge');
+
+        if ($mode === 'subscribe' && $token === config('services.whatsapp.webhook_verify_token')) {
+            return response((string) $challenge, 200);
+        }
+
+        return response('Forbidden', 403);
+    }
+
+    public function receiveWebhook(Request $request): JsonResponse
+    {
+        Log::info('WhatsApp webhook event received', $request->all());
+
+        $statuses = data_get($request->all(), 'entry.0.changes.0.value.statuses', []);
+        foreach ($statuses as $st) {
+            $msgId = $st['id'] ?? null;
+            $state = ucfirst(strtolower($st['status'] ?? ''));
+            if ($msgId && $state) {
+                WhatsappMessage::where('provider_message_id', $msgId)->update(['status' => $state]);
+            }
+        }
+
+        $messages = data_get($request->all(), 'entry.0.changes.0.value.messages', []);
+        foreach ($messages as $incoming) {
+            $fromDigits = preg_replace('/[^0-9]/', '', (string) ($incoming['from'] ?? ''));
+            $text = trim((string) data_get($incoming, 'text.body', ''));
+            if ($fromDigits === '' || $text === '') {
+                continue;
+            }
+
+            $tail = substr($fromDigits, -10);
+            $sale = Sale::whereRaw("REPLACE(REPLACE(REPLACE(cust_phone, ' ', ''), '+', ''), '-', '') LIKE ?", ["%{$tail}"])
+                ->orderByDesc('created_at')
+                ->first();
+
+            if (!$sale) {
+                continue;
+            }
+
+            $serviceNum = $sale->srv2_feedback_sent_at ? 2 : 1;
+            $upper = strtoupper($text);
+            $serviceDone = null;
+            if (preg_match('/\b(YES|DONE|COMPLETED|OK)\b/', $upper)) {
+                $serviceDone = true;
+            } elseif (preg_match('/\b(NO|NOT YET|PENDING)\b/', $upper)) {
+                $serviceDone = false;
+            }
+
+            $rating = null;
+            if (preg_match('/\b([1-5])\b/', $upper, $m)) {
+                $rating = (int) $m[1];
+            }
+
+            if ($serviceDone !== null || $rating !== null) {
+                $review = ServiceReview::updateOrCreate(
+                    ['sale_id' => $sale->id, 'service_number' => $serviceNum],
+                    [
+                        'customer_id' => $sale->customer_id,
+                        'service_done' => $serviceDone,
+                        'rating' => $rating,
+                        'comment' => $text,
+                        'channel' => 'WhatsApp',
+                        'replied_at' => now(),
+                    ]
+                );
+
+                $prefix = $serviceNum === 1 ? 'srv1' : 'srv2';
+                if ($serviceDone !== null) {
+                    $sale->update([
+                        "{$prefix}_confirmed" => $serviceDone,
+                        "{$prefix}_status" => $serviceDone ? 'Completed' : 'Pending Confirmation',
+                        "{$prefix}_done_date" => $serviceDone ? now()->toDateString() : null,
+                    ]);
+                }
+
+                ActivityFeed::create([
+                    'id' => 'EV-' . Str::upper(Str::random(6)),
+                    'title' => "WhatsApp review from {$sale->cust_name}: " . ($serviceDone === true ? 'Service Done' : ($serviceDone === false ? 'Not Yet' : 'Reply')) . ($review->rating ? " · {$review->rating}/5★" : ''),
+                    'time_label' => 'Just now',
+                    'category' => 'messages',
+                    'target_path' => "sales/{$sale->id}",
+                ]);
+            }
+        }
+
+        return response()->json(['received' => true]);
+    }
+}

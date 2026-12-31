@@ -4,3 +4,9 @@ Thumbs.db
 *.log
 .vscode
 scratch/
+.env
+.env.local
+.env.*.local
+.neon
+.neon
+.env.local
