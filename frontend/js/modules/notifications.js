@@ -493,15 +493,34 @@ function actParseEvent(f) {
     const bagSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`;
     const waSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.01 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29z"/></svg>`;
     const calSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M16 2v4M8 2v4M3 9.5h18"/></svg>`;
+    const loginSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>`;
 
     let title = raw;
     let sub = '';
     let person = '';
     let iconCls = 'indigo';
     let iconSvg = bagSvg;
-    let cta = 'View sale';
+    let cta = '';
+    let signInUser = '';
 
-    if (/^sale recorded:\s*(.+?)\s+for\s+(.+)$/i.test(raw)) {
+    if (/^user signed in:\s*(.+)$/i.test(raw)) {
+        const m = raw.match(/^user signed in:\s*(.+)$/i);
+        signInUser = m[1].trim();
+        title = signInUser;
+        sub = 'Signed in';
+        person = '';
+        iconCls = 'blue';
+        iconSvg = loginSvg;
+        cta = '';
+    } else if (/^user signed out:\s*(.+)$/i.test(raw)) {
+        const m = raw.match(/^user signed out:\s*(.+)$/i);
+        title = m[1].trim();
+        sub = 'Signed out';
+        person = '';
+        iconCls = 'blue';
+        iconSvg = loginSvg;
+        cta = '';
+    } else if (/^sale recorded:\s*(.+?)\s+for\s+(.+)$/i.test(raw)) {
         const m = raw.match(/^sale recorded:\s*(.+?)\s+for\s+(.+)$/i);
         title = 'Sale recorded';
         sub = m[1].trim();
@@ -511,15 +530,15 @@ function actParseEvent(f) {
         cta = 'View sale';
     } else if (/whatsapp welcome sent to\s+(.+)/i.test(raw)) {
         const m = raw.match(/whatsapp welcome sent to\s+(.+)/i);
-        title = 'WhatsApp sent';
-        sub = 'Welcome message';
+        title = 'Welcome message sent';
+        sub = '';
         person = m[1].trim();
         iconCls = 'green';
         iconSvg = waSvg;
         cta = 'View message';
     } else if (/service reminder scheduled for\s+(.+)/i.test(raw)) {
         const m = raw.match(/service reminder scheduled for\s+(.+)/i);
-        title = 'Reminder scheduled';
+        title = 'Service reminder scheduled';
         sub = raw.toLowerCase().includes('2nd') ? 'Second AC service' : 'First AC service';
         person = m[1].trim();
         iconCls = 'amber';
@@ -552,6 +571,12 @@ function actParseEvent(f) {
         iconCls = 'indigo';
         iconSvg = ic('users');
         cta = 'View profile';
+    } else if (k === 'sales' || f.p) {
+        cta = 'View sale';
+    } else {
+        iconCls = 'blue';
+        iconSvg = ic('pulse');
+        cta = '';
     }
 
     return {
@@ -561,7 +586,8 @@ function actParseEvent(f) {
         person,
         iconCls,
         iconSvg,
-        cta
+        cta,
+        signInUser
     };
 }
 
@@ -589,20 +615,52 @@ function actPage() {
     groups.forEach(g => grouped[g] = []);
     filtered.forEach(f => {
         const parsed = actParseEvent(f);
-        grouped[parsed.group].push({ f, parsed });
+        const bucket = grouped[parsed.group];
+        if (parsed.signInUser) {
+            const existing = bucket.find(x => x.parsed.signInUser === parsed.signInUser);
+            if (existing) {
+                existing.count = (existing.count || 1) + 1;
+                existing.parsed.sub = `${existing.count} sign-ins`;
+                return;
+            }
+        }
+        bucket.push({ f, parsed, count: 1 });
     });
 
     const tabs = [
-        { id: 'All', label: 'All events', cnt: list.length },
-        { id: 'sales', label: 'Sales', cnt: salesCount },
-        { id: 'messages', label: 'WhatsApp', cnt: msgCount },
-        { id: 'calendar', label: 'Services', cnt: calCount }
+        { id: 'All', label: 'All events', shortLabel: 'All', cnt: list.length },
+        { id: 'sales', label: 'Sales', shortLabel: 'Sales', cnt: salesCount },
+        { id: 'messages', label: 'WhatsApp', shortLabel: 'WhatsApp', cnt: msgCount },
+        { id: 'calendar', label: 'Services', shortLabel: 'Services', cnt: calCount }
     ];
 
     const avPalette = ['av-indigo', 'av-indigo', 'av-amber', 'av-violet', 'av-teal'];
     let rowIdx = 0;
+    const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
 
-    return `<div class="pg ntp-page">
+    return `<div class="pg ntp-page act-page">
+        <div class="act-mob-hd">
+            <div class="act-mob-top">
+                <div class="act-mob-top-l">
+                    <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="overview" aria-label="Back">${backSvg}</button>
+                    <h1>Activity</h1>
+                </div>
+                <div class="act-date-wrap act-mob-date">
+                    <span class="act-date-ico">${ic('cal')}</span>
+                    <select id="act-date-sel-mob" aria-label="Filter by date" onchange="V.actDate=this.value;render(true)">
+                        <option value="all"${curDate === 'all' ? ' selected' : ''}>All dates</option>
+                        <option value="Today"${curDate === 'Today' ? ' selected' : ''}>Today</option>
+                        <option value="Yesterday"${curDate === 'Yesterday' ? ' selected' : ''}>Yesterday</option>
+                        <option value="Earlier"${curDate === 'Earlier' ? ' selected' : ''}>Earlier</option>
+                    </select>
+                </div>
+            </div>
+            <div class="act-search act-mob-search">
+                ${ic('search')}
+                <input id="act-search-mob" type="text" placeholder="Search activity" value="${esc(V.actQ || '')}" aria-label="Search activity" oninput="V.actQ=this.value;const pos=this.selectionStart;render(true);const n=document.getElementById('act-search-mob');if(n){n.focus();n.setSelectionRange(pos,pos);}">
+            </div>
+        </div>
+
         <div class="ntp-hd">
             <div class="ntp-hd-left">
                 <span class="ntp-hd-ico">${ic('pulse')}</span>
@@ -639,25 +697,30 @@ function actPage() {
             <div class="act-list">
                 ${groups.filter(g => grouped[g].length > 0).map(g => `
                     <div class="act-group-hd">${g}</div>
+                    <div class="act-group-box">
                     ${grouped[g].map(({ f, parsed }) => {
                         const avCls = avPalette[rowIdx++ % avPalette.length];
-                        return `<div class="act-row" data-act="nav" data-p="${f.p || 'sales'}">
+                        const hasLink = Boolean(parsed.cta && f.p);
+                        const mobSub = [parsed.person, parsed.sub].filter(Boolean).join(' · ');
+                        return `<div class="act-row${hasLink ? '' : ' no-link'}"${hasLink ? ` data-act="nav" data-p="${f.p}"` : ''}>
                             <div class="act-ev-cell">
                                 <span class="act-ico ${parsed.iconCls}">${parsed.iconSvg}</span>
                                 <div class="ntp-cell-txt">
                                     <b class="ntp-pri">${esc(parsed.title)}</b>
-                                    ${parsed.sub ? `<span class="ntp-sub">${esc(parsed.sub)}</span>` : ''}
+                                    ${parsed.sub ? `<span class="ntp-sub act-sub-desk">${esc(parsed.sub)}</span>` : ''}
+                                    ${mobSub ? `<span class="ntp-sub act-sub-mob">${esc(mobSub)}</span>` : ''}
                                 </div>
                             </div>
                             <div class="act-person-cell">
-                                ${parsed.person ? `<span class="act-av ${avCls}">${esc(ini(parsed.person))}</span><span class="act-person-name">${esc(parsed.person)}</span>` : '<span class="mu">—</span>'}
+                                ${parsed.person ? `<span class="act-av ${avCls}">${esc(ini(parsed.person))}</span><span class="act-person-name">${esc(parsed.person)}</span>` : ''}
                             </div>
                             <div class="act-time-cell">${esc(f.time)}</div>
                             <div class="act-cta-cell">
-                                <span class="act-cta">${esc(parsed.cta)} <span aria-hidden="true">↗</span></span>
+                                ${hasLink ? `<span class="act-cta">${esc(parsed.cta)} <span aria-hidden="true">↗</span></span><span class="act-mob-chev" aria-hidden="true">›</span>` : ''}
                             </div>
                         </div>`;
                     }).join('')}
+                    </div>
                 `).join('') || '<div class="empty" style="padding:36px 16px">No activity records matching this filter.</div>'}
             </div>
         </div>
