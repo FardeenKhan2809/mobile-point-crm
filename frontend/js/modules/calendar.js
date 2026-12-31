@@ -268,6 +268,142 @@ function calendar() {
     }
 
     const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+    const dotColorOf = (evs) => !evs.length ? '' : (evs.some(e => clsOf(e) === 'er') ? '#DC2626' : evs.some(e => clsOf(e) === 'wa') ? '#F59E0B' : evs.some(e => clsOf(e) === 'ok') ? '#16A34A' : '#4F46E5');
+    const mobUpRow = (e, showChev = false, pillTxt = '', pillCls = '') => `<div class="scm-row" data-act="nav" data-p="sales/${e.saleId}">
+        <span class="scm-dbox"><b>${+e.date.slice(8, 10)}</b><small>${L(e.date, { month: 'short' })}</small></span>
+        <div class="scm-row-b">
+            <b>${esc(e.custName)}</b>
+            <span>${esc(e.shortType)} &bull; ${esc(e.brand)}</span>
+        </div>
+        ${pillTxt ? `<span class="scm-pill ${pillCls}">${esc(pillTxt)}</span>` : ''}
+        ${showChev ? '<span class="scm-chev" aria-hidden="true">›</span>' : ''}
+    </div>`;
+
+    let mobBodyHtml = '';
+    let mobPeriodLbl = L(ms + '-01', { month: 'long', year: 'numeric' });
+    let showTodayBtn = true;
+
+    if (CV === 'month') {
+        const firstDay = ms + '-01';
+        const startOffset = dow(firstDay);
+        const gridStart = cdd(firstDay, -startOffset);
+        const daysInMonth = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate();
+        const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+        const mCells = [];
+        for (let i = 0; i < totalCells; i++) {
+            const d = cdd(gridStart, i);
+            const isOut = !d.startsWith(ms);
+            const isToday = d === t0;
+            const dc = dotColorOf(filteredEvents.filter(e => e.date === d));
+            mCells.push(`<button type="button" class="scm-mcell${isOut ? ' out' : ''}${isToday ? ' today' : ''}" data-act="cal-day" data-d="${d}">
+                <span class="scm-mnum">${+d.slice(8, 10)}</span>
+                ${dc ? `<i class="scm-mdot" style="background:${dc}"></i>` : '<i class="scm-mdot empty"></i>'}
+            </button>`);
+        }
+        mobBodyHtml = `
+            <div class="scm-card scm-mcard">
+                <div class="scm-mhd">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<span>${d}</span>`).join('')}</div>
+                <div class="scm-mgrid">${mCells.join('')}</div>
+            </div>
+            <div class="scm-card">
+                <h2 class="scm-ct">${esc(monthName)} overview</h2>
+                <div class="scm-ov">
+                    <div class="scm-ov-c"><b>${mTotal}</b><small>Total</small></div>
+                    <div class="scm-ov-c"><b class="wa">${mPending}</b><small>Pending</small></div>
+                    <div class="scm-ov-c"><b class="ok">${mDone}</b><small>Completed</small></div>
+                </div>
+            </div>
+            <div class="scm-card">
+                <h2 class="scm-ct">Up next</h2>
+                <div class="scm-list">${upNext.map(e => {
+                    const diff = scDaysDiff(e.date, t0);
+                    const lbl = diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : `In ${diff} days`;
+                    return mobUpRow(e, false, lbl, diff <= 1 ? 'wa' : 'mu');
+                }).join('') || '<div class="scm-empty-sm">Nothing upcoming</div>'}</div>
+            </div>`;
+    } else if (CV === 'week') {
+        const weekStart = cdd(CD, -dow(CD));
+        const weekDays = Array.from({ length: 7 }, (_, i) => cdd(weekStart, i));
+        const weekEvs = filteredEvents.filter(e => weekDays.includes(e.date));
+        const laterEvs = filteredEvents.filter(e => e.date > weekDays[6]).slice(0, 5);
+        mobPeriodLbl = `${L(weekDays[0], { day: 'numeric', month: 'short' })} – ${L(weekDays[6], { day: 'numeric', month: 'short' })}`;
+        mobBodyHtml = `
+            <div class="scm-card scm-wcard">
+                ${weekDays.map(d => {
+                    const isToday = d === t0;
+                    const dc = dotColorOf(filteredEvents.filter(e => e.date === d));
+                    return `<button type="button" class="scm-wday${isToday ? ' today' : ''}" data-act="cal-day" data-d="${d}">
+                        <small>${L(d, { weekday: 'short' })}</small>
+                        <span class="scm-mnum">${+d.slice(8, 10)}</span>
+                        ${dc ? `<i class="scm-mdot" style="background:${dc}"></i>` : '<i class="scm-mdot empty"></i>'}
+                    </button>`;
+                }).join('')}
+            </div>
+            <div class="scm-sec-t">This week &bull; ${weekEvs.length} ${weekEvs.length === 1 ? 'visit' : 'visits'}</div>
+            ${weekEvs.length ? weekEvs.map(e => {
+                const cls = clsOf(e);
+                return `<div class="scm-card scm-feat" data-act="nav" data-p="sales/${e.saleId}">
+                    <div class="scm-feat-top">
+                        <span class="scm-feat-dt">${L(e.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                        <span class="scm-pill ${cls}">${esc(statusLabel(e))}</span>
+                    </div>
+                    <b class="scm-feat-name">${esc(e.custName)}</b>
+                    <span class="scm-feat-sub">${esc(e.shortType)} &bull; ${esc(e.brand)} ${esc(e.model)}</span>
+                    <div class="scm-feat-acts" onclick="event.stopPropagation()">
+                        <a class="scm-wa-btn" href="${waUrl(e)}" target="_blank" rel="noopener">${scWaIcon()} Message</a>
+                        <button type="button" class="scm-view-btn" data-act="nav" data-p="sales/${e.saleId}">View sale ›</button>
+                    </div>
+                </div>`;
+            }).join('') : `<div class="scm-card scm-empty"><b>No visits this week</b></div>`}
+            ${laterEvs.length ? `<div class="scm-sec-t">Later visits</div><div class="scm-card scm-list-box">${laterEvs.map(e => mobUpRow(e, true)).join('')}</div>` : ''}`;
+    } else if (CV === 'day') {
+        const dayEvs = filteredEvents.filter(e => e.date === CD);
+        mobPeriodLbl = L(CD, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+        showTodayBtn = false;
+        const tomorrowStr = cdd(CD, 1);
+        const dayUp = filteredEvents.filter(e => e.date > CD && e.status !== 'Completed').slice(0, 4);
+        mobBodyHtml = `
+            ${dayEvs.length ? `<div class="scm-list">${dayEvs.map(e => {
+                const cls = clsOf(e);
+                return `<div class="scm-card scm-feat" data-act="nav" data-p="sales/${e.saleId}">
+                    <div class="scm-feat-top">
+                        <span class="scm-feat-dt">${L(e.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                        <span class="scm-pill ${cls}">${esc(statusLabel(e))}</span>
+                    </div>
+                    <b class="scm-feat-name">${esc(e.custName)}</b>
+                    <span class="scm-feat-sub">${esc(e.shortType)} &bull; ${esc(e.brand)} ${esc(e.model)}</span>
+                    <div class="scm-feat-acts" onclick="event.stopPropagation()">
+                        <a class="scm-wa-btn" href="${waUrl(e)}" target="_blank" rel="noopener">${scWaIcon()} Message</a>
+                        <button type="button" class="scm-view-btn" data-act="nav" data-p="sales/${e.saleId}">View sale ›</button>
+                    </div>
+                </div>`;
+            }).join('')}</div>` : `<div class="scm-card scm-empty">
+                <span class="scm-empty-ico">${ic('cal')}</span>
+                <b>No visits ${CD === t0 ? 'today' : 'on this day'}</b>
+                <button type="button" class="scm-tmr-btn" data-act="cal-day" data-d="${tomorrowStr}">Go to tomorrow →</button>
+            </div>`}
+            ${dayUp.length ? `<div class="scm-card"><h2 class="scm-ct">Up next</h2><div class="scm-list">${dayUp.map(e => {
+                const diff = scDaysDiff(e.date, t0);
+                const lbl = diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : `In ${diff} days`;
+                return mobUpRow(e, false, lbl, diff <= 1 ? 'wa' : 'mu');
+            }).join('')}</div></div>` : ''}`;
+    } else {
+        const agGroups = {};
+        filteredEvents.forEach(e => {
+            const gk = L(e.date.slice(0, 7) + '-01', { month: 'long', year: 'numeric' });
+            (agGroups[gk] = agGroups[gk] || []).push(e);
+        });
+        const gKeys = Object.keys(agGroups);
+        mobBodyHtml = gKeys.length ? gKeys.map(gk => `
+            <div class="scm-sec-t">${esc(gk)}</div>
+            <div class="scm-card scm-list-box">
+                ${agGroups[gk].map(e => {
+                    const cls = clsOf(e);
+                    const lbl = e.status === 'Completed' ? '✓ Completed' : statusLabel(e);
+                    return mobUpRow(e, true, lbl, cls);
+                }).join('')}
+            </div>`).join('') : `<div class="scm-card scm-empty"><b>No events scheduled</b></div>`;
+    }
 
     return `<div class="pg sc-page">
     <div class="sc-mob-bar">
@@ -276,6 +412,27 @@ function calendar() {
             <h1>Service calendar</h1>
         </div>
         <button type="button" class="mpd-btn mpd-btn-pri sc-mob-rec" data-act="nav" data-p="sales/new">${ic('plus')} Record sale</button>
+    </div>
+
+    <div class="sc-mob-wrap">
+        <div class="sc-mob-search-row">
+            <div class="sc-search sc-mob-search">
+                ${ic('search')}
+                <input id="cal-search-mob" type="text" placeholder="Search customer or AC model" value="${esc(CAL_Q)}" aria-label="Search calendar" oninput="CAL_Q=this.value;const pos=this.selectionStart;render(true);const n=document.getElementById('cal-search-mob');if(n){n.focus();n.setSelectionRange(pos,pos);}">
+            </div>
+        </div>
+        <div class="sc-seg sc-mob-seg" role="tablist">
+            ${[['month', 'Month'], ['week', 'Week'], ['day', 'Day'], ['agenda', 'Agenda']].map(([v, lbl]) =>
+                `<button type="button" class="${CV === v ? 'on' : ''}" data-act="cal" data-v="${v}" role="tab" aria-selected="${CV === v}">${lbl}</button>`
+            ).join('')}
+        </div>
+        ${CV !== 'agenda' ? `<div class="sc-mob-nav">
+            <button type="button" class="sc-nav-btn" data-act="cal" data-v="prev" aria-label="Previous">‹</button>
+            <span class="sc-mob-ptitle">${esc(mobPeriodLbl)}</span>
+            ${showTodayBtn ? `<button type="button" class="sc-today-btn" data-act="cal" data-v="today">Today</button>` : ''}
+            <button type="button" class="sc-nav-btn" data-act="cal" data-v="next" aria-label="Next">›</button>
+        </div>` : ''}
+        <div class="sc-mob-body">${mobBodyHtml}</div>
     </div>
 
     <div class="ntp-hd">
