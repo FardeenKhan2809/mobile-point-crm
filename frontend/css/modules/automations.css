@@ -2410,9 +2410,12 @@
         justify-content: space-between;
         gap: 8px;
         margin: -12px -14px 0;
+        width: calc(100% + 28px) !important;
+        max-width: none !important;
         padding: 0 14px;
         background: var(--sf);
         border-bottom: 1px solid var(--bd);
+        box-sizing: border-box;
         overflow-x: auto;
         scrollbar-width: none;
     }
@@ -2464,12 +2467,23 @@
         gap: 12px !important;
     }
     .au-page .au-card-hd {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
         flex-wrap: wrap;
-        gap: 10px;
+        gap: 8px;
+    }
+    .au-page .au-card-hd .mpd-btn {
+        height: 34px !important;
+        padding: 0 12px !important;
+        font-size: 12.5px !important;
+        white-space: nowrap;
+        flex: none;
     }
     .au-page .au-card-hd h2 {
-        font-size: 17px;
+        font-size: 16.5px;
         font-weight: 800;
+        white-space: nowrap;
     }
     .au-page .au-card-hd .acp-search {
         width: 100% !important;
@@ -2493,19 +2507,26 @@
     }
     .au-page .au-tbl tr {
         display: grid !important;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 8px 6px;
-        padding: 12px !important;
+        padding: 13px !important;
         border: 1px solid var(--bd) !important;
         border-radius: 14px !important;
         background: var(--sf) !important;
+        overflow: hidden;
+        box-sizing: border-box;
     }
     .au-page .au-tbl td {
         padding: 0 !important;
         border: 0 !important;
+        min-width: 0;
         display: flex;
         flex-direction: column;
         gap: 2px;
+    }
+    .au-page .au-tbl td::before {
+        content: none !important;
+        display: none !important;
     }
     .au-page .au-tbl td[data-label="Campaign"],
     .au-page .au-tbl td[data-label="Template"],
@@ -2514,19 +2535,37 @@
         flex-direction: row;
         align-items: center;
         flex-wrap: wrap;
+        max-width: 100%;
+    }
+    .au-page .au-code-pill,
+    .au-page .au-seg-pill {
+        max-width: 100%;
+        white-space: normal !important;
+        word-break: break-word;
+        text-align: left;
     }
     .au-page .au-tbl td[data-label="Status"] {
         grid-column: 1 / 3;
         align-self: center;
+        flex-direction: row;
     }
     .au-page .au-tbl td[data-label="Actions"] {
         grid-column: 3 / 4;
         justify-self: end;
     }
+    .au-page .au-tbl td[data-label="Dispatched"],
+    .au-page .au-tbl td[data-label="Delivered"],
+    .au-page .au-tbl td[data-label="Read"] {
+        text-align: center;
+        align-items: center;
+        padding-top: 6px !important;
+        border-top: 1px solid var(--bd) !important;
+    }
     .au-page .au-tbl td[data-label="Dispatched"]::before,
     .au-page .au-tbl td[data-label="Delivered"]::before,
     .au-page .au-tbl td[data-label="Read"]::before {
-        content: attr(data-label);
+        content: attr(data-label) !important;
+        display: block !important;
         font-size: 11px;
         font-weight: 600;
         color: var(--mu);
@@ -2645,16 +2684,25 @@
         height: 38px;
         border-radius: 10px;
     }
+    .au-page .trv-tbl tbody tr.trv-row.open {
+        border-radius: 14px 14px 0 0 !important;
+        border-bottom: 0 !important;
+        background: #F5F7FF !important;
+    }
     .au-page .trv-prev-row {
-        margin-top: -4px;
+        margin-top: -8px !important;
     }
     .au-page .trv-prev-row td {
-        padding: 0 !important;
-        background: transparent !important;
+        padding: 0 12px 12px !important;
+        background: #F5F7FF !important;
+        border: 1px solid var(--bd) !important;
+        border-top: 0 !important;
+        border-radius: 0 0 14px 14px !important;
     }
     .au-page .trv-prev-box {
         border: 1px solid var(--bd) !important;
         border-radius: 12px !important;
-        padding: 13px 14px !important;
+        padding: 12px 13px !important;
+        background: var(--sf) !important;
     }
 }
