@@ -7,7 +7,6 @@ use App\Models\Automation;
 use App\Models\Customer;
 use App\Models\Invoice;
 use App\Models\Product;
-use App\Models\ProductUnit;
 use App\Models\Sale;
 use App\Models\StoreSetting;
 use App\Models\User;
@@ -124,15 +123,8 @@ class DatabaseSeeder extends Seeder
             ['id' => 'P1006', 'brand' => 'Lloyd', 'model' => 'GLS18I5FWRBP', 'name' => 'Lloyd 1.5T Heavy Duty Inverter', 'capacity' => '1.5 Ton', 'star' => '5 Star', 'inv_type' => 'Inverter', 'condenser' => '100% Copper', 'gas' => 'R32', 'warranty' => '1 Year Comprehensive + 10 Years Compressor', 'units' => [['LL-76001', 'In stock'], ['LL-76002', 'In stock']]],
         ];
         foreach ($products as $p) {
-            $units = $p['units'];
             unset($p['units']);
             Product::updateOrCreate(['id' => $p['id']], $p);
-            foreach ($units as [$sn, $st]) {
-                ProductUnit::updateOrCreate(
-                    ['serial_number' => $sn],
-                    ['product_id' => $p['id'], 'status' => $st]
-                );
-            }
         }
 
         $today = Carbon::today();

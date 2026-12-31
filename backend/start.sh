@@ -15,9 +15,9 @@ php artisan route:cache
 # Run database migrations on startup (Neon PostgreSQL)
 php artisan migrate --force
 
-# Seed initial data once if the users table is empty
-USER_COUNT=$(php -r "require 'vendor/autoload.php'; \$app = require 'bootstrap/app.php'; \$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); echo \App\Models\User::count();")
-if [ "$USER_COUNT" = "0" ]; then
+# Seed initial data once if core sales/settings haven't been seeded yet
+SALE_COUNT=$(php -r "require 'vendor/autoload.php'; \$app = require 'bootstrap/app.php'; \$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); echo \App\Models\Sale::count();")
+if [ "$SALE_COUNT" = "0" ]; then
     echo "Seeding initial database records..."
     php artisan db:seed --force
 fi
