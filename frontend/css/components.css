@@ -11915,7 +11915,7 @@ td.empty,
 }
 
 @media (max-width: 680px) {
-    .app:has(.sd-page) .bn {
+    body:has(.sd-page) .bn {
         display: none !important;
     }
     .pg.sd-page {
@@ -12106,7 +12106,7 @@ td.empty,
 }
 
 @media (max-width: 680px) {
-    .app:has(#nsf-page) .bn {
+    body:has(#nsf-page) .bn {
         display: none !important;
     }
     .pg#nsf-page {
@@ -13019,7 +13019,7 @@ td.empty,
     }
 
     /* Mobile Add AC model form */
-    .app:has(.pf-page) .bn {
+    body:has(.pf-page) .bn {
         display: none !important;
     }
     .pg.pf-page {
