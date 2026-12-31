@@ -382,7 +382,7 @@ function overview() {
                     ${ic('bell')}
                     ${overdueCount > 0 || waDueNow > 0 ? '<span class="mpd-mob-dot"></span>' : ''}
                 </button>
-                <button type="button" class="mpd-mob-av" data-act="nav" data-p="settings" aria-label="${esc(userTitle)}" title="${esc(userTitle)}">${esc(userIni)}</button>
+                <button type="button" class="mpd-mob-av" data-mob-user-menu="1" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(userTitle)}" title="${esc(userTitle)}">${esc(userIni)}</button>
             </div>
         </div>
         <button type="button" class="mpd-mob-search" data-act="focus-search">
@@ -619,4 +619,59 @@ function overview() {
         </section>
     </div>
 </div>`;
+}
+
+if (!window._mobUserMenuBound) {
+    window._mobUserMenuBound = true;
+    document.addEventListener('click', e => {
+        const trig = e.target.closest('[data-mob-user-menu]');
+        const existing = document.getElementById('mob-user-menu');
+        if (trig) {
+            e.stopPropagation();
+            if (existing) {
+                existing.remove();
+                trig.setAttribute('aria-expanded', 'false');
+                return;
+            }
+            const u = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : null;
+            const uName = (u && u.name) ? u.name : 'Staff User';
+            const uEmail = (u && u.email) ? u.email : '';
+            const uIni = ini(uName);
+            const profilePath = (u && u.id) ? `users/${esc(u.id)}` : 'users';
+            const userSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5"/></svg>`;
+            const gearSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>`;
+            const logoutSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`;
+
+            const menu = document.createElement('div');
+            menu.id = 'mob-user-menu';
+            menu.className = 'mob-user-menu';
+            menu.setAttribute('role', 'menu');
+            menu.innerHTML = `
+                <div class="mum-hd">
+                    <span class="mum-av">${esc(uIni)}</span>
+                    <div class="mum-info">
+                        <b>${esc(uName)}</b>
+                        ${uEmail ? `<small>${esc(uEmail)}</small>` : ''}
+                    </div>
+                </div>
+                <div class="mum-sep"></div>
+                <button type="button" class="mum-item" role="menuitem" data-act="nav" data-p="${profilePath}">${userSvg}<span>Your profile</span></button>
+                <button type="button" class="mum-item" role="menuitem" data-act="nav" data-p="settings">${gearSvg}<span>Settings</span></button>
+                <div class="mum-sep"></div>
+                <button type="button" class="mum-item mum-danger" role="menuitem" data-act="logout">${logoutSvg}<span>Log out</span></button>
+            `;
+            document.body.appendChild(menu);
+            const r = trig.getBoundingClientRect();
+            const mw = Math.min(238, innerWidth - 24);
+            menu.style.width = mw + 'px';
+            menu.style.left = Math.max(12, Math.min(r.right - mw, innerWidth - mw - 12)) + 'px';
+            menu.style.top = (r.bottom + 8) + 'px';
+            trig.setAttribute('aria-expanded', 'true');
+            return;
+        }
+        if (existing) {
+            existing.remove();
+            document.querySelectorAll('[data-mob-user-menu]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+        }
+    });
 }

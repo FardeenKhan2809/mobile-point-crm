@@ -15262,6 +15262,7 @@ td.empty,
         gap: 12px;
         padding: 13px 0;
         border-top: 1px solid var(--bd, #e2e8f0);
+        border-bottom: none;
     }
     .stg-page .stg-rem-row:first-child {
         padding-top: 8px;
@@ -15358,4 +15359,98 @@ td.empty,
         height: 17px;
         flex-shrink: 0;
     }
+}
+
+/* ============================================================================
+   Mobile User Profile Dropdown (from Dashboard hero initials avatar)
+   ============================================================================ */
+.mob-user-menu {
+    position: fixed;
+    z-index: 120;
+    background: var(--sf, #fff);
+    border: 1px solid var(--bd, #e2e8f0);
+    border-radius: 14px;
+    padding: 6px;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, .16), 0 2px 6px rgba(15, 23, 42, .06);
+}
+.mum-hd {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+}
+.mum-av {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    background: #ede9fe;
+    color: #4f46e5;
+    font-size: 13.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.mum-info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+.mum-info b {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--tx, #0f172a);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.mum-info small {
+    font-size: 12px;
+    color: var(--mu, #64748b);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.mum-sep {
+    height: 1px;
+    background: var(--bd, #e2e8f0);
+    margin: 4px 6px;
+}
+.mum-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 0;
+    background: transparent;
+    padding: 10px;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--tx, #0f172a);
+    cursor: pointer;
+    text-align: left;
+}
+.mum-item:hover,
+.mum-item:active {
+    background: rgba(15, 23, 42, .05);
+}
+.mum-item svg {
+    width: 17px;
+    height: 17px;
+    color: var(--mu, #64748b);
+    flex-shrink: 0;
+}
+.mum-item.mum-danger {
+    color: #dc2626;
+}
+.mum-item.mum-danger svg {
+    color: #dc2626;
+}
+.mum-item.mum-danger:hover,
+.mum-item.mum-danger:active {
+    background: #fef2f2;
 }
