@@ -13306,3 +13306,260 @@ td.empty,
         z-index: 45;
     }
 }
+
+/* Mobile Invoices Listing & Document Preview */
+.inv-mob-bar,
+.inv-mob-list,
+.invd-mob-bar,
+.invd-mob-ft {
+    display: none;
+}
+
+@media (max-width: 680px) {
+    .pg.inv-list-page {
+        padding: 0 14px calc(94px + env(safe-area-inset-bottom, 0px)) !important;
+        gap: 12px;
+    }
+    .inv-list-page > .ntp-hd,
+    .inv-list-page .sm-tbl-wrap {
+        display: none !important;
+    }
+    .inv-list-page .acp-card {
+        background: transparent !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        gap: 12px;
+    }
+    .inv-mob-bar,
+    .invd-mob-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin: 0 -14px;
+        padding: 12px 14px 10px;
+        background: var(--sf);
+        border-bottom: 1px solid var(--bd);
+        position: sticky;
+        top: 0;
+        z-index: 30;
+    }
+    .inv-mob-bar-l,
+    .invd-mob-bar-l {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .inv-mob-bar h1,
+    .invd-mob-bar h1 {
+        margin: 0;
+        font-size: 19px;
+        font-weight: 800;
+        color: var(--tx);
+    }
+    .inv-mob-exp {
+        height: 36px;
+        padding: 0 13px;
+        font-size: 13px;
+        font-weight: 700;
+        border-radius: 10px;
+        white-space: nowrap;
+    }
+
+    .inv-list-page .cul-toolbar {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+        padding: 0 !important;
+        border: 0 !important;
+    }
+    .inv-list-page .cul-tools-right {
+        display: grid !important;
+        grid-template-columns: 1fr;
+        gap: 8px !important;
+        width: 100%;
+    }
+    .inv-list-page .cul-search,
+    .inv-list-page .cul-loc-sel {
+        width: 100% !important;
+        height: 42px;
+        border-radius: 12px;
+    }
+    .inv-list-page .ntp-tabs {
+        display: flex;
+        gap: 16px;
+        padding: 0 2px !important;
+        border-bottom: 1px solid var(--bd);
+    }
+    .inv-list-page .ntp-tab {
+        padding: 9px 2px 10px;
+        border: 0;
+        border-bottom: 2.5px solid transparent;
+        border-radius: 0;
+        background: transparent;
+        font-size: 13.5px;
+        font-weight: 600;
+        gap: 6px;
+        white-space: nowrap;
+    }
+    .inv-list-page .ntp-tab.on {
+        color: var(--ac);
+        border-bottom-color: var(--ac);
+    }
+    .inv-list-page .ntp-tab.on .ntp-tab-cnt {
+        background: #EDE9FE;
+        color: var(--ac);
+    }
+
+    .inv-mob-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .inv-mob-card {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 14px;
+        border-radius: 16px;
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        cursor: pointer;
+    }
+    .inv-mob-r1 {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+    .inv-mob-id {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 13px;
+    }
+    .inv-mob-id b {
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--ac);
+    }
+    .inv-mob-sep {
+        color: #CBD5E1;
+    }
+    .inv-mob-dt {
+        font-weight: 500;
+        color: #475569;
+    }
+    .inv-mob-r2 {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+    .inv-mob-info {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+    .inv-mob-info b {
+        font-size: 15.5px;
+        font-weight: 800;
+        color: var(--tx);
+    }
+    .inv-mob-info span {
+        font-size: 12.5px;
+        color: #475569;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .inv-mob-r2-acts {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex: none;
+    }
+    .inv-mob-chev {
+        color: #94A3B8;
+        display: grid;
+        place-items: center;
+    }
+    .inv-mob-r3 {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-top: 8px;
+        border-top: 1px solid var(--bd);
+        font-size: 12.5px;
+        color: #334155;
+    }
+    .inv-mob-meta {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        min-width: 0;
+    }
+    .inv-mob-meta svg {
+        color: #64748B;
+        flex: none;
+    }
+    .inv-mob-meta.pin svg {
+        color: var(--ac);
+    }
+
+    /* Document Preview */
+    body:has(.invd-page) .bn {
+        display: none !important;
+    }
+    .pg.invd-page {
+        padding: 0 14px calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+        gap: 12px;
+    }
+    .invd-page > .invd-top {
+        display: none !important;
+    }
+    .invd-page .invd-grid {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+    .invd-page .doc.panel {
+        border-radius: 16px !important;
+        padding: 16px !important;
+    }
+    .invd-mob-ft {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        gap: 10px;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+        background: var(--sf);
+        border-top: 1px solid var(--bd);
+        box-shadow: 0 -4px 16px rgba(15, 23, 42, .05);
+        z-index: 45;
+    }
+    .invd-mob-wa,
+    .invd-mob-ft .mpd-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        height: 44px;
+        border-radius: 12px;
+        font: inherit;
+        font-size: 13.5px;
+        font-weight: 700;
+        text-decoration: none;
+        width: 100%;
+    }
+    .invd-mob-wa {
+        border: 1px solid #86EFAC;
+        background: #FFFFFF;
+        color: #16A34A;
+    }
+}

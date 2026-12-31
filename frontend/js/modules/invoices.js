@@ -133,7 +133,20 @@ function invoicesListPage() {
         { id: 'last', label: 'Last month', cnt: lastMonthCnt }
     ];
 
-    return `<div class="pg sm-page">
+    const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+    const phoneMini = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
+    const pinMini = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`;
+    const chevR = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`;
+
+    return `<div class="pg sm-page inv-list-page">
+    <div class="inv-mob-bar">
+        <div class="inv-mob-bar-l">
+            <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="overview" aria-label="Back">${backSvg}</button>
+            <h1>Invoices</h1>
+        </div>
+        <button type="button" class="mpd-btn mpd-btn-pri inv-mob-exp" data-act="inv-export">${dlSvg} Export list</button>
+    </div>
+
     <div class="ntp-hd">
         <div class="ntp-hd-left">
             <span class="ntp-hd-ico">${receiptSvg}</span>
@@ -174,6 +187,35 @@ function invoicesListPage() {
                     ${branches.map(b => `<option value="${esc(b)}"${INV_BRANCH === b ? ' selected' : ''}>${esc(b)}</option>`).join('')}
                 </select>
             </div>
+        </div>
+
+        <div class="inv-mob-list">
+            ${rows.map(inv => {
+                const c = cust(inv.cid) || {};
+                const s = (S.sales || []).find(x => x.id === inv.saleId) || {};
+                const branch = smShortBranch(inv.shopName || S.set.store);
+                return `<div class="inv-mob-card" data-act="nav" data-p="invoices/${inv.id}">
+                    <div class="inv-mob-r1">
+                        <span class="inv-mob-id"><b>${esc(inv.id)}</b><span class="inv-mob-sep">|</span><span class="inv-mob-dt">${esc(fdt(inv.date))}</span></span>
+                        <span class="inv-deliv-pill">${ticksSvg}<span>Delivered</span></span>
+                    </div>
+                    <div class="inv-mob-r2">
+                        <div class="inv-mob-info">
+                            <b>${esc(c.name || s.custName || '—')}</b>
+                            <span>${esc(inv.brand)} ${esc(inv.model)}${inv.sn ? ' &bull; ' + esc(inv.sn) : ''}</span>
+                        </div>
+                        <div class="inv-mob-r2-acts" onclick="event.stopPropagation()">
+                            <button type="button" class="inv-dl-btn" data-act="inv-act" data-op="print" data-id="${esc(inv.id)}" aria-label="Download ${esc(inv.id)}">${dlSvg}</button>
+                            <span class="inv-mob-chev" aria-hidden="true">${chevR}</span>
+                        </div>
+                    </div>
+                    <div class="inv-mob-r3">
+                        <span class="inv-mob-meta">${phoneMini}<span>${esc(c.phone || s.custPhone || '—')}</span></span>
+                        <span class="inv-mob-sep">|</span>
+                        <span class="inv-mob-meta pin">${pinMini}<span>${esc(branch)}</span></span>
+                    </div>
+                </div>`;
+            }).join('') || `<div class="empty" style="padding:36px 16px">No invoices matching these filters.</div>`}
         </div>
 
         <div class="sm-tbl-wrap">
@@ -225,6 +267,11 @@ function invoicesListPage() {
             </table>
         </div>
     </div>
+
+    <div class="invd-mob-ft">
+        ${cleanPhone ? `<a class="invd-mob-wa" href="https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener">${waSvg}<span>Share on WhatsApp</span></a>` : ''}
+        <button type="button" class="mpd-btn mpd-btn-pri" onclick="window.print()">${dlSvg} Download PDF</button>
+    </div>
 </div>`;
 }
 
@@ -243,7 +290,17 @@ function invPage(id) {
     const waSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.01 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29z"/></svg>`;
     const infoSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>`;
 
+    const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+
     return `<div class="pg invd-page">
+    <div class="invd-mob-bar">
+        <div class="invd-mob-bar-l">
+            <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="invoices" aria-label="Back">${backSvg}</button>
+            <h1>Document preview</h1>
+        </div>
+        <button type="button" class="sd-mob-icon-btn" onclick="window.print()" aria-label="Print">${printSvg}</button>
+    </div>
+
     <div class="nsf-top invd-top">
         <nav class="nsf-bc">
             <button type="button" data-act="nav" data-p="invoices">Invoices</button>
