@@ -13767,7 +13767,7 @@ td.empty,
         border-radius: 50%;
         display: block;
     }
-    .scm-mdot.empty {
+    .scm-mdot.no-dot {
         visibility: hidden;
     }
 

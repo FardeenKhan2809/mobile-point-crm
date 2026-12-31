@@ -297,7 +297,7 @@ function calendar() {
             const dc = dotColorOf(filteredEvents.filter(e => e.date === d));
             mCells.push(`<button type="button" class="scm-mcell${isOut ? ' out' : ''}${isToday ? ' today' : ''}" data-act="cal-day" data-d="${d}">
                 <span class="scm-mnum">${+d.slice(8, 10)}</span>
-                ${dc ? `<i class="scm-mdot" style="background:${dc}"></i>` : '<i class="scm-mdot empty"></i>'}
+                ${dc ? `<i class="scm-mdot" style="background:${dc}"></i>` : '<i class="scm-mdot no-dot"></i>'}
             </button>`);
         }
         mobBodyHtml = `
@@ -335,7 +335,7 @@ function calendar() {
                     return `<button type="button" class="scm-wday${isToday ? ' today' : ''}" data-act="cal-day" data-d="${d}">
                         <small>${L(d, { weekday: 'short' })}</small>
                         <span class="scm-mnum">${+d.slice(8, 10)}</span>
-                        ${dc ? `<i class="scm-mdot" style="background:${dc}"></i>` : '<i class="scm-mdot empty"></i>'}
+                        ${dc ? `<i class="scm-mdot" style="background:${dc}"></i>` : '<i class="scm-mdot no-dot"></i>'}
                     </button>`;
                 }).join('')}
             </div>
