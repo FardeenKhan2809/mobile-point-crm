@@ -150,8 +150,112 @@
         showOfflineView,
         hideLoginView,
         hydrateState,
+        loadModule,
+        ensureRouteData,
+        dashboard: {
+            summary: () => request('/dashboard/summary'),
+        },
         boot,
     };
+
+    const loadedModules = new Set();
+    const inFlightModules = new Map();
+
+    function canViewModule(mod) {
+        if (typeof currentUser === 'undefined' || !currentUser) return false;
+        if (currentUser.status && currentUser.status !== 'Active') return false;
+        if (currentUser.preset === 'admin') return true;
+        const p = currentUser.permissions && currentUser.permissions[mod];
+        return !!(p && p.enabled && p.view);
+    }
+
+    function ensureStateArrays() {
+        if (typeof S === 'undefined') return;
+        const arrKeys = ['customers', 'products', 'sales', 'invoices', 'automations', 'templates', 'campaigns', 'msgs', 'feed', 'read', 'users'];
+        arrKeys.forEach(k => { if (!Array.isArray(S[k])) S[k] = []; });
+        if (!S.whatsapp || typeof S.whatsapp !== 'object') S.whatsapp = {};
+    }
+
+    function loadModule(mod, force = false) {
+        if (!apiReady || !canViewModule(mod)) return Promise.resolve(false);
+        if (!force && loadedModules.has(mod)) return Promise.resolve(true);
+        if (!force && inFlightModules.has(mod)) return inFlightModules.get(mod);
+
+        let task;
+        switch (mod) {
+            case 'customers':
+                task = API.customers.list().then(rows => { if (typeof S !== 'undefined') S.customers = Array.isArray(rows) ? rows : (rows?.data || []); });
+                break;
+            case 'products':
+                task = API.products.list().then(rows => { if (typeof S !== 'undefined') S.products = Array.isArray(rows) ? rows : (rows?.data || []); });
+                break;
+            case 'sales':
+                task = API.sales.list().then(rows => { if (typeof S !== 'undefined') S.sales = Array.isArray(rows) ? rows : (rows?.data || []); });
+                break;
+            case 'invoices':
+                task = API.invoices.list().then(rows => { if (typeof S !== 'undefined') S.invoices = Array.isArray(rows) ? rows : (rows?.data || []); });
+                break;
+            case 'users':
+                task = API.users.list().then(rows => { if (typeof S !== 'undefined') S.users = Array.isArray(rows) ? rows : (rows?.data || []); });
+                break;
+            case 'automations':
+                task = Promise.allSettled([
+                    API.whatsapp.settings(),
+                    API.whatsapp.automations(),
+                    API.whatsapp.templates(),
+                    API.whatsapp.campaigns(),
+                    API.whatsapp.messages(),
+                ]).then(([waSet, autos, tpls, camps, msgs]) => {
+                    if (typeof S === 'undefined') return;
+                    if (waSet.status === 'fulfilled' && waSet.value) S.whatsapp = waSet.value;
+                    if (autos.status === 'fulfilled' && Array.isArray(autos.value)) S.automations = autos.value;
+                    if (tpls.status === 'fulfilled' && Array.isArray(tpls.value)) S.templates = tpls.value;
+                    if (camps.status === 'fulfilled' && Array.isArray(camps.value)) S.campaigns = camps.value;
+                    if (msgs.status === 'fulfilled' && Array.isArray(msgs.value)) S.msgs = msgs.value;
+                });
+                break;
+            default:
+                return Promise.resolve(false);
+        }
+
+        const p = task
+            .then(() => {
+                loadedModules.add(mod);
+                return true;
+            })
+            .catch(() => false)
+            .finally(() => {
+                inFlightModules.delete(mod);
+            });
+
+        inFlightModules.set(mod, p);
+        return p;
+    }
+
+    const ROUTE_MODULES = {
+        overview: ['sales', 'customers', 'products', 'invoices'],
+        calendar: ['sales', 'customers'],
+        reports: ['sales', 'customers', 'products'],
+        customers: ['customers', 'sales'],
+        products: ['products', 'sales'],
+        sales: ['sales', 'customers', 'products', 'invoices'],
+        invoices: ['invoices', 'sales', 'customers'],
+        automations: ['automations', 'customers', 'sales'],
+        users: ['users'],
+        notifications: ['sales', 'customers'],
+    };
+
+    function ensureRouteData(page, rerenderOnUpdate = true) {
+        const key = String(page || 'overview').split('/')[0];
+        const mods = ROUTE_MODULES[key] || [];
+        const pending = mods.filter(m => canViewModule(m) && !loadedModules.has(m));
+        if (!pending.length) return Promise.resolve(false);
+
+        return Promise.allSettled(pending.map(m => loadModule(m))).then(() => {
+            if (rerenderOnUpdate && typeof render === 'function') render(true);
+            return true;
+        });
+    }
 
     function applyState(payload) {
         if (!payload) return;
@@ -162,6 +266,7 @@
         if (payload.state && typeof S !== 'undefined') {
             Object.assign(S, payload.state);
         }
+        ensureStateArrays();
         if (payload.state && payload.state.set && payload.state.set.theme) {
             document.documentElement.setAttribute('data-theme', payload.state.set.theme);
         }
@@ -224,8 +329,7 @@
                 const email = form.email.value.trim();
                 const password = form.password.value;
                 await API.login(email, password, true);
-                const bootData = await API.bootstrap();
-                applyState(bootData);
+                await hydrateState();
                 hideLoginView();
                 if (typeof render === 'function') render();
                 if (typeof toast === 'function') toast('Welcome back, ' + (currentUser?.name || 'User'));
@@ -286,8 +390,23 @@
     }
 
     async function hydrateState() {
+        loadedModules.clear();
+        inFlightModules.clear();
         const bootData = await API.bootstrap();
         applyState(bootData);
+
+        const activePage = (typeof location !== 'undefined' && location.hash)
+            ? location.hash.replace(/^#/, '')
+            : 'overview';
+        await ensureRouteData(activePage, false);
+
+        // Background-load remaining permitted modules so subsequent tab switches feel instant
+        setTimeout(() => {
+            ['customers', 'products', 'sales', 'invoices', 'automations', 'users'].forEach(m => {
+                if (canViewModule(m) && !loadedModules.has(m)) loadModule(m);
+            });
+        }, 0);
+
         return bootData;
     }
 

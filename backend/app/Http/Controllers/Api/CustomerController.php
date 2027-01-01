@@ -25,7 +25,22 @@ class CustomerController extends Controller
                     ->orWhere('pincode', 'like', "%{$search}%");
             });
         }
-        return response()->json($query->orderByDesc('created_at')->get()->map->toFrontendArray()->values());
+        $query->orderByDesc('created_at');
+
+        if ($perPage = (int) $request->query('per_page', 0)) {
+            $page = $query->paginate(min(max($perPage, 1), 100));
+            return response()->json([
+                'data' => collect($page->items())->map->toFrontendArray()->values(),
+                'meta' => [
+                    'current_page' => $page->currentPage(),
+                    'last_page' => $page->lastPage(),
+                    'per_page' => $page->perPage(),
+                    'total' => $page->total(),
+                ],
+            ]);
+        }
+
+        return response()->json($query->get()->map->toFrontendArray()->values());
     }
 
     public function show(string $id): JsonResponse

@@ -38,20 +38,36 @@ class BootstrapController extends Controller
             ->all();
 
         $state = [
-            'customers' => Customer::orderByDesc('created_at')->get()->map->toFrontendArray()->values()->all(),
-            'products' => Product::orderBy('brand')->get()->map->toFrontendArray()->values()->all(),
-            'sales' => Sale::with(['images', 'reviews'])->orderByDesc('sale_date')->orderByDesc('created_at')->get()->map->toFrontendArray()->values()->all(),
-            'invoices' => Invoice::orderByDesc('invoice_date')->orderByDesc('created_at')->get()->map->toFrontendArray()->values()->all(),
-            'automations' => Automation::orderBy('id')->get()->map->toFrontendArray()->values()->all(),
-            'templates' => WhatsappTemplate::orderBy('name')->get()->map->toFrontendArray()->values()->all(),
-            'campaigns' => WhatsappCampaign::orderByDesc('created_at')->get()->map->toFrontendArray()->values()->all(),
-            'msgs' => WhatsappMessage::orderByDesc('created_at')->get()->map->toFrontendArray()->values()->all(),
-            'feed' => ActivityFeed::orderByDesc('created_at')->limit(100)->get()->map->toFrontendArray()->values()->all(),
-            'read' => $readKeys,
-            'users' => User::orderBy('id')->get()->map->toFrontendArray()->values()->all(),
             'set' => $store->toFrontendArray(),
-            'whatsapp' => $wa->getSettings()->toFrontendArray(),
+            'read' => $readKeys,
+            'feed' => ActivityFeed::orderByDesc('created_at')->limit(50)->get()->map->toFrontendArray()->values()->all(),
         ];
+
+        // Legacy opt-in (?full=1): still strictly permission-gated and bounded
+        if ($request->boolean('full')) {
+            if ($user->hasPermission('customers', 'view')) {
+                $state['customers'] = Customer::orderByDesc('created_at')->limit(500)->get()->map->toFrontendArray()->values()->all();
+            }
+            if ($user->hasPermission('products', 'view')) {
+                $state['products'] = Product::orderBy('brand')->limit(500)->get()->map->toFrontendArray()->values()->all();
+            }
+            if ($user->hasPermission('sales', 'view')) {
+                $state['sales'] = Sale::with(['images', 'reviews'])->orderByDesc('sale_date')->orderByDesc('created_at')->limit(500)->get()->map->toFrontendArray()->values()->all();
+            }
+            if ($user->hasPermission('invoices', 'view')) {
+                $state['invoices'] = Invoice::orderByDesc('invoice_date')->orderByDesc('created_at')->limit(500)->get()->map->toFrontendArray()->values()->all();
+            }
+            if ($user->hasPermission('automations', 'view')) {
+                $state['automations'] = Automation::orderBy('id')->get()->map->toFrontendArray()->values()->all();
+                $state['templates'] = WhatsappTemplate::orderBy('name')->get()->map->toFrontendArray()->values()->all();
+                $state['campaigns'] = WhatsappCampaign::orderByDesc('created_at')->limit(200)->get()->map->toFrontendArray()->values()->all();
+                $state['msgs'] = WhatsappMessage::orderByDesc('created_at')->limit(200)->get()->map->toFrontendArray()->values()->all();
+                $state['whatsapp'] = $wa->getSettings()->toFrontendArray();
+            }
+            if ($user->hasPermission('users', 'view')) {
+                $state['users'] = User::orderBy('id')->get()->map->toFrontendArray()->values()->all();
+            }
+        }
 
         return response()->json([
             'user' => $user->toFrontendArray(),

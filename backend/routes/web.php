@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BootstrapController;
 use App\Http\Controllers\Api\CatalogController;
 use App\Http\Controllers\Api\CustomerController;
+use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\InvoiceController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ReportController;
@@ -26,6 +27,7 @@ Route::prefix('api')->group(function () {
     Route::middleware('auth')->group(function () {
         Route::get('auth/me', [AuthController::class, 'me']);
         Route::get('bootstrap', [BootstrapController::class, 'index']);
+        Route::get('dashboard/summary', [DashboardController::class, 'summary'])->middleware('perm:overview,view');
 
         Route::get('catalog/brands', [CatalogController::class, 'brands']);
         Route::get('catalog/models', [CatalogController::class, 'models']);

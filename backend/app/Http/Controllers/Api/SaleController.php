@@ -22,11 +22,24 @@ use Illuminate\Support\Str;
 
 class SaleController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        return response()->json(
-            Sale::with(['images', 'reviews'])->orderByDesc('sale_date')->orderByDesc('created_at')->get()->map->toFrontendArray()->values()
-        );
+        $query = Sale::with(['images', 'reviews'])->orderByDesc('sale_date')->orderByDesc('created_at');
+
+        if ($perPage = (int) $request->query('per_page', 0)) {
+            $page = $query->paginate(min(max($perPage, 1), 100));
+            return response()->json([
+                'data' => collect($page->items())->map->toFrontendArray()->values(),
+                'meta' => [
+                    'current_page' => $page->currentPage(),
+                    'last_page' => $page->lastPage(),
+                    'per_page' => $page->perPage(),
+                    'total' => $page->total(),
+                ],
+            ]);
+        }
+
+        return response()->json($query->get()->map->toFrontendArray()->values());
     }
 
     public function show(string $id): JsonResponse

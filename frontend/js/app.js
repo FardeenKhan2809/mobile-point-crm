@@ -200,6 +200,9 @@ function go(p, f, q) {
     V.page = p;
     location.hash = p;
     render();
+    if (window.API && typeof window.API.ensureRouteData === 'function') {
+        window.API.ensureRouteData(p, true);
+    }
 }
 
 function act(a, e) {
