@@ -30,10 +30,14 @@ class CatalogController extends Controller
     public function models(Request $request): JsonResponse
     {
         $limit = min(max((int) $request->query('limit', 25), 1), 100);
+        $page = max((int) $request->query('page', 1), 1);
         $query = AcCatalogModel::query();
 
         if ($brand = trim((string) $request->query('brand', ''))) {
             $query->where('brand', $brand);
+        }
+        if ($cap = trim((string) $request->query('capacity', ''))) {
+            $query->where('capacity', 'like', "%{$cap}%");
         }
         if ($star = trim((string) $request->query('star', ''))) {
             $query->where('star', $star);
@@ -53,10 +57,14 @@ class CatalogController extends Controller
         }
 
         $total = (clone $query)->count();
-        $items = $query->orderByDesc('source')->orderBy('brand')->orderBy('model')->limit($limit)->get();
+        $offset = ($page - 1) * $limit;
+        $items = $query->orderByDesc('source')->orderBy('brand')->orderBy('model')->offset($offset)->limit($limit)->get();
 
         return response()->json([
             'total' => $total,
+            'page' => $page,
+            'limit' => $limit,
+            'lastPage' => max(1, (int) ceil($total / $limit)),
             'models' => $items->map->toFrontendArray()->values()->all(),
         ]);
     }

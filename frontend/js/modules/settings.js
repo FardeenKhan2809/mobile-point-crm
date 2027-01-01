@@ -394,14 +394,18 @@ async function handleSettingsSave() {
         srv2Days: +fd.get('srv2Days') || 330,
         leadDays: +fd.get('leadDays') || 14
     };
+    const saveBtn = document.querySelector('[data-act="settings-save"]');
     if (window.API && window.API.isReady) {
+        if (typeof setBtnLoading === 'function') setBtnLoading(saveBtn, true, 'Saving...');
         try {
             const updated = await window.API.settings.update(payload);
             Object.assign(S.set, updated);
-            toast('Settings saved successfully');
+            toast('Settings saved successfully', 'ok');
             render(true);
         } catch (err) {
             toast(err.message || 'Failed to save settings', 'er');
+        } finally {
+            if (typeof setBtnLoading === 'function') setBtnLoading(saveBtn, false);
         }
         return;
     }
@@ -430,7 +434,9 @@ async function handleUserPermSave() {
         };
     });
 
+    const saveBtn = document.querySelector('[data-act="user-perm-save"]');
     if (window.API && window.API.isReady) {
+        if (typeof setBtnLoading === 'function') setBtnLoading(saveBtn, true, 'Saving...');
         try {
             const payload = { permissions };
             if (chosenPreset && PRESETS[chosenPreset]) payload.preset = chosenPreset;
@@ -438,10 +444,12 @@ async function handleUserPermSave() {
             const idx = S.users.findIndex(x => x.id === uid);
             if (idx >= 0) S.users[idx] = updated;
             if (currentUser && currentUser.id === uid) currentUser = updated;
-            toast('Permissions saved for ' + updated.name);
+            toast('Permissions saved for ' + updated.name, 'ok');
             go('users');
         } catch (err) {
             toast(err.message || 'Failed to save permissions', 'er');
+        } finally {
+            if (typeof setBtnLoading === 'function') setBtnLoading(saveBtn, false);
         }
         return;
     }

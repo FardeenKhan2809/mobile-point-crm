@@ -352,7 +352,14 @@ function saleFormPage(id) {
     }
 
     const c = s ? (cust(s.cid) || {}) : (S.customers[0] || {});
-    const p = s ? (S.products.find(x => x.id === s.pid) || S.products[0] || {}) : (S.products[0] || {});
+    const prefill = (!s && window.__PREFILL_MODEL) ? window.__PREFILL_MODEL : null;
+    if (prefill) {
+        SALE_PROD_MODE = 'new';
+        window.__PREFILL_MODEL = null;
+    }
+    const p = s
+        ? (S.products.find(x => x.id === s.pid) || S.products[0] || {})
+        : (prefill || S.products[0] || {});
 
     const purchaseDate = s ? s.date : D(0);
     const installDate = s ? (s.installDate || '') : D(1);
@@ -895,7 +902,10 @@ async function handleSaleSave() {
     const srv1Date = cdd(saleDate, S.set.srv1Days || 120);
     const srv2Date = cdd(saleDate, S.set.srv2Days || 330);
 
+    const saveBtn = document.querySelector('[data-act="sale-save"]');
+
     if (window.API && window.API.isReady) {
+        if (typeof setBtnLoading === 'function') setBtnLoading(saveBtn, true, saleId ? 'Saving...' : 'Recording sale...');
         try {
             let customer = S.customers.find(c => c.id === cid);
             const custPayload = {
@@ -998,6 +1008,8 @@ async function handleSaleSave() {
             go('sales/' + savedSale.id);
         } catch (err) {
             toast(err.message || 'Failed to save sale', 'er');
+        } finally {
+            if (typeof setBtnLoading === 'function') setBtnLoading(saveBtn, false);
         }
         return;
     }

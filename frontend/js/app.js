@@ -20,6 +20,7 @@ function subPage(p) {
     if (a[0] === 'products') {
         if (a[1] === 'new') return prodFormPage();
         if (a[1] === 'edit') return prodFormPage(a[2]);
+        if (a[1] === 'catalog') return catalogModelPage();
         if (a[1]) return prodPage(a[1]);
     }
     if (a[0] === 'sales') {
@@ -143,8 +144,10 @@ function render(keep) {
     const th = $('#th'); if (th) th.innerHTML = ic('moon');
     const ab = $('#ab'); if (ab) ab.innerHTML = ic('pulse');
 
-    const sub = subPage(p0);
-    if (sub) {
+    const sub = (window.API && typeof window.API.isRouteLoading === 'function' && window.API.isRouteLoading(p0)) ? null : subPage(p0);
+    if (window.API && typeof window.API.isRouteLoading === 'function' && window.API.isRouteLoading(p0) && typeof skeletonPage === 'function') {
+        main.innerHTML = skeletonPage(p0);
+    } else if (sub) {
         main.innerHTML = sub;
     } else if (p === 'products') {
         main.innerHTML = productsListPage();
@@ -861,12 +864,14 @@ function act(a, e) {
             if (auto) {
                 if (window.API && window.API.isReady) {
                     const phone = (S.whatsapp && S.whatsapp.phone) || '+91 98250 12345';
+                    if (typeof setBtnLoading === 'function') setBtnLoading(a, true, 'Sending...');
                     window.API.whatsapp.sendMessage({ phone, tpl: auto.name, text: auto.body }).then(() => {
                         auto.sentCount = (auto.sentCount || 0) + 1;
                         closeM();
                         toast('Test message logged & sent to ' + phone, 'ok');
                         render(true);
-                    }).catch(err => toast(err.message || 'Test send failed', 'er'));
+                    }).catch(err => toast(err.message || 'Test send failed', 'er'))
+                      .finally(() => { if (typeof setBtnLoading === 'function') setBtnLoading(a, false); });
                 } else {
                     auto.sentCount = (auto.sentCount || 0) + 1;
                     S.feed.unshift({ id: 'EV' + Date.now(), t: 'Simulated WhatsApp message sent: ' + auto.name, time: 'Just now', k: 'messages', p: 'automations' });
@@ -885,11 +890,13 @@ function act(a, e) {
                 const body = tb.value.trim();
                 auto.body = body;
                 if (window.API && window.API.isReady) {
+                    if (typeof setBtnLoading === 'function') setBtnLoading(a, true, 'Saving...');
                     window.API.whatsapp.updateAutomation(auto.id, { body }).then(() => {
                         closeM();
-                        toast('Automation template saved');
+                        toast('Automation template saved', 'ok');
                         render(true);
-                    }).catch(err => toast(err.message || 'Failed to save template', 'er'));
+                    }).catch(err => toast(err.message || 'Failed to save template', 'er'))
+                      .finally(() => { if (typeof setBtnLoading === 'function') setBtnLoading(a, false); });
                 } else {
                     save();
                     closeM();
@@ -933,12 +940,14 @@ function act(a, e) {
             if (phoneIdEl && phoneIdEl.value) payload.phoneNumberId = phoneIdEl.value.trim();
             if (tokenEl && tokenEl.value) payload.apiKey = tokenEl.value.trim();
             if (window.API && window.API.isReady) {
+                if (typeof setBtnLoading === 'function') setBtnLoading(a, true, 'Saving...');
                 window.API.whatsapp.updateSettings(payload).then(updated => {
                     S.whatsapp = updated;
                     toast('WhatsApp Business connection verified & saved', 'ok');
                     if (V.page === 'automations/account') go('automations');
                     else render(true);
-                }).catch(err => toast(err.message || 'Failed to save WhatsApp settings', 'er'));
+                }).catch(err => toast(err.message || 'Failed to save WhatsApp settings', 'er'))
+                  .finally(() => { if (typeof setBtnLoading === 'function') setBtnLoading(a, false); });
                 return;
             }
             if (S.whatsapp) Object.assign(S.whatsapp, payload, { lastSync: 'Just now' });
@@ -1184,6 +1193,88 @@ function act(a, e) {
             return handleCustSave();
         case 'prod-save':
             return handleProdSave();
+        case 'acp-tab':
+            ACP_TAB = d.tab === 'catalog' ? 'catalog' : 'sold';
+            if (ACP_TAB === 'catalog' && ACP_CAT_ITEMS === null && !ACP_CAT_LOADING) {
+                acpLoadCatalog(true);
+            }
+            render(true);
+            return;
+        case 'acp-cat-page': {
+            const nextPage = Math.max(1, parseInt(d.page, 10) || 1);
+            if (nextPage === ACP_CAT_PAGE) return;
+            ACP_CAT_PAGE = nextPage;
+            acpLoadCatalog(false);
+            return;
+        }
+        case 'acp-mob-filters':
+            if (typeof acpOpenFilterSheet === 'function') acpOpenFilterSheet();
+            return;
+        case 'acp-fs-pill': {
+            const grp = d.group;
+            const val = d.val;
+            document.querySelectorAll(`.acp-fs-pill[data-group="${grp}"]`).forEach(btn => {
+                btn.classList.toggle('on', btn.dataset.val === val);
+            });
+            return;
+        }
+        case 'acp-fs-reset': {
+            if (ACP_TAB === 'catalog') {
+                ACP_CAT_BRAND = 'all';
+                ACP_CAT_CAP = 'all';
+                ACP_CAT_STAR = 'all';
+                ACP_CAT_TYPE = 'all';
+                closeM();
+                acpLoadCatalog(true);
+            } else {
+                ACP_BRAND = 'all';
+                ACP_CAP = 'all';
+                closeM();
+                render(true);
+            }
+            return;
+        }
+        case 'acp-fs-apply': {
+            const bSel = document.getElementById('acp-fs-brand');
+            const cSel = document.getElementById('acp-fs-cap');
+            if (ACP_TAB === 'catalog') {
+                ACP_CAT_BRAND = bSel ? bSel.value : 'all';
+                ACP_CAT_CAP = cSel ? cSel.value : 'all';
+                const starOn = document.querySelector('.acp-fs-pill[data-group="star"].on');
+                const typeOn = document.querySelector('.acp-fs-pill[data-group="type"].on');
+                ACP_CAT_STAR = starOn ? starOn.dataset.val : 'all';
+                ACP_CAT_TYPE = typeOn ? typeOn.dataset.val : 'all';
+                closeM();
+                acpLoadCatalog(true);
+            } else {
+                ACP_BRAND = bSel ? bSel.value : 'all';
+                ACP_CAP = cSel ? cSel.value : 'all';
+                closeM();
+                render(true);
+            }
+            return;
+        }
+        case 'acp-cat-open': {
+            if (e && e.target && e.target.closest('[data-act="acp-cat-sell"]')) return;
+            const idx = parseInt(d.idx, 10);
+            const item = Array.isArray(ACP_CAT_ITEMS) ? ACP_CAT_ITEMS[idx] : null;
+            if (!item) return;
+            window.__VIEW_CATALOG_MODEL = item;
+            go('products/catalog');
+            return;
+        }
+        case 'pd-toggle-spec':
+            PD_SPEC_OPEN = !PD_SPEC_OPEN;
+            render(true);
+            return;
+        case 'acp-cat-sell': {
+            let item;
+            try { item = JSON.parse(decodeURIComponent(d.item || '')); } catch (_) { return; }
+            if (!item || !item.brand || !item.model) return;
+            window.__PREFILL_MODEL = item;
+            go('sales/new');
+            return;
+        }
         case 'settings-save':
             return handleSettingsSave();
         case 'settings-cancel':
@@ -1617,6 +1708,18 @@ document.addEventListener('change', e => {
     } else if (t.id === 'acp-brand-sel') {
         ACP_BRAND = t.value;
         render(true);
+    } else if (t.id === 'acp-cat-brand') {
+        ACP_CAT_BRAND = t.value;
+        acpLoadCatalog(true);
+    } else if (t.id === 'acp-cat-cap') {
+        ACP_CAT_CAP = t.value;
+        acpLoadCatalog(true);
+    } else if (t.id === 'acp-cat-star') {
+        ACP_CAT_STAR = t.value;
+        acpLoadCatalog(true);
+    } else if (t.id === 'acp-cat-type') {
+        ACP_CAT_TYPE = t.value;
+        acpLoadCatalog(true);
     } else if (t.id === 'acp-cap-sel') {
         ACP_CAP = t.value;
         render(true);
@@ -1775,6 +1878,9 @@ document.addEventListener('input', e => {
             ni.focus();
             try { ni.setSelectionRange(pos, pos); } catch (_) {}
         }
+    } else if (e.target.id === 'acp-cat-search') {
+        ACP_CAT_Q = e.target.value;
+        acpScheduleCatalogSearch();
     } else if (e.target.id === 'act-search-input') {
         V.actQ = e.target.value;
         const pos = e.target.selectionStart;
@@ -1887,6 +1993,18 @@ document.addEventListener('submit', e => {
         const preset = fd.get('preset') || '';
         if (!name || !email) return toast('Name and email are required', 'er');
         if (!preset || !PRESETS[preset]) return toast('Please select a role preset', 'er');
+        const submitBtn = e.target.querySelector('[type="submit"], button.pri');
+        if (window.API && window.API.isReady) {
+            if (typeof setBtnLoading === 'function') setBtnLoading(submitBtn, true, 'Adding...');
+            window.API.users.create({ name, email, phone, preset, status: 'Active' }).then(created => {
+                S.users.push(created);
+                closeM();
+                toast('Staff user added', 'ok');
+                go('users');
+            }).catch(err => toast(err.message || 'Failed to add user', 'er'))
+              .finally(() => { if (typeof setBtnLoading === 'function') setBtnLoading(submitBtn, false); });
+            return;
+        }
         const newU = {
             id: 'U' + (S.users.length + 1),
             name,
@@ -1900,7 +2018,7 @@ document.addEventListener('submit', e => {
         S.users.push(newU);
         save();
         closeM();
-        toast('Staff user added');
+        toast('Staff user added', 'ok');
         go('users');
     }
 });

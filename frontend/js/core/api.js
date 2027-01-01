@@ -47,6 +47,8 @@
 
     const API = {
         get isReady() { return apiReady; },
+        get isBooting() { return booting; },
+        isRouteLoading,
         getCsrf: () => request('/csrf-token'),
         login: (email, password, remember = true) =>
             request('/auth/login', { method: 'POST', body: { email, password, remember } }),
@@ -160,6 +162,14 @@
 
     const loadedModules = new Set();
     const inFlightModules = new Map();
+    let booting = true;
+
+    function isRouteLoading(page) {
+        if (booting) return true;
+        const key = String(page || 'overview').split('/')[0];
+        const mods = ROUTE_MODULES[key] || [];
+        return mods.some(m => canViewModule(m) && !loadedModules.has(m));
+    }
 
     function canViewModule(mod) {
         if (typeof currentUser === 'undefined' || !currentUser) return false;
@@ -286,7 +296,7 @@
         lv.innerHTML = `
             <div style="width:100%;max-width:400px;background:var(--card,#fff);border:1px solid var(--bd,#e5e7eb);border-radius:16px;padding:28px;box-shadow:0 20px 45px rgba(15,23,42,.08)">
                 <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
-                    <img src="assets/main-logo.png" alt="Mobile Point" width="40" height="40" style="border-radius:10px">
+                    <img src="assets/store.webp" alt="Mobile Point" width="40" height="40" style="border-radius:10px">
                     <div>
                         <div style="font-size:18px;font-weight:700;color:var(--tx,#0f172a)">Mobile Point AC Care</div>
                         <div style="font-size:12px;color:var(--mu,#64748b)">Sign in to manage sales &amp; services</div>
@@ -321,8 +331,8 @@
             e.preventDefault();
             const btn = document.getElementById('mp-login-btn');
             const errEl = document.getElementById('login-err');
-            btn.disabled = true;
-            btn.textContent = 'Signing in...';
+            if (typeof setBtnLoading === 'function') setBtnLoading(btn, true, 'Signing in...');
+            else { btn.disabled = true; btn.textContent = 'Signing in...'; }
             if (errEl) errEl.style.display = 'none';
 
             try {
@@ -332,15 +342,15 @@
                 await hydrateState();
                 hideLoginView();
                 if (typeof render === 'function') render();
-                if (typeof toast === 'function') toast('Welcome back, ' + (currentUser?.name || 'User'));
+                if (typeof toast === 'function') toast('Welcome back, ' + (currentUser?.name || 'User'), 'ok');
             } catch (err) {
                 if (errEl) {
                     errEl.textContent = err.message || 'Sign in failed';
                     errEl.style.cssText = 'display:block;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;padding:10px 12px;border-radius:8px;font-size:13px;margin-bottom:14px';
                 }
             } finally {
-                btn.disabled = false;
-                btn.textContent = 'Sign In';
+                if (typeof setBtnLoading === 'function') setBtnLoading(btn, false);
+                else { btn.disabled = false; btn.textContent = 'Sign In'; }
             }
         });
     }
@@ -411,15 +421,20 @@
     }
 
     async function boot() {
+        booting = true;
         if (!/^https?:$/i.test(window.location.protocol)) {
+            booting = false;
             showOfflineView("Please open Mobile Point AC Care from its application URL to sign in and view live records.");
             return;
         }
+        if (typeof render === 'function') render();
         try {
             await hydrateState();
+            booting = false;
             hideLoginView();
             if (typeof render === 'function') render();
         } catch (err) {
+            booting = false;
             if (err && err.status === 401) {
                 showLoginView();
             } else {

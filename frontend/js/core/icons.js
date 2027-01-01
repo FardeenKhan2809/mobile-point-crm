@@ -1,7 +1,7 @@
 "use strict";
 
 function mpLogo(s = 32) {
-    return `<img src="assets/main-logo.png" alt="Mobile Point" width="${s}" height="${s}" style="width:${s}px;height:${s}px;flex:none;border-radius:10px;object-fit:cover;display:block">`;
+    return `<img src="assets/store.webp" alt="Mobile Point" width="${s}" height="${s}" style="width:${s}px;height:${s}px;flex:none;border-radius:10px;object-fit:cover;display:block">`;
 }
 
 const IC = {

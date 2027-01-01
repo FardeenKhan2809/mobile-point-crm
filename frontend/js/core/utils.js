@@ -23,11 +23,144 @@ const BK = {
 const B = s => `<span class="b ${BK[s] || ''}">${esc(s)}</span>`;
 
 function toast(m, t) {
+    const host = $('#ts');
+    if (!host) return;
+    const msg = String(m ?? '');
+    const lower = msg.toLowerCase();
+    let kind = '';
+    if (t === 'ok' || t === 'success') kind = 'ok';
+    else if (t === 'er' || t === 'err' || t === 'error') kind = 'er';
+    else if (t === 'wa' || t === 'warn' || t === 'warning') kind = 'wa';
+    else if (t === 'info') kind = 'info';
+    else if (/(failed|error|unable|please |required|invalid|missing|already exists|not found|denied|forbidden)/.test(lower)) kind = 'er';
+    else if (/(paused|discarded|warning|pending|unsaved)/.test(lower)) kind = 'wa';
+    else if (/(created|updated|saved|recorded|added|sent|delivered|exported|synced|verified|welcome|completed|success|activated|deleted|removed|copied|set as main)/.test(lower)) kind = 'ok';
+    else kind = 'info';
+
+    const icons = {
+        ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+        er: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>',
+        wa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4M12 17h.01"/></svg>',
+        info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>',
+    };
+    const titles = { ok: 'Success', er: 'Error', wa: 'Heads up', info: 'Notice' };
+    const dur = (kind === 'er' || kind === 'wa') ? 4800 : 3600;
+
+    while (host.children.length >= 4) host.firstElementChild.remove();
+
     const e = document.createElement('div');
-    e.className = 't ' + (t || '');
-    e.textContent = m;
-    $('#ts').append(e);
-    setTimeout(() => e.remove(), 3200);
+    e.className = `t ${kind}`;
+    e.setAttribute('role', kind === 'er' ? 'alert' : 'status');
+    e.style.setProperty('--t-dur', dur + 'ms');
+    e.innerHTML = `<span class="t-ico" aria-hidden="true">${icons[kind]}</span>` +
+        `<div class="t-body"><div class="t-title">${titles[kind]}</div><div class="t-msg">${esc(msg)}</div></div>` +
+        `<button type="button" class="t-close" aria-label="Dismiss">&times;</button>` +
+        `<span class="t-bar" aria-hidden="true"></span>`;
+
+    const dismiss = () => {
+        if (e.classList.contains('out')) return;
+        e.classList.add('out');
+        setTimeout(() => e.remove(), 220);
+    };
+    const closeBtn = e.querySelector('.t-close');
+    if (closeBtn) closeBtn.addEventListener('click', dismiss);
+
+    let timer = setTimeout(dismiss, dur);
+    e.addEventListener('mouseenter', () => { clearTimeout(timer); e.classList.add('paused'); });
+    e.addEventListener('mouseleave', () => { e.classList.remove('paused'); timer = setTimeout(dismiss, 1600); });
+
+    host.append(e);
+}
+
+function setBtnLoading(btn, loading, label) {
+    if (!btn) return;
+    if (loading) {
+        if (!btn.dataset.mpOrigHtml) btn.dataset.mpOrigHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.classList.add('is-loading');
+        btn.setAttribute('aria-busy', 'true');
+        btn.innerHTML = `<span class="mp-spin" aria-hidden="true"></span><span>${esc(label || 'Saving...')}</span>`;
+    } else {
+        if (btn.dataset.mpOrigHtml !== undefined) {
+            btn.innerHTML = btn.dataset.mpOrigHtml;
+            delete btn.dataset.mpOrigHtml;
+        }
+        btn.disabled = false;
+        btn.classList.remove('is-loading');
+        btn.removeAttribute('aria-busy');
+    }
+}
+
+function skeletonRows(count = 6, cols = 5) {
+    const widths = ['62%', '44%', '52%', '36%', '28%', '48%'];
+    return Array.from({ length: count }, (_, r) => `
+        <div class="sk-tr" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">
+            ${Array.from({ length: cols }, (__, c) => `<div class="mp-skel sk-line" style="width:${widths[(r + c) % widths.length]}"></div>`).join('')}
+        </div>`).join('');
+}
+
+function skeletonPage(route) {
+    const p = String(route || 'overview').split('/')[0];
+    const head = `<div class="ph"><div><div class="mp-skel sk-title"></div><div class="mp-skel sk-sub"></div></div><div class="mp-skel sk-btn"></div></div>`;
+
+    if (p === 'overview') {
+        return `<div class="pg sk-pg" aria-busy="true" aria-label="Loading dashboard">
+            ${head}
+            <div class="sk-kpis">
+                ${Array.from({ length: 4 }, () => `<div class="panel sk-kpi"><div class="mp-skel sk-line" style="width:42%"></div><div class="mp-skel sk-val"></div><div class="mp-skel sk-line" style="width:58%"></div></div>`).join('')}
+            </div>
+            <div class="sk-grid2">
+                <div class="panel pad"><div class="mp-skel sk-line" style="width:34%;margin-bottom:16px"></div><div class="mp-skel sk-chart"></div></div>
+                <div class="panel pad"><div class="mp-skel sk-line" style="width:38%;margin-bottom:16px"></div><div class="mp-skel sk-chart"></div></div>
+            </div>
+            <div class="panel sk-table">
+                <div class="mp-skel sk-line" style="width:28%;margin:16px 18px 8px"></div>
+                ${skeletonRows(4, 4)}
+            </div>
+        </div>`;
+    }
+
+    if (p === 'calendar') {
+        return `<div class="pg sk-pg" aria-busy="true" aria-label="Loading calendar">
+            ${head}
+            <div class="panel pad">
+                <div class="sk-bar"><div class="mp-skel sk-pill"></div><div class="mp-skel sk-pill"></div><div class="mp-skel sk-pill"></div></div>
+                <div class="sk-cal">
+                    ${Array.from({ length: 28 }, () => `<div class="mp-skel sk-cell"></div>`).join('')}
+                </div>
+            </div>
+        </div>`;
+    }
+
+    if (p === 'reports') {
+        return `<div class="pg sk-pg" aria-busy="true" aria-label="Loading reports">
+            ${head}
+            <div class="sk-bar"><div class="mp-skel sk-pill"></div><div class="mp-skel sk-pill"></div></div>
+            <div class="sk-grid2">
+                ${Array.from({ length: 4 }, () => `<div class="panel pad"><div class="mp-skel sk-line" style="width:40%;margin-bottom:16px"></div><div class="mp-skel sk-chart"></div></div>`).join('')}
+            </div>
+        </div>`;
+    }
+
+    if (p === 'settings') {
+        return `<div class="pg sk-pg" aria-busy="true" aria-label="Loading settings">
+            ${head}
+            <div class="panel pad sk-form">
+                ${Array.from({ length: 5 }, () => `<div class="sk-field"><div class="mp-skel sk-line" style="width:22%"></div><div class="mp-skel sk-input"></div></div>`).join('')}
+            </div>
+        </div>`;
+    }
+
+    return `<div class="pg sk-pg" aria-busy="true" aria-label="Loading page">
+        ${head}
+        <div class="sk-bar"><div class="mp-skel sk-search"></div><div class="mp-skel sk-pill"></div><div class="mp-skel sk-pill"></div></div>
+        <div class="panel sk-table">
+            <div class="sk-thead" style="grid-template-columns:repeat(5,minmax(0,1fr))">
+                ${Array.from({ length: 5 }, () => `<div class="mp-skel sk-line" style="width:50%"></div>`).join('')}
+            </div>
+            ${skeletonRows(6, 5)}
+        </div>
+    </div>`;
 }
 
 function modal(h) {

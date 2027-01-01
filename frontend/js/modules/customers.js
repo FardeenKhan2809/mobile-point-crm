@@ -470,24 +470,28 @@ async function handleCustSave() {
     if (!locality) return toast('Please enter locality', 'er');
 
     const payload = { name, phone, altPhone, address, locality, landmark, pincode, active };
+    const saveBtn = document.querySelector('[data-act="cust-save"]');
 
     if (window.API && window.API.isReady) {
+        if (typeof setBtnLoading === 'function') setBtnLoading(saveBtn, true, custId ? 'Saving...' : 'Creating...');
         try {
             if (custId) {
                 const updated = await window.API.customers.update(custId, payload);
                 const idx = S.customers.findIndex(x => x.id === custId);
                 if (idx >= 0) S.customers[idx] = updated;
-                toast('Customer record updated');
+                toast('Customer record updated', 'ok');
             } else {
                 const created = await window.API.customers.create(payload);
                 S.customers.unshift(created);
                 S.feed.unshift({ id: 'EV' + Date.now(), t: 'New customer added: ' + created.name, time: 'Just now', k: 'customers', p: 'customers/' + created.id });
-                toast('Customer created successfully');
+                toast('Customer created successfully', 'ok');
             }
             DIRTY = false;
             go('customers');
         } catch (err) {
             toast(err.message || 'Failed to save customer', 'er');
+        } finally {
+            if (typeof setBtnLoading === 'function') setBtnLoading(saveBtn, false);
         }
         return;
     }
