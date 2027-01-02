@@ -1270,9 +1270,26 @@ try {
             const tplId = d.id;
             const selEl = $('#tplv-evt-sel');
             const eventKey = selEl ? (selEl.value || null) : null;
-            if (!eventKey) return toast('Select an event first to activate this template', 'er');
             const tplObj = S.templates.find(t => t.id === tplId);
             if (!tplObj) return;
+            if (!eventKey) {
+                if (!tplObj.eventKey) return toast('No event is assigned to this template', 'er');
+                if (window.API && window.API.isReady) {
+                    if (typeof setBtnLoading === 'function') setBtnLoading(a, true, 'Removing...');
+                    window.API.whatsapp.updateTemplate(tplId, { eventKey: null, isActive: false }).then(updated => {
+                        S.templates = S.templates.map(t => t.id === updated.id ? updated : t);
+                        toast('Event removed from template', 'ok');
+                        render(true);
+                    }).catch(err => toast(err.message || 'Failed to update template', 'er'))
+                      .finally(() => { if (typeof setBtnLoading === 'function') setBtnLoading(a, false); });
+                    return;
+                }
+                S.templates = S.templates.map(t => t.id === tplId ? { ...t, eventKey: null, isActive: false } : t);
+                save();
+                toast('Event removed from template', 'ok');
+                render(true);
+                return;
+            }
             if (tplObj.status !== 'APPROVED') return toast('Only APPROVED templates can be activated for an event', 'er');
             if (window.API && window.API.isReady) {
                 if (typeof setBtnLoading === 'function') setBtnLoading(a, true, 'Activating...');
@@ -2182,10 +2199,17 @@ document.addEventListener('change', e => {
         const btn = document.querySelector('[data-act="wa-activate-tpl"]');
         const tplObj = S.templates.find(x => x.id === t.dataset.id);
         if (btn && tplObj) {
-            const sameActive = tplObj.isActive && (tplObj.eventKey || '') === t.value;
-            btn.disabled = tplObj.status !== 'APPROVED' || !t.value || sameActive;
-            btn.textContent = sameActive ? 'Active for event' : 'Activate for event';
-            btn.className = 'mpd-btn ' + (sameActive ? 'mpd-btn-out' : 'mpd-btn-pri') + ' tplv-act-btn';
+            if (!t.value) {
+                const hasEvent = !!tplObj.eventKey;
+                btn.disabled = !hasEvent;
+                btn.textContent = hasEvent ? 'Remove event' : 'Activate for event';
+                btn.className = 'mpd-btn ' + (hasEvent ? 'mpd-btn-out' : 'mpd-btn-pri') + ' tplv-act-btn';
+            } else {
+                const sameActive = tplObj.isActive && (tplObj.eventKey || '') === t.value;
+                btn.disabled = tplObj.status !== 'APPROVED' || sameActive;
+                btn.textContent = sameActive ? 'Active for event' : 'Activate for event';
+                btn.className = 'mpd-btn ' + (sameActive ? 'mpd-btn-out' : 'mpd-btn-pri') + ' tplv-act-btn';
+            }
         }
     } else if (t.id === 'tplv-cat-sel') {
         V.tplCat = t.value;
