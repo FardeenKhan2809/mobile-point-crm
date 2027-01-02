@@ -4,9 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\ActivityFeed;
-use App\Models\Automation;
 use App\Models\Customer;
-use App\Models\StoreSetting;
 use App\Services\WhatsAppService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -85,16 +83,8 @@ class CustomerController extends Controller
             'user_id' => $request->user()?->id,
         ]);
 
-        $welcome = Automation::where('id', 'W1')->where('enabled', true)->first();
-        if ($welcome) {
-            $store = StoreSetting::first();
-            $body = str_replace(
-                ['{{name}}', '{{store}}', '{{phone}}'],
-                [$customer->name, $store?->store_name ?? 'Mobile Point AC Care', $store?->phone ?? ''],
-                $welcome->body
-            );
-            $wa->sendTextMessage($customer->phone, $body, $customer->id, null, $welcome->name);
-            $welcome->increment('sent_count');
+        if ($customer->phone) {
+            $wa->sendEventTemplate('customer_created', $customer->phone, $customer, null);
         }
 
         return response()->json($customer->toFrontendArray(), 201);

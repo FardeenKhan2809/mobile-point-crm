@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\AcCatalogModel;
 use App\Models\ActivityFeed;
-use App\Models\Automation;
+use App\Models\Customer;
 use App\Models\Invoice;
 use App\Models\Sale;
 use App\Models\SaleImage;
@@ -160,15 +160,9 @@ class SaleController extends Controller
             'user_id' => $request->user()?->id,
         ]);
 
-        $greeting = Automation::where('id', 'W2')->where('enabled', true)->first();
-        if ($greeting && $sale->cust_phone) {
-            $body = str_replace(
-                ['{{name}}', '{{brand}}', '{{model}}', '{{sn}}', '{{shop}}', '{{installDate}}', '{{phone}}'],
-                [$sale->cust_name, $sale->brand, $sale->model, $sale->serial_number, $sale->shop_name, optional($sale->install_date)->format('Y-m-d') ?? '', $store?->phone ?? ''],
-                $greeting->body
-            );
-            $wa->sendTextMessage($sale->cust_phone, $body, $sale->customer_id, $sale->id, $greeting->name);
-            $greeting->increment('sent_count');
+        if ($sale->cust_phone) {
+            $customer = $sale->customer_id ? Customer::find($sale->customer_id) : null;
+            $wa->sendEventTemplate('sale_created', $sale->cust_phone, $customer, $sale);
         }
 
         $sale->load(['images', 'reviews']);

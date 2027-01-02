@@ -76,6 +76,9 @@ class WhatsAppController extends Controller
             'lead' => ['sometimes', 'integer', 'min:0', 'max:365'],
             'on' => ['sometimes', 'boolean'],
             'body' => ['sometimes', 'string'],
+            'tplName' => ['nullable', 'string', 'max:120'],
+            'tplLang' => ['nullable', 'string', 'max:20'],
+            'variableMap' => ['nullable', 'array'],
         ]);
 
         $auto->update([
@@ -84,6 +87,9 @@ class WhatsAppController extends Controller
             'lead_days' => array_key_exists('lead', $data) ? (int) $data['lead'] : $auto->lead_days,
             'enabled' => array_key_exists('on', $data) ? (bool) $data['on'] : $auto->enabled,
             'body' => $data['body'] ?? $auto->body,
+            'template_name' => array_key_exists('tplName', $data) ? ($data['tplName'] ?: null) : $auto->template_name,
+            'template_lang' => array_key_exists('tplLang', $data) ? ($data['tplLang'] ?: 'en_US') : $auto->template_lang,
+            'variable_map' => array_key_exists('variableMap', $data) ? ($data['variableMap'] ?? []) : $auto->variable_map,
         ]);
 
         return response()->json($auto->toFrontendArray());
@@ -164,8 +170,13 @@ class WhatsAppController extends Controller
             'body' => ['required', 'string'],
             'footer' => ['nullable', 'string', 'max:255'],
             'buttons' => ['nullable', 'array'],
+            'variableMap' => ['nullable', 'array'],
+            'eventKey' => ['nullable', 'string', 'in:customer_created,sale_created,srv1_due,srv2_due'],
+            'isActive' => ['nullable', 'boolean'],
+            'leadDays' => ['nullable', 'integer', 'min:0', 'max:90'],
         ]);
 
+        $eventKey = !empty($data['eventKey']) ? $data['eventKey'] : null;
         $slugName = Str::slug($data['name'], '_');
         $payload = [
             'name' => $slugName,
@@ -175,6 +186,7 @@ class WhatsAppController extends Controller
             'body' => $data['body'],
             'footer' => $data['footer'] ?? '',
             'buttons' => $data['buttons'] ?? [],
+            'variableMap' => $data['variableMap'] ?? [],
         ];
 
         $metaRes = $wa->createMetaTemplate($payload);
@@ -182,17 +194,27 @@ class WhatsAppController extends Controller
             return response()->json(['message' => $metaRes['message']], 422);
         }
 
+        $finalStatus = strtoupper($metaRes['status'] ?? ($data['status'] ?? 'PENDING'));
+        $isActive = $eventKey && !empty($data['isActive']) && $finalStatus === 'APPROVED';
+        if ($isActive) {
+            WhatsappTemplate::where('event_key', $eventKey)->update(['is_active' => false]);
+        }
+
         $id = $metaRes['id'] ?: ($data['id'] ?? ('tpl_' . $slugName . '_' . Str::lower(Str::random(3))));
         $tpl = WhatsappTemplate::create([
             'id' => (string) $id,
             'name' => $slugName,
             'category' => $payload['category'],
-            'status' => $metaRes['status'] ?? strtoupper($data['status'] ?? 'PENDING'),
+            'status' => $finalStatus,
             'language' => $payload['language'],
             'header' => $payload['header'],
             'body' => $payload['body'],
             'footer' => $payload['footer'],
             'buttons' => $payload['buttons'],
+            'variable_map' => $payload['variableMap'],
+            'event_key' => $eventKey,
+            'is_active' => $isActive,
+            'lead_days' => in_array($eventKey, ['srv1_due', 'srv2_due'], true) ? ($data['leadDays'] ?? 14) : null,
         ]);
 
         ActivityFeed::create([
@@ -218,7 +240,28 @@ class WhatsAppController extends Controller
             'body' => ['sometimes', 'required', 'string'],
             'footer' => ['nullable', 'string', 'max:255'],
             'buttons' => ['nullable', 'array'],
+            'variableMap' => ['nullable', 'array'],
+            'eventKey' => ['nullable', 'string', 'in:customer_created,sale_created,srv1_due,srv2_due'],
+            'isActive' => ['nullable', 'boolean'],
+            'leadDays' => ['nullable', 'integer', 'min:0', 'max:90'],
         ]);
+
+        $contentChanged = array_key_exists('header', $data)
+            || array_key_exists('body', $data)
+            || array_key_exists('footer', $data)
+            || array_key_exists('buttons', $data);
+
+        $eventKey = array_key_exists('eventKey', $data)
+            ? (!empty($data['eventKey']) ? $data['eventKey'] : null)
+            : $tpl->event_key;
+
+        $wantActive = array_key_exists('isActive', $data) ? (bool) $data['isActive'] : (bool) $tpl->is_active;
+        if ($wantActive && $eventKey && strtoupper($tpl->status) !== 'APPROVED') {
+            return response()->json(['message' => 'Only APPROVED templates can be activated for an event.'], 422);
+        }
+        if ($contentChanged && $wa->isLiveConfigured()) {
+            $wantActive = false;
+        }
 
         $payload = [
             'name' => isset($data['name']) ? Str::slug($data['name'], '_') : $tpl->name,
@@ -230,9 +273,15 @@ class WhatsAppController extends Controller
             'buttons' => array_key_exists('buttons', $data) ? ($data['buttons'] ?? []) : ($tpl->buttons ?? []),
         ];
 
-        $metaRes = $wa->updateMetaTemplate($tpl->id, $payload);
-        if (!$metaRes['ok']) {
-            return response()->json(['message' => $metaRes['message']], 422);
+        if ($contentChanged) {
+            $metaRes = $wa->updateMetaTemplate($tpl->id, $payload);
+            if (!$metaRes['ok']) {
+                return response()->json(['message' => $metaRes['message']], 422);
+            }
+        }
+
+        if ($wantActive && $eventKey) {
+            WhatsappTemplate::where('event_key', $eventKey)->where('id', '!=', $tpl->id)->update(['is_active' => false]);
         }
 
         $tpl->update([
@@ -243,7 +292,13 @@ class WhatsAppController extends Controller
             'body' => $payload['body'],
             'footer' => $payload['footer'],
             'buttons' => $payload['buttons'],
-            'status' => $wa->isLiveConfigured() ? 'PENDING' : $tpl->status,
+            'variable_map' => array_key_exists('variableMap', $data) ? ($data['variableMap'] ?? []) : $tpl->variable_map,
+            'event_key' => $eventKey,
+            'is_active' => $eventKey ? $wantActive : false,
+            'lead_days' => in_array($eventKey, ['srv1_due', 'srv2_due'], true)
+                ? (array_key_exists('leadDays', $data) ? $data['leadDays'] : ($tpl->lead_days ?? 14))
+                : null,
+            'status' => ($contentChanged && $wa->isLiveConfigured()) ? 'PENDING' : $tpl->status,
         ]);
 
         ActivityFeed::create([

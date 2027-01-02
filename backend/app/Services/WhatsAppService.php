@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Models\StoreSetting;
 use App\Models\WhatsappMessage;
 use App\Models\WhatsappSetting;
+use App\Models\WhatsappTemplate;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -114,6 +116,50 @@ class WhatsAppService
         ];
     }
 
+    public static function sampleValuesMap(): array
+    {
+        return [
+            'customer.name' => 'Amit Sharma',
+            'customer.phone' => '+91 98250 12345',
+            'sale.brand' => 'Daikin',
+            'sale.model' => 'FTKF35TV16U',
+            'sale.sn' => 'DK-71001',
+            'sale.date' => '2 Jan 2027',
+            'sale.installDate' => '3 Jan 2027',
+            'sale.srv1Date' => '10 Jan 2027',
+            'sale.srv2Date' => '28 Nov 2027',
+            'store.name' => 'Mobile Point AC Care',
+            'store.phone' => '+91 98250 00000',
+            'store.branch' => 'Alkapuri',
+        ];
+    }
+
+    public function resolveVariables(array $variableMap, ?object $customer = null, ?object $sale = null, ?object $store = null): array
+    {
+        $samples = self::sampleValuesMap();
+        $out = [];
+        foreach (array_values($variableMap) as $key) {
+            $k = (string) $key;
+            $val = match ($k) {
+                'customer.name' => $customer?->name ?? $sale?->cust_name ?? $samples[$k],
+                'customer.phone' => $customer?->phone ?? $sale?->cust_phone ?? $samples[$k],
+                'sale.brand' => $sale?->brand ?? $samples[$k],
+                'sale.model' => $sale?->model ?? $samples[$k],
+                'sale.sn' => $sale?->serial_number ?? $samples[$k],
+                'sale.date' => $sale?->sale_date ? $sale->sale_date->format('j M Y') : $samples[$k],
+                'sale.installDate' => $sale?->install_date ? $sale->install_date->format('j M Y') : $samples[$k],
+                'sale.srv1Date' => $sale?->srv1_date ? $sale->srv1_date->format('j M Y') : $samples[$k],
+                'sale.srv2Date' => $sale?->srv2_date ? $sale->srv2_date->format('j M Y') : $samples[$k],
+                'store.name' => $store?->store_name ?? $samples[$k],
+                'store.phone' => $store?->phone ?? $samples[$k],
+                'store.branch' => $sale?->shop_name ?? $store?->store_name ?? $samples[$k],
+                default => $samples[$k] ?? 'Value',
+            };
+            $out[] = (string) ($val !== '' ? $val : ($samples[$k] ?? 'Value'));
+        }
+        return $out;
+    }
+
     private function buildComponents(array $data): array
     {
         $components = [];
@@ -124,10 +170,24 @@ class WhatsAppService
                 'text' => $data['header'],
             ];
         }
-        $components[] = [
+        $bodyComp = [
             'type' => 'BODY',
             'text' => $data['body'],
         ];
+        if (preg_match_all('/\{\{(\d+)\}\}/', (string) ($data['body'] ?? ''), $matches)) {
+            $maxIdx = max(array_map('intval', $matches[1]));
+            $samplesMap = self::sampleValuesMap();
+            $varMap = is_array($data['variableMap'] ?? null) ? array_values($data['variableMap']) : [];
+            $examples = [];
+            for ($i = 0; $i < $maxIdx; $i++) {
+                $key = $varMap[$i] ?? '';
+                $examples[] = $samplesMap[$key] ?? ('Sample ' . ($i + 1));
+            }
+            if (!empty($examples)) {
+                $bodyComp['example'] = ['body_text' => [$examples]];
+            }
+        }
+        $components[] = $bodyComp;
         if (!empty($data['footer'])) {
             $components[] = [
                 'type' => 'FOOTER',
@@ -337,5 +397,33 @@ class WhatsAppService
             'mode' => $mode,
             'body' => "[Template: {$templateName}] " . implode(' | ', $bodyParams),
         ]);
+    }
+
+    public function sendEventTemplate(
+        string $eventKey,
+        string $toPhone,
+        ?object $customer = null,
+        ?object $sale = null
+    ): ?WhatsappMessage {
+        if (!$toPhone) {
+            return null;
+        }
+        $tpl = WhatsappTemplate::where('event_key', $eventKey)
+            ->where('is_active', true)
+            ->where('status', 'APPROVED')
+            ->first();
+        if (!$tpl) {
+            return null;
+        }
+        $store = StoreSetting::first();
+        $params = $this->resolveVariables(is_array($tpl->variable_map) ? $tpl->variable_map : [], $customer, $sale, $store);
+        return $this->sendTemplateMessage(
+            $toPhone,
+            $tpl->name,
+            $tpl->language ?: 'en_US',
+            $params,
+            $customer?->id,
+            $sale?->id
+        );
     }
 }

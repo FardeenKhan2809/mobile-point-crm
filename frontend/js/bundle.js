@@ -7007,6 +7007,75 @@ function renderWABubble(tpl, customVars, inPhone) {
     return `<div class="wa-chat-wrap">${bubbleInner}</div>`;
 }
 
+const WA_EVENTS = {
+    '': {
+        label: 'None (Seasonal / Offer / Broadcast)',
+        short: '',
+        vars: [
+            ['{{customer_name}}', 'Customer name'],
+            ['{{store_name}}', 'Store name'],
+            ['{{shop_phone}}', 'Store phone']
+        ]
+    },
+    customer_created: {
+        label: 'New customer added',
+        short: 'New customer',
+        vars: [
+            ['{{customer_name}}', 'Customer name'],
+            ['{{store_name}}', 'Store name'],
+            ['{{shop_phone}}', 'Store phone']
+        ]
+    },
+    sale_created: {
+        label: 'AC purchased',
+        short: 'AC purchased',
+        vars: [
+            ['{{customer_name}}', 'Customer name'],
+            ['{{brand}}', 'AC brand'],
+            ['{{model}}', 'Model'],
+            ['{{serial_number}}', 'Serial number'],
+            ['{{install_date}}', 'Install date'],
+            ['{{store_name}}', 'Store name'],
+            ['{{shop_phone}}', 'Store phone']
+        ]
+    },
+    srv1_due: {
+        label: '1st service reminder',
+        short: '1st service',
+        vars: [
+            ['{{customer_name}}', 'Customer name'],
+            ['{{brand}}', 'AC brand'],
+            ['{{model}}', 'Model'],
+            ['{{serial_number}}', 'Serial number'],
+            ['{{due_date}}', 'Due date'],
+            ['{{store_name}}', 'Store name'],
+            ['{{shop_phone}}', 'Store phone']
+        ]
+    },
+    srv2_due: {
+        label: '2nd service reminder',
+        short: '2nd service',
+        vars: [
+            ['{{customer_name}}', 'Customer name'],
+            ['{{brand}}', 'AC brand'],
+            ['{{model}}', 'Model'],
+            ['{{serial_number}}', 'Serial number'],
+            ['{{due_date}}', 'Due date'],
+            ['{{store_name}}', 'Store name'],
+            ['{{shop_phone}}', 'Store phone']
+        ]
+    }
+};
+
+function waVarChipsHtml(eventKey) {
+    const def = WA_EVENTS[eventKey] || WA_EVENTS[''];
+    return def.vars.map(([tag, lbl]) => `<button type="button" class="ct-var-chip" data-act="wa-var-pill" data-tag="${tag}">${mpPlusIco}${lbl}</button>`).join('');
+}
+
+function waEventLabel(eventKey) {
+    return (WA_EVENTS[eventKey] && WA_EVENTS[eventKey].short) || '';
+}
+
 function newTemplatePage() {
     const dummy = {
         header: 'Special AC Care Alert',
@@ -7061,6 +7130,16 @@ function newTemplatePage() {
                             </select>
                         </label>
                     </div>
+                    <div class="nsf-row2">
+                        <label class="nsf-field"><span>Event</span>
+                            <select id="tpl-event">
+                                ${Object.entries(WA_EVENTS).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('')}
+                            </select>
+                        </label>
+                        <label class="nsf-field ct-hidden" id="tpl-lead-wrap"><span>Days before due date</span>
+                            <input id="tpl-lead" type="number" min="0" max="90" value="14" placeholder="e.g. 14">
+                        </label>
+                    </div>
                 </section>
 
                 <section class="nsf-card">
@@ -7073,14 +7152,8 @@ function newTemplatePage() {
                             <span>Body</span>
                         </div>
                         <textarea id="tpl-body" rows="4">Hello {{customer_name}}, gentle reminder from {{store_name}}: Ensure your {{brand}} AC (S/N: {{serial_number}}) is ready for optimal cooling. Call {{shop_phone}} to book your OEM technician visit!</textarea>
-                        <div class="ct-var-bar">
-                            <button type="button" class="ct-var-chip" data-act="wa-var-pill" data-tag="{{customer_name}}">+ Customer name</button>
-                            <button type="button" class="ct-var-chip" data-act="wa-var-pill" data-tag="{{brand}}">+ AC brand</button>
-                            <button type="button" class="ct-var-chip" data-act="wa-var-pill" data-tag="{{model}}">+ Model</button>
-                            <button type="button" class="ct-var-chip" data-act="wa-var-pill" data-tag="{{serial_number}}">+ Serial number</button>
-                            <button type="button" class="ct-var-chip" data-act="wa-var-pill" data-tag="{{due_date}}">+ Due date</button>
-                            <button type="button" class="ct-var-chip" data-act="wa-var-pill" data-tag="{{store_name}}">+ Store name</button>
-                            <button type="button" class="ct-var-chip" data-act="wa-var-pill" data-tag="{{shop_phone}}">+ Store phone</button>
+                        <div class="ct-var-bar" id="tpl-var-bar">
+                            ${waVarChipsHtml('')}
                         </div>
                     </div>
                     <label class="nsf-field"><span>Footer <span class="ncf-opt">(optional)</span></span>
@@ -7625,6 +7698,7 @@ function automationsPage() {
                                     <div class="tplv-name">
                                         <b>${esc(niceTitle(t.name))}</b>
                                         <small>${esc(t.name)}</small>
+                                        ${t.eventKey ? `<div class="tplv-badges"><span class="tplv-evt-pill">${esc(waEventLabel(t.eventKey))}</span>${t.isActive ? `<span class="tplv-act-pill">Active</span>` : ''}</div>` : ''}
                                     </div>
                                 </td>
                                 <td>${esc(catLbl)}</td>
@@ -7646,7 +7720,13 @@ function automationsPage() {
                 <div class="tplv-wall">
                     ${selectedTpl ? renderWABubble(selectedTpl) : '<div class="empty">Select a template to preview</div>'}
                 </div>
-                ${selectedTpl ? `<div class="tplv-prev-ft">
+                ${selectedTpl ? `<div class="tplv-evt-bar">
+                    <select id="tplv-evt-sel" class="sc-sel tplv-evt-sel" data-id="${esc(selectedTpl.id)}" aria-label="Assign event">
+                        ${Object.entries(WA_EVENTS).map(([k, v]) => `<option value="${k}"${(selectedTpl.eventKey || '') === k ? ' selected' : ''}>${esc(k ? v.short : 'No event (Seasonal / Offer)')}</option>`).join('')}
+                    </select>
+                    <button type="button" class="mpd-btn ${selectedTpl.isActive ? 'mpd-btn-out' : 'mpd-btn-pri'} tplv-act-btn" data-act="wa-activate-tpl" data-id="${esc(selectedTpl.id)}" ${(selectedTpl.status !== 'APPROVED' || selectedTpl.isActive) ? 'disabled' : ''}>${selectedTpl.isActive ? 'Active for event' : 'Activate for event'}</button>
+                </div>
+                <div class="tplv-prev-ft">
                     <button type="button" class="au-del-btn" data-act="wa-del-tpl" data-id="${esc(selectedTpl.id)}" title="Delete template" aria-label="Delete template">${ic('trash')}</button>
                     <div class="tplv-prev-ft-r">
                         <button type="button" class="mpd-btn mpd-btn-out" style="height:36px;padding:0 14px;font-size:13.5px" data-act="wa-test-tpl" data-id="${esc(selectedTpl.id)}">${ic('send')} Send test</button>
@@ -10659,29 +10739,105 @@ try {
             const ftrEl = $('#tpl-ftr');
             const btn1El = $('#tpl-btn1');
             const btn2El = $('#tpl-btn2');
+            const evtEl = $('#tpl-event');
+            const leadEl = $('#tpl-lead');
             if (!nameEl || !bodyEl) return;
-            let tName = nameEl.value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '_');
+            const eventKey = evtEl ? (evtEl.value || null) : null;
+            const leadDays = (eventKey === 'srv1_due' || eventKey === 'srv2_due') && leadEl ? Math.max(0, Math.min(90, parseInt(leadEl.value, 10) || 14)) : null;
+            const tName = nameEl.value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '_');
             if (!tName) return toast('Template identifier is required', 'er');
-            if (!bodyEl.value.trim()) return toast('Message body text cannot be empty', 'er');
+            const rawBody = bodyEl.value.trim();
+            if (!rawBody) return toast('Message body text cannot be empty', 'er');
+
+            const friendlyToKey = {
+                customer_name: 'customer.name',
+                name: 'customer.name',
+                brand: 'sale.brand',
+                model: 'sale.model',
+                serial_number: 'sale.sn',
+                sn: 'sale.sn',
+                due_date: 'sale.srv1Date',
+                date: 'sale.srv1Date',
+                install_date: 'sale.installDate',
+                store_name: 'store.name',
+                store: 'store.name',
+                shop_phone: 'store.phone',
+                branch: 'store.branch'
+            };
+            const variableMap = [];
+            const metaBody = rawBody.replace(/\{\{\s*([a-z0-9_]+)\s*\}\}/gi, (match, token) => {
+                const lower = token.toLowerCase();
+                if (/^\d+$/.test(lower)) return match;
+                const mapped = friendlyToKey[lower] || lower;
+                variableMap.push(mapped);
+                return `{{${variableMap.length}}}`;
+            });
+
             const btns = [];
             if (btn1El && btn1El.value.trim()) btns.push({ type: 'QUICK_REPLY', text: btn1El.value.trim() });
-            if (btn2El && btn2El.value.trim()) btns.push({ type: 'PHONE_NUMBER', text: btn2El.value.trim(), val: S.set.phone });
-            const newTpl = {
-                id: 'tpl_' + Date.now(),
+            if (btn2El && btn2El.value.trim() && S.set.phone) btns.push({ type: 'PHONE_NUMBER', text: btn2El.value.trim(), phone_number: S.set.phone });
+
+            const payload = {
                 name: tName,
                 cat: catEl ? catEl.value : 'UTILITY',
-                status: 'APPROVED',
                 lang: langEl ? langEl.value : 'en_US',
                 header: hdrEl ? hdrEl.value.trim() : '',
-                body: bodyEl.value.trim(),
+                body: metaBody,
                 footer: ftrEl ? ftrEl.value.trim() : '',
-                buttons: btns
+                buttons: btns,
+                variableMap,
+                eventKey,
+                leadDays
             };
-            S.templates.unshift(newTpl);
+
+            if (window.API && window.API.isReady) {
+                if (typeof setBtnLoading === 'function') setBtnLoading(a, true, 'Submitting...');
+                window.API.whatsapp.createTemplate(payload).then(created => {
+                    S.templates.unshift(created);
+                    toast('Template "' + created.name + '" submitted to Meta (' + created.status + ')', 'ok');
+                    V.waTab = 'templates';
+                    go('automations');
+                }).catch(err => toast(err.message || 'Failed to submit template to Meta', 'er'))
+                  .finally(() => { if (typeof setBtnLoading === 'function') setBtnLoading(a, false); });
+                return;
+            }
+            S.templates.unshift({ id: 'tpl_' + Date.now(), status: 'PENDING', ...payload });
             save();
-            toast('Template "' + tName + '" saved & submitted successfully', 'ok');
+            toast('Template "' + tName + '" saved', 'ok');
             V.waTab = 'templates';
             go('automations');
+            return;
+        }
+        case 'wa-activate-tpl': {
+            const tplId = d.id;
+            const selEl = $('#tplv-evt-sel');
+            const eventKey = selEl ? (selEl.value || null) : null;
+            if (!eventKey) return toast('Select an event first to activate this template', 'er');
+            const tplObj = S.templates.find(t => t.id === tplId);
+            if (!tplObj) return;
+            if (tplObj.status !== 'APPROVED') return toast('Only APPROVED templates can be activated for an event', 'er');
+            if (window.API && window.API.isReady) {
+                if (typeof setBtnLoading === 'function') setBtnLoading(a, true, 'Activating...');
+                window.API.whatsapp.updateTemplate(tplId, { eventKey, isActive: true }).then(updated => {
+                    S.templates = S.templates.map(t => {
+                        if (t.id === updated.id) return updated;
+                        if (t.eventKey === updated.eventKey) return { ...t, isActive: false };
+                        return t;
+                    });
+                    toast('Template activated for ' + (waEventLabel(updated.eventKey) || updated.eventKey), 'ok');
+                    render(true);
+                }).catch(err => toast(err.message || 'Failed to activate template', 'er'))
+                  .finally(() => { if (typeof setBtnLoading === 'function') setBtnLoading(a, false); });
+                return;
+            }
+            S.templates = S.templates.map(t => {
+                if (t.id === tplId) return { ...t, eventKey, isActive: true };
+                if (t.eventKey === eventKey) return { ...t, isActive: false };
+                return t;
+            });
+            save();
+            toast('Template activated for ' + (waEventLabel(eventKey) || eventKey), 'ok');
+            render(true);
             return;
         }
         case 'wa-del-tpl': {
@@ -11538,6 +11694,20 @@ document.addEventListener('change', e => {
     } else if (t.id === 'cal-status-sel') {
         CAL_STATUS = t.value;
         render(true);
+    } else if (t.id === 'tpl-event') {
+        const lw = $('#tpl-lead-wrap');
+        if (lw) lw.classList.toggle('ct-hidden', !(t.value === 'srv1_due' || t.value === 'srv2_due'));
+        const vb = $('#tpl-var-bar');
+        if (vb && typeof waVarChipsHtml === 'function') vb.innerHTML = waVarChipsHtml(t.value);
+    } else if (t.id === 'tplv-evt-sel') {
+        const btn = document.querySelector('[data-act="wa-activate-tpl"]');
+        const tplObj = S.templates.find(x => x.id === t.dataset.id);
+        if (btn && tplObj) {
+            const sameActive = tplObj.isActive && (tplObj.eventKey || '') === t.value;
+            btn.disabled = tplObj.status !== 'APPROVED' || !t.value || sameActive;
+            btn.textContent = sameActive ? 'Active for event' : 'Activate for event';
+            btn.className = 'mpd-btn ' + (sameActive ? 'mpd-btn-out' : 'mpd-btn-pri') + ' tplv-act-btn';
+        }
     } else if (t.id === 'tplv-cat-sel') {
         V.tplCat = t.value;
         render(true);

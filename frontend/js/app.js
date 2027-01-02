@@ -1143,29 +1143,105 @@ try {
             const ftrEl = $('#tpl-ftr');
             const btn1El = $('#tpl-btn1');
             const btn2El = $('#tpl-btn2');
+            const evtEl = $('#tpl-event');
+            const leadEl = $('#tpl-lead');
             if (!nameEl || !bodyEl) return;
-            let tName = nameEl.value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '_');
+            const eventKey = evtEl ? (evtEl.value || null) : null;
+            const leadDays = (eventKey === 'srv1_due' || eventKey === 'srv2_due') && leadEl ? Math.max(0, Math.min(90, parseInt(leadEl.value, 10) || 14)) : null;
+            const tName = nameEl.value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '_');
             if (!tName) return toast('Template identifier is required', 'er');
-            if (!bodyEl.value.trim()) return toast('Message body text cannot be empty', 'er');
+            const rawBody = bodyEl.value.trim();
+            if (!rawBody) return toast('Message body text cannot be empty', 'er');
+
+            const friendlyToKey = {
+                customer_name: 'customer.name',
+                name: 'customer.name',
+                brand: 'sale.brand',
+                model: 'sale.model',
+                serial_number: 'sale.sn',
+                sn: 'sale.sn',
+                due_date: 'sale.srv1Date',
+                date: 'sale.srv1Date',
+                install_date: 'sale.installDate',
+                store_name: 'store.name',
+                store: 'store.name',
+                shop_phone: 'store.phone',
+                branch: 'store.branch'
+            };
+            const variableMap = [];
+            const metaBody = rawBody.replace(/\{\{\s*([a-z0-9_]+)\s*\}\}/gi, (match, token) => {
+                const lower = token.toLowerCase();
+                if (/^\d+$/.test(lower)) return match;
+                const mapped = friendlyToKey[lower] || lower;
+                variableMap.push(mapped);
+                return `{{${variableMap.length}}}`;
+            });
+
             const btns = [];
             if (btn1El && btn1El.value.trim()) btns.push({ type: 'QUICK_REPLY', text: btn1El.value.trim() });
-            if (btn2El && btn2El.value.trim()) btns.push({ type: 'PHONE_NUMBER', text: btn2El.value.trim(), val: S.set.phone });
-            const newTpl = {
-                id: 'tpl_' + Date.now(),
+            if (btn2El && btn2El.value.trim() && S.set.phone) btns.push({ type: 'PHONE_NUMBER', text: btn2El.value.trim(), phone_number: S.set.phone });
+
+            const payload = {
                 name: tName,
                 cat: catEl ? catEl.value : 'UTILITY',
-                status: 'APPROVED',
                 lang: langEl ? langEl.value : 'en_US',
                 header: hdrEl ? hdrEl.value.trim() : '',
-                body: bodyEl.value.trim(),
+                body: metaBody,
                 footer: ftrEl ? ftrEl.value.trim() : '',
-                buttons: btns
+                buttons: btns,
+                variableMap,
+                eventKey,
+                leadDays
             };
-            S.templates.unshift(newTpl);
+
+            if (window.API && window.API.isReady) {
+                if (typeof setBtnLoading === 'function') setBtnLoading(a, true, 'Submitting...');
+                window.API.whatsapp.createTemplate(payload).then(created => {
+                    S.templates.unshift(created);
+                    toast('Template "' + created.name + '" submitted to Meta (' + created.status + ')', 'ok');
+                    V.waTab = 'templates';
+                    go('automations');
+                }).catch(err => toast(err.message || 'Failed to submit template to Meta', 'er'))
+                  .finally(() => { if (typeof setBtnLoading === 'function') setBtnLoading(a, false); });
+                return;
+            }
+            S.templates.unshift({ id: 'tpl_' + Date.now(), status: 'PENDING', ...payload });
             save();
-            toast('Template "' + tName + '" saved & submitted successfully', 'ok');
+            toast('Template "' + tName + '" saved', 'ok');
             V.waTab = 'templates';
             go('automations');
+            return;
+        }
+        case 'wa-activate-tpl': {
+            const tplId = d.id;
+            const selEl = $('#tplv-evt-sel');
+            const eventKey = selEl ? (selEl.value || null) : null;
+            if (!eventKey) return toast('Select an event first to activate this template', 'er');
+            const tplObj = S.templates.find(t => t.id === tplId);
+            if (!tplObj) return;
+            if (tplObj.status !== 'APPROVED') return toast('Only APPROVED templates can be activated for an event', 'er');
+            if (window.API && window.API.isReady) {
+                if (typeof setBtnLoading === 'function') setBtnLoading(a, true, 'Activating...');
+                window.API.whatsapp.updateTemplate(tplId, { eventKey, isActive: true }).then(updated => {
+                    S.templates = S.templates.map(t => {
+                        if (t.id === updated.id) return updated;
+                        if (t.eventKey === updated.eventKey) return { ...t, isActive: false };
+                        return t;
+                    });
+                    toast('Template activated for ' + (waEventLabel(updated.eventKey) || updated.eventKey), 'ok');
+                    render(true);
+                }).catch(err => toast(err.message || 'Failed to activate template', 'er'))
+                  .finally(() => { if (typeof setBtnLoading === 'function') setBtnLoading(a, false); });
+                return;
+            }
+            S.templates = S.templates.map(t => {
+                if (t.id === tplId) return { ...t, eventKey, isActive: true };
+                if (t.eventKey === eventKey) return { ...t, isActive: false };
+                return t;
+            });
+            save();
+            toast('Template activated for ' + (waEventLabel(eventKey) || eventKey), 'ok');
+            render(true);
             return;
         }
         case 'wa-del-tpl': {
@@ -2022,6 +2098,20 @@ document.addEventListener('change', e => {
     } else if (t.id === 'cal-status-sel') {
         CAL_STATUS = t.value;
         render(true);
+    } else if (t.id === 'tpl-event') {
+        const lw = $('#tpl-lead-wrap');
+        if (lw) lw.classList.toggle('ct-hidden', !(t.value === 'srv1_due' || t.value === 'srv2_due'));
+        const vb = $('#tpl-var-bar');
+        if (vb && typeof waVarChipsHtml === 'function') vb.innerHTML = waVarChipsHtml(t.value);
+    } else if (t.id === 'tplv-evt-sel') {
+        const btn = document.querySelector('[data-act="wa-activate-tpl"]');
+        const tplObj = S.templates.find(x => x.id === t.dataset.id);
+        if (btn && tplObj) {
+            const sameActive = tplObj.isActive && (tplObj.eventKey || '') === t.value;
+            btn.disabled = tplObj.status !== 'APPROVED' || !t.value || sameActive;
+            btn.textContent = sameActive ? 'Active for event' : 'Activate for event';
+            btn.className = 'mpd-btn ' + (sameActive ? 'mpd-btn-out' : 'mpd-btn-pri') + ' tplv-act-btn';
+        }
     } else if (t.id === 'tplv-cat-sel') {
         V.tplCat = t.value;
         render(true);

@@ -10,11 +10,14 @@ class WhatsappTemplate extends Model
     protected $keyType = 'string';
 
     protected $fillable = [
-        'id', 'name', 'category', 'status', 'language', 'header', 'body', 'footer', 'buttons',
+        'id', 'name', 'category', 'status', 'language', 'header', 'body', 'footer', 'buttons', 'variable_map', 'event_key', 'is_active', 'lead_days',
     ];
 
     protected $casts = [
         'buttons' => 'array',
+        'variable_map' => 'array',
+        'is_active' => 'boolean',
+        'lead_days' => 'integer',
     ];
 
     public function toFrontendArray(): array
@@ -29,6 +32,10 @@ class WhatsappTemplate extends Model
             'body' => $this->body,
             'footer' => $this->footer ?? '',
             'buttons' => $this->buttons ?? [],
+            'variableMap' => $this->variable_map ?? [],
+            'eventKey' => $this->event_key ?? '',
+            'isActive' => (bool) $this->is_active,
+            'leadDays' => $this->lead_days,
         ];
     }
 }

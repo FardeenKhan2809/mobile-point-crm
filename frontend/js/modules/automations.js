@@ -89,6 +89,75 @@ function renderWABubble(tpl, customVars, inPhone) {
     return `<div class="wa-chat-wrap">${bubbleInner}</div>`;
 }
 
+const WA_EVENTS = {
+    '': {
+        label: 'None (Seasonal / Offer / Broadcast)',
+        short: '',
+        vars: [
+            ['{{customer_name}}', 'Customer name'],
+            ['{{store_name}}', 'Store name'],
+            ['{{shop_phone}}', 'Store phone']
+        ]
+    },
+    customer_created: {
+        label: 'New customer added',
+        short: 'New customer',
+        vars: [
+            ['{{customer_name}}', 'Customer name'],
+            ['{{store_name}}', 'Store name'],
+            ['{{shop_phone}}', 'Store phone']
+        ]
+    },
+    sale_created: {
+        label: 'AC purchased',
+        short: 'AC purchased',
+        vars: [
+            ['{{customer_name}}', 'Customer name'],
+            ['{{brand}}', 'AC brand'],
+            ['{{model}}', 'Model'],
+            ['{{serial_number}}', 'Serial number'],
+            ['{{install_date}}', 'Install date'],
+            ['{{store_name}}', 'Store name'],
+            ['{{shop_phone}}', 'Store phone']
+        ]
+    },
+    srv1_due: {
+        label: '1st service reminder',
+        short: '1st service',
+        vars: [
+            ['{{customer_name}}', 'Customer name'],
+            ['{{brand}}', 'AC brand'],
+            ['{{model}}', 'Model'],
+            ['{{serial_number}}', 'Serial number'],
+            ['{{due_date}}', 'Due date'],
+            ['{{store_name}}', 'Store name'],
+            ['{{shop_phone}}', 'Store phone']
+        ]
+    },
+    srv2_due: {
+        label: '2nd service reminder',
+        short: '2nd service',
+        vars: [
+            ['{{customer_name}}', 'Customer name'],
+            ['{{brand}}', 'AC brand'],
+            ['{{model}}', 'Model'],
+            ['{{serial_number}}', 'Serial number'],
+            ['{{due_date}}', 'Due date'],
+            ['{{store_name}}', 'Store name'],
+            ['{{shop_phone}}', 'Store phone']
+        ]
+    }
+};
+
+function waVarChipsHtml(eventKey) {
+    const def = WA_EVENTS[eventKey] || WA_EVENTS[''];
+    return def.vars.map(([tag, lbl]) => `<button type="button" class="ct-var-chip" data-act="wa-var-pill" data-tag="${tag}">${mpPlusIco}${lbl}</button>`).join('');
+}
+
+function waEventLabel(eventKey) {
+    return (WA_EVENTS[eventKey] && WA_EVENTS[eventKey].short) || '';
+}
+
 function newTemplatePage() {
     const dummy = {
         header: 'Special AC Care Alert',
@@ -143,6 +212,16 @@ function newTemplatePage() {
                             </select>
                         </label>
                     </div>
+                    <div class="nsf-row2">
+                        <label class="nsf-field"><span>Event</span>
+                            <select id="tpl-event">
+                                ${Object.entries(WA_EVENTS).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('')}
+                            </select>
+                        </label>
+                        <label class="nsf-field ct-hidden" id="tpl-lead-wrap"><span>Days before due date</span>
+                            <input id="tpl-lead" type="number" min="0" max="90" value="14" placeholder="e.g. 14">
+                        </label>
+                    </div>
                 </section>
 
                 <section class="nsf-card">
@@ -155,14 +234,8 @@ function newTemplatePage() {
                             <span>Body</span>
                         </div>
                         <textarea id="tpl-body" rows="4">Hello {{customer_name}}, gentle reminder from {{store_name}}: Ensure your {{brand}} AC (S/N: {{serial_number}}) is ready for optimal cooling. Call {{shop_phone}} to book your OEM technician visit!</textarea>
-                        <div class="ct-var-bar">
-                            <button type="button" class="ct-var-chip" data-act="wa-var-pill" data-tag="{{customer_name}}">+ Customer name</button>
-                            <button type="button" class="ct-var-chip" data-act="wa-var-pill" data-tag="{{brand}}">+ AC brand</button>
-                            <button type="button" class="ct-var-chip" data-act="wa-var-pill" data-tag="{{model}}">+ Model</button>
-                            <button type="button" class="ct-var-chip" data-act="wa-var-pill" data-tag="{{serial_number}}">+ Serial number</button>
-                            <button type="button" class="ct-var-chip" data-act="wa-var-pill" data-tag="{{due_date}}">+ Due date</button>
-                            <button type="button" class="ct-var-chip" data-act="wa-var-pill" data-tag="{{store_name}}">+ Store name</button>
-                            <button type="button" class="ct-var-chip" data-act="wa-var-pill" data-tag="{{shop_phone}}">+ Store phone</button>
+                        <div class="ct-var-bar" id="tpl-var-bar">
+                            ${waVarChipsHtml('')}
                         </div>
                     </div>
                     <label class="nsf-field"><span>Footer <span class="ncf-opt">(optional)</span></span>
@@ -707,6 +780,7 @@ function automationsPage() {
                                     <div class="tplv-name">
                                         <b>${esc(niceTitle(t.name))}</b>
                                         <small>${esc(t.name)}</small>
+                                        ${t.eventKey ? `<div class="tplv-badges"><span class="tplv-evt-pill">${esc(waEventLabel(t.eventKey))}</span>${t.isActive ? `<span class="tplv-act-pill">Active</span>` : ''}</div>` : ''}
                                     </div>
                                 </td>
                                 <td>${esc(catLbl)}</td>
@@ -728,7 +802,13 @@ function automationsPage() {
                 <div class="tplv-wall">
                     ${selectedTpl ? renderWABubble(selectedTpl) : '<div class="empty">Select a template to preview</div>'}
                 </div>
-                ${selectedTpl ? `<div class="tplv-prev-ft">
+                ${selectedTpl ? `<div class="tplv-evt-bar">
+                    <select id="tplv-evt-sel" class="sc-sel tplv-evt-sel" data-id="${esc(selectedTpl.id)}" aria-label="Assign event">
+                        ${Object.entries(WA_EVENTS).map(([k, v]) => `<option value="${k}"${(selectedTpl.eventKey || '') === k ? ' selected' : ''}>${esc(k ? v.short : 'No event (Seasonal / Offer)')}</option>`).join('')}
+                    </select>
+                    <button type="button" class="mpd-btn ${selectedTpl.isActive ? 'mpd-btn-out' : 'mpd-btn-pri'} tplv-act-btn" data-act="wa-activate-tpl" data-id="${esc(selectedTpl.id)}" ${(selectedTpl.status !== 'APPROVED' || selectedTpl.isActive) ? 'disabled' : ''}>${selectedTpl.isActive ? 'Active for event' : 'Activate for event'}</button>
+                </div>
+                <div class="tplv-prev-ft">
                     <button type="button" class="au-del-btn" data-act="wa-del-tpl" data-id="${esc(selectedTpl.id)}" title="Delete template" aria-label="Delete template">${ic('trash')}</button>
                     <div class="tplv-prev-ft-r">
                         <button type="button" class="mpd-btn mpd-btn-out" style="height:36px;padding:0 14px;font-size:13.5px" data-act="wa-test-tpl" data-id="${esc(selectedTpl.id)}">${ic('send')} Send test</button>
