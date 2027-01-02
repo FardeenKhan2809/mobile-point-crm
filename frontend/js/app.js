@@ -1032,8 +1032,9 @@ try {
         case 'wa-sync': {
             if (!window.API || !window.API.isReady) return toast('API not connected', 'er');
             if (typeof setBtnLoading === 'function') setBtnLoading(a, true, 'Syncing...');
-            window.API.whatsapp.syncTemplates().then(rows => {
-                S.templates = Array.isArray(rows) ? rows : [];
+            window.API.whatsapp.syncTemplates().then(res => {
+                S.templates = Array.isArray(res) ? res : (res?.templates || []);
+                if (res?.settings) S.whatsapp = res.settings;
                 if (S.whatsapp) S.whatsapp.lastSync = 'Just now';
                 toast('Synced ' + S.templates.length + ' templates from Meta', 'ok');
                 render(true);
@@ -1477,8 +1478,9 @@ try {
         case 'wa-sync-tpls': {
             if (!window.API || !window.API.isReady) return toast('API not connected', 'er');
             if (typeof setBtnLoading === 'function') setBtnLoading(a, true, 'Syncing...');
-            window.API.whatsapp.syncTemplates().then(rows => {
-                S.templates = Array.isArray(rows) ? rows : [];
+            window.API.whatsapp.syncTemplates().then(res => {
+                S.templates = Array.isArray(res) ? res : (res?.templates || []);
+                if (res?.settings) S.whatsapp = res.settings;
                 toast('Synced ' + S.templates.length + ' templates from Meta', 'ok');
                 render(true);
             }).catch(err => toast(err.message || 'Failed to sync templates from Meta', 'er'))

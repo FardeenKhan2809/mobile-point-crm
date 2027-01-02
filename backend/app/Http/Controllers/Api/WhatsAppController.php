@@ -135,6 +135,8 @@ class WhatsAppController extends Controller
             );
         }
 
+        $wa->fetchMetaPhoneProfile();
+
         ActivityFeed::create([
             'id' => 'EV-' . Str::upper(Str::random(6)),
             'title' => 'WhatsApp templates synced from Meta (' . count($res['templates']) . ')',
@@ -144,7 +146,10 @@ class WhatsAppController extends Controller
             'user_id' => $request->user()?->id,
         ]);
 
-        return response()->json(WhatsappTemplate::orderByDesc('updated_at')->orderBy('name')->get()->map->toFrontendArray()->values());
+        return response()->json([
+            'templates' => WhatsappTemplate::orderByDesc('updated_at')->orderBy('name')->get()->map->toFrontendArray()->values(),
+            'settings' => $wa->getSettings()->toFrontendArray(),
+        ]);
     }
 
     public function storeTemplate(Request $request, WhatsAppService $wa): JsonResponse

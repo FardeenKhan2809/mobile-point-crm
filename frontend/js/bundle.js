@@ -7472,8 +7472,8 @@ function automationsPage() {
     const totalMsgsSent = (S.campaigns || []).reduce((acc, c) => acc + (c.sentCount || 0), 0);
     const totalDelivered = (S.campaigns || []).reduce((acc, c) => acc + (c.deliveredCount || 0), 0);
     const totalRead = (S.campaigns || []).reduce((acc, c) => acc + (c.readCount || 0), 0);
-    const delPct = totalMsgsSent ? Math.round((totalDelivered / totalMsgsSent) * 100) : 98;
-    const readPct = totalDelivered ? Math.round((totalRead / totalDelivered) * 100) : 94;
+    const delPct = totalMsgsSent ? Math.round((totalDelivered / totalMsgsSent) * 100) : 0;
+    const readPct = totalDelivered ? Math.round((totalRead / totalDelivered) * 100) : 0;
 
     const wa = S.whatsapp || { connected: true, phone: '+91 98250 12345', wabaId: 'WABA-919825012345', qualityRating: 'HIGH', dailyLimit: '10,000 / day (Tier 2)', lastSync: 'Just now' };
 
@@ -7511,8 +7511,8 @@ function automationsPage() {
 
         const campsList = (S.campaigns || []).map(c => {
             const tpl = (S.templates || []).find(t => t.id === c.tplId || t.name === c.tplName) || { name: c.tplName || 'Template' };
-            const pct = c.sentCount ? Math.round((c.deliveredCount / c.sentCount) * 100) : 100;
-            const rPct = c.deliveredCount ? Math.round((c.readCount / c.deliveredCount) * 100) : 95;
+            const pct = c.sentCount ? Math.round((c.deliveredCount / c.sentCount) * 100) : 0;
+            const rPct = c.deliveredCount ? Math.round((c.readCount / c.deliveredCount) * 100) : 0;
             return `<tr>
                 <td data-label="Campaign">
                     <b style="display:block;font-size:14.5px;color:var(--tx)">${esc(c.name)}</b>
@@ -7695,14 +7695,16 @@ function automationsPage() {
                 </thead>
                 <tbody>
                     ${filteredAutos.map(a => {
-                        const matchedTpl = (S.templates || []).find(t => t.name.toLowerCase().includes(a.id === 'W1' ? 'welcome' : a.id === 'W2' ? 'purchase' : a.id === 'W3' ? 'reminder_1' : a.id === 'W4' ? 'reminder_2' : 'offer')) || (S.templates || [])[0];
+                        const kw = a.id === 'W1' ? 'welcome' : a.id === 'W2' ? 'purchase' : a.id === 'W3' ? 'reminder_1' : a.id === 'W4' ? 'reminder_2' : 'offer';
+                        const matchedTpl = (S.templates || []).find(t => (a.tplId && t.id === a.tplId) || (a.tplName && t.name === a.tplName) || t.name.toLowerCase().includes(kw)) || null;
+                        const tplLabel = matchedTpl ? matchedTpl.name : 'No verified template attached';
                         const isOpen = expandedId === a.id;
                         return `<tr class="trv-row${isOpen ? ' open' : ''}" data-act="trv-toggle" data-id="${esc(a.id)}">
                             <td style="width:36px;padding-right:0"><span class="trv-chev">${chevR}</span></td>
                             <td>
                                 <div class="trv-name">
                                     <b>${esc(a.name)}</b>
-                                    <small>${esc(matchedTpl ? matchedTpl.name : 'default')}</small>
+                                    <small>${esc(tplLabel)}</small>
                                 </div>
                             </td>
                             <td>${esc(a.trig)}</td>
@@ -10546,8 +10548,9 @@ try {
         case 'wa-sync': {
             if (!window.API || !window.API.isReady) return toast('API not connected', 'er');
             if (typeof setBtnLoading === 'function') setBtnLoading(a, true, 'Syncing...');
-            window.API.whatsapp.syncTemplates().then(rows => {
-                S.templates = Array.isArray(rows) ? rows : [];
+            window.API.whatsapp.syncTemplates().then(res => {
+                S.templates = Array.isArray(res) ? res : (res?.templates || []);
+                if (res?.settings) S.whatsapp = res.settings;
                 if (S.whatsapp) S.whatsapp.lastSync = 'Just now';
                 toast('Synced ' + S.templates.length + ' templates from Meta', 'ok');
                 render(true);
@@ -10991,8 +10994,9 @@ try {
         case 'wa-sync-tpls': {
             if (!window.API || !window.API.isReady) return toast('API not connected', 'er');
             if (typeof setBtnLoading === 'function') setBtnLoading(a, true, 'Syncing...');
-            window.API.whatsapp.syncTemplates().then(rows => {
-                S.templates = Array.isArray(rows) ? rows : [];
+            window.API.whatsapp.syncTemplates().then(res => {
+                S.templates = Array.isArray(res) ? res : (res?.templates || []);
+                if (res?.settings) S.whatsapp = res.settings;
                 toast('Synced ' + S.templates.length + ' templates from Meta', 'ok');
                 render(true);
             }).catch(err => toast(err.message || 'Failed to sync templates from Meta', 'er'))

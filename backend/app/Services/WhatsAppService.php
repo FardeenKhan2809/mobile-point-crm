@@ -155,6 +155,36 @@ class WhatsAppService
         return $components;
     }
 
+    public function fetchMetaPhoneProfile(): array
+    {
+        $c = $this->credentials();
+        if (!$c['isLive'] || empty($c['apiKey']) || empty($c['phoneNumberId'])) {
+            return ['ok' => false];
+        }
+        $response = Http::withToken($c['apiKey'])
+            ->timeout(15)
+            ->get("{$c['endpoint']}/{$c['phoneNumberId']}", [
+                'fields' => 'display_phone_number,verified_name,quality_rating',
+            ]);
+        if (!$response->successful()) {
+            return ['ok' => false];
+        }
+        $data = $response->json();
+        $settings = $this->getSettings();
+        $updates = ['last_sync_at' => now(), 'mode' => 'live', 'waba_id' => $c['wabaId'], 'phone_number_id' => $c['phoneNumberId']];
+        if (!empty($data['display_phone_number'])) {
+            $updates['phone'] = $data['display_phone_number'];
+        }
+        if (!empty($data['verified_name'])) {
+            $updates['display_name'] = $data['verified_name'];
+        }
+        if (!empty($data['quality_rating'])) {
+            $updates['quality_rating'] = strtoupper((string) $data['quality_rating']);
+        }
+        $settings->update($updates);
+        return ['ok' => true, 'settings' => $settings->fresh()->toFrontendArray()];
+    }
+
     public function fetchMetaTemplates(): array
     {
         $c = $this->credentials();
