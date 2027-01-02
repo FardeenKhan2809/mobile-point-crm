@@ -23977,21 +23977,47 @@ td.empty,
 .tplv-evt-bar {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     padding: 12px 18px;
     border-top: 1px solid var(--bd);
     flex-wrap: wrap;
 }
 
+.tplv-evt-bar .nsf-dd {
+    flex: 1;
+    min-width: 220px;
+}
+
+.tplv-evt-bar .nsf-dd-btn {
+    height: 38px;
+    width: 100%;
+    border-radius: 10px;
+}
+
+.tplv-evt-bar .nsf-dd-menu {
+    top: auto;
+    bottom: calc(100% + 6px);
+    min-width: 240px;
+    width: 100%;
+    z-index: 40;
+}
+
+.nsf-dd-opt.is-disabled,
+.nsf-dd-opt:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
 .tplv-evt-sel {
     flex: 1;
-    min-width: 170px;
-    height: 36px;
+    min-width: 200px;
+    height: 38px;
 }
 
 .tplv-act-btn {
-    height: 36px;
-    padding: 0 14px;
+    height: 38px;
+    padding: 0 16px;
     font-size: 13px;
     flex: none;
 }

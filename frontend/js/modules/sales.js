@@ -1208,7 +1208,7 @@ function nsfInitCustomSelects(scope) {
             list.innerHTML = opts.map(opt => {
                 const sub = getSub(opt);
                 const isOn = opt.value === sel.value;
-                return `<button type="button" class="nsf-dd-opt${isOn ? ' on' : ''}" data-val="${esc(opt.value)}" role="option" aria-selected="${isOn}">
+                return `<button type="button" class="nsf-dd-opt${isOn ? ' on' : ''}${opt.disabled ? ' is-disabled' : ''}" data-val="${esc(opt.value)}" role="option" aria-selected="${isOn}"${opt.disabled ? ' disabled' : ''}>
                     <span class="nsf-dd-opt-txt">
                         <span class="nsf-dd-opt-lbl">${esc(opt.textContent.trim())}</span>
                         ${sub ? `<span class="nsf-dd-opt-sub">${esc(sub)}</span>` : ''}

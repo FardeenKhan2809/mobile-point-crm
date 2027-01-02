@@ -5024,7 +5024,7 @@ function nsfInitCustomSelects(scope) {
             list.innerHTML = opts.map(opt => {
                 const sub = getSub(opt);
                 const isOn = opt.value === sel.value;
-                return `<button type="button" class="nsf-dd-opt${isOn ? ' on' : ''}" data-val="${esc(opt.value)}" role="option" aria-selected="${isOn}">
+                return `<button type="button" class="nsf-dd-opt${isOn ? ' on' : ''}${opt.disabled ? ' is-disabled' : ''}" data-val="${esc(opt.value)}" role="option" aria-selected="${isOn}"${opt.disabled ? ' disabled' : ''}>
                     <span class="nsf-dd-opt-txt">
                         <span class="nsf-dd-opt-lbl">${esc(opt.textContent.trim())}</span>
                         ${sub ? `<span class="nsf-dd-opt-sub">${esc(sub)}</span>` : ''}
@@ -6978,6 +6978,28 @@ function renderWABubble(tpl, customVars, inPhone) {
         .replace(/\{\{due_date\}\}/g, dDate)
         .replace(/\{\{date\}\}/g, dDate);
 
+    if (Array.isArray(tpl.variableMap) && tpl.variableMap.length) {
+        const sampleByKey = {
+            'customer.name': cName,
+            'customer.phone': phone,
+            'sale.brand': brand,
+            'sale.model': model,
+            'sale.sn': sn,
+            'sale.date': pDate,
+            'sale.installDate': iDate,
+            'sale.srv1Date': s1Date,
+            'sale.srv2Date': s2Date,
+            'store.name': store,
+            'store.phone': phone,
+            'store.address': addr,
+            'store.branch': store
+        };
+        body = body.replace(/\{\{(\d+)\}\}/g, (m, idx) => {
+            const key = tpl.variableMap[parseInt(idx, 10) - 1];
+            return (key && sampleByKey[key]) ? sampleByKey[key] : m;
+        });
+    }
+
     let htmlBody = esc(body)
         .replace(/\*(.*?)\*/g, '<b>$1</b>')
         .replace(/\n/g, '<br>');
@@ -7776,7 +7798,11 @@ function automationsPage() {
                 </div>
                 ${selectedTpl ? `<div class="tplv-evt-bar">
                     <select id="tplv-evt-sel" class="sc-sel tplv-evt-sel" data-id="${esc(selectedTpl.id)}" aria-label="Assign event">
-                        ${Object.entries(WA_EVENTS).map(([k, v]) => `<option value="${k}"${(selectedTpl.eventKey || '') === k ? ' selected' : ''}>${esc(k ? v.short : 'No event (Seasonal / Offer)')}</option>`).join('')}
+                        ${Object.entries(WA_EVENTS).map(([k, v]) => {
+                            const takenBy = k ? (S.templates || []).find(o => o.id !== selectedTpl.id && o.eventKey === k && o.isActive) : null;
+                            const lbl = k ? (v.short + (takenBy ? ' (Active)' : '')) : 'No event (Seasonal / Offer)';
+                            return `<option value="${k}"${(selectedTpl.eventKey || '') === k ? ' selected' : ''}${takenBy ? ' disabled' : ''}>${esc(lbl)}</option>`;
+                        }).join('')}
                     </select>
                     <button type="button" class="mpd-btn ${selectedTpl.isActive ? 'mpd-btn-out' : 'mpd-btn-pri'} tplv-act-btn" data-act="wa-activate-tpl" data-id="${esc(selectedTpl.id)}" ${(selectedTpl.status !== 'APPROVED' || selectedTpl.isActive) ? 'disabled' : ''}>${selectedTpl.isActive ? 'Active for event' : 'Activate for event'}</button>
                 </div>
