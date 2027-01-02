@@ -540,6 +540,7 @@ function userFormPage(id) {
             <nav class="uform-bc">
                 <button type="button" data-act="nav" data-p="users">Users</button>
                 <span>/</span>
+                <span>${isEdit ? 'Edit user' : 'Add user'}</span>
             </nav>
             <h1>${isEdit ? 'Edit staff user' : 'Add staff user'}</h1>
         </div>

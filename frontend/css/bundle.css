@@ -17783,6 +17783,19 @@ td.empty,
     }
 }
 
+.tplv-hd-acts {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tplv-sync-btn,
+.tplv-new-btn {
+    height: 36px;
+    padding: 0 14px;
+    font-size: 13.5px;
+}
+
 .mp-login-ov {
     display: flex;
     position: fixed;

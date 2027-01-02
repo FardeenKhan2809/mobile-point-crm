@@ -667,7 +667,10 @@ function automationsPage() {
             <section class="au-card">
                 <div class="au-card-hd">
                     <h2>Message templates</h2>
-                    <button type="button" class="mpd-btn mpd-btn-pri" style="height:36px;padding:0 14px;font-size:13.5px" data-act="nav" data-p="automations/templates/new">${ic('plus')} New template</button>
+                    <div class="tplv-hd-acts">
+                        <button type="button" class="mpd-btn mpd-btn-out tplv-sync-btn" data-act="wa-sync-tpls">${ic('pulse')} Sync Meta</button>
+                        ${canAccess('automations', 'edit') ? `<button type="button" class="mpd-btn mpd-btn-pri tplv-new-btn" data-act="nav" data-p="automations/templates/new">${ic('plus')} New template</button>` : ''}
+                    </div>
                 </div>
                 <div class="tplv-toolbar">
                     <div class="acp-search" style="height:38px">

@@ -1469,6 +1469,17 @@ try {
         }
         case 'stg-br-more':
             return stgBranchMenu(a, +d.idx);
+        case 'wa-sync-tpls': {
+            if (!window.API || !window.API.isReady) return toast('API not connected', 'er');
+            if (typeof setBtnLoading === 'function') setBtnLoading(a, true, 'Syncing...');
+            window.API.whatsapp.syncTemplates().then(rows => {
+                S.templates = Array.isArray(rows) ? rows : [];
+                toast('Synced ' + S.templates.length + ' templates from Meta', 'ok');
+                render(true);
+            }).catch(err => toast(err.message || 'Failed to sync templates from Meta', 'er'))
+              .finally(() => { if (typeof setBtnLoading === 'function') setBtnLoading(a, false); });
+            return;
+        }
         case 'user-perm-save':
             return handleUserPermSave();
         case 'user-form-save':
