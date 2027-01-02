@@ -3067,17 +3067,28 @@
     align-items: center;
     gap: 10px;
     margin-bottom: 16px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    min-width: 0;
+}
+
+.tpld-meta .tplv-st {
+    flex: none;
 }
 
 .tpld-sep {
     color: var(--bd);
+    flex: none;
 }
 
 .tpld-slug {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 13px;
     color: var(--mu);
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .tpld-card {
@@ -3111,18 +3122,24 @@
 }
 
 .tpld-evt-body .nsf-dd {
-    width: 100%;
+    width: 100% !important;
+    display: block !important;
 }
 
 .tpld-evt-body .nsf-dd-btn {
-    width: 100%;
+    width: 100% !important;
     height: 44px;
     border-radius: 10px;
     font-size: 14px;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
 }
 
 .tpld-evt-body .nsf-dd-menu {
-    width: 100%;
+    width: 100% !important;
+    top: auto;
+    bottom: calc(100% + 6px);
     z-index: 40;
 }
 
@@ -3132,17 +3149,17 @@
 }
 
 .tpld-foot {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
-    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-    background: var(--sf);
-    border-top: 1px solid var(--bd);
-    z-index: 30;
+    padding: 4px 0 12px;
+    margin-top: 4px;
+}
+
+.tpld-page {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    max-width: 640px;
+    margin: 0 auto;
 }
 
 .tpld-foot-btn {
@@ -3243,13 +3260,26 @@
     }
     .au-page .tplv-td-main {
         min-width: 0;
+        overflow: hidden;
+    }
+    .au-page .tplv-name {
+        min-width: 0;
+        overflow: hidden;
     }
     .au-page .tplv-name b {
         font-size: 15px;
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
     .au-page .tplv-name small {
         font-size: 12.5px;
-        word-break: break-all;
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        word-break: normal;
     }
     .au-page .tplv-td-st {
         justify-self: end;
