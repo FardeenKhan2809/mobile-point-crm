@@ -492,7 +492,7 @@ class WhatsAppController extends Controller
         return response('Forbidden', 403);
     }
 
-    public function receiveWebhook(Request $request): JsonResponse
+    public function receiveWebhook(Request $request, WhatsAppService $wa): JsonResponse
     {
         Log::info('WhatsApp webhook event received', $request->all());
 
@@ -508,8 +508,39 @@ class WhatsAppController extends Controller
         $messages = data_get($request->all(), 'entry.0.changes.0.value.messages', []);
         foreach ($messages as $incoming) {
             $fromDigits = preg_replace('/[^0-9]/', '', (string) ($incoming['from'] ?? ''));
-            $text = trim((string) data_get($incoming, 'text.body', ''));
-            if ($fromDigits === '' || $text === '') {
+            if ($fromDigits === '') {
+                continue;
+            }
+
+            $msgType = (string) ($incoming['type'] ?? 'text');
+            $replyId = '';
+            $text = '';
+            $flowData = null;
+
+            if ($msgType === 'interactive') {
+                $iType = (string) data_get($incoming, 'interactive.type', '');
+                if ($iType === 'button_reply') {
+                    $replyId = (string) data_get($incoming, 'interactive.button_reply.id', '');
+                    $text = trim((string) data_get($incoming, 'interactive.button_reply.title', ''));
+                } elseif ($iType === 'list_reply') {
+                    $replyId = (string) data_get($incoming, 'interactive.list_reply.id', '');
+                    $text = trim((string) data_get($incoming, 'interactive.list_reply.title', ''));
+                } elseif ($iType === 'nfm_reply') {
+                    $rawJson = (string) data_get($incoming, 'interactive.nfm_reply.response_json', '');
+                    $decoded = json_decode($rawJson, true);
+                    if (is_array($decoded)) {
+                        $flowData = $decoded;
+                    }
+                    $text = 'WhatsApp Flow submission';
+                }
+            } elseif ($msgType === 'button') {
+                $replyId = (string) data_get($incoming, 'button.payload', '');
+                $text = trim((string) data_get($incoming, 'button.text', ''));
+            } else {
+                $text = trim((string) data_get($incoming, 'text.body', ''));
+            }
+
+            if ($text === '' && !$flowData) {
                 continue;
             }
 
@@ -523,28 +554,71 @@ class WhatsAppController extends Controller
             }
 
             $serviceNum = $sale->srv2_feedback_sent_at ? 2 : 1;
-            $upper = strtoupper($text);
             $serviceDone = null;
-            if (preg_match('/\b(YES|DONE|COMPLETED|OK)\b/', $upper)) {
-                $serviceDone = true;
-            } elseif (preg_match('/\b(NO|NOT YET|PENDING)\b/', $upper)) {
-                $serviceDone = false;
-            }
-
             $rating = null;
-            if (preg_match('/\b([1-5])\b/', $upper, $m)) {
-                $rating = (int) $m[1];
+            $comment = $text;
+
+            if (is_array($flowData)) {
+                if (isset($flowData['service_done'])) {
+                    $serviceDone = in_array(strtolower((string) $flowData['service_done']), ['yes', 'true', '1', 'done'], true);
+                }
+                if (isset($flowData['rating']) && is_numeric($flowData['rating'])) {
+                    $rating = max(1, min(5, (int) $flowData['rating']));
+                }
+                $issues = [];
+                if (isset($flowData['issues']) && is_array($flowData['issues'])) {
+                    $issues = array_filter(array_map('strval', $flowData['issues']));
+                }
+                $parts = [];
+                if (!empty($issues)) {
+                    $parts[] = 'Issues: ' . implode(', ', $issues);
+                }
+                if (!empty($flowData['comment'])) {
+                    $parts[] = trim((string) $flowData['comment']);
+                }
+                $comment = $parts ? implode(' | ', $parts) : 'WhatsApp Flow feedback';
+            } elseif (str_starts_with($replyId, 'fb_yes')) {
+                $serviceDone = true;
+                $parts = explode(':', $replyId);
+                if (isset($parts[2]) && in_array((int) $parts[2], [1, 2], true)) {
+                    $serviceNum = (int) $parts[2];
+                }
+            } elseif (str_starts_with($replyId, 'fb_no')) {
+                $serviceDone = false;
+                $parts = explode(':', $replyId);
+                if (isset($parts[2]) && in_array((int) $parts[2], [1, 2], true)) {
+                    $serviceNum = (int) $parts[2];
+                }
+            } elseif (str_starts_with($replyId, 'rate:')) {
+                $parts = explode(':', $replyId);
+                if (isset($parts[2]) && in_array((int) $parts[2], [1, 2], true)) {
+                    $serviceNum = (int) $parts[2];
+                }
+                if (isset($parts[3]) && is_numeric($parts[3])) {
+                    $rating = max(1, min(5, (int) $parts[3]));
+                }
+            } else {
+                $upper = strtoupper($text);
+                if (preg_match('/\b(YES|DONE|COMPLETED|OK)\b/', $upper)) {
+                    $serviceDone = true;
+                } elseif (preg_match('/\b(NO|NOT YET|PENDING)\b/', $upper)) {
+                    $serviceDone = false;
+                }
+                if (preg_match('/\b([1-5])\b/', $upper, $m)) {
+                    $rating = (int) $m[1];
+                }
             }
 
-            if ($serviceDone !== null || $rating !== null) {
+            if ($serviceDone !== null || $rating !== null || $flowData) {
+                $existing = ServiceReview::where('sale_id', $sale->id)->where('service_number', $serviceNum)->first();
                 $review = ServiceReview::updateOrCreate(
                     ['sale_id' => $sale->id, 'service_number' => $serviceNum],
                     [
                         'customer_id' => $sale->customer_id,
-                        'service_done' => $serviceDone,
-                        'rating' => $rating,
-                        'comment' => $text,
-                        'channel' => 'WhatsApp',
+                        'service_done' => $serviceDone !== null ? $serviceDone : ($existing?->service_done),
+                        'rating' => $rating !== null ? $rating : ($existing?->rating),
+                        'comment' => $comment,
+                        'channel' => $flowData ? 'WhatsApp Flow' : 'WhatsApp',
                         'replied_at' => now(),
                     ]
                 );
@@ -556,6 +630,32 @@ class WhatsAppController extends Controller
                         "{$prefix}_status" => $serviceDone ? 'Completed' : 'Pending Confirmation',
                         "{$prefix}_done_date" => $serviceDone ? now()->toDateString() : null,
                     ]);
+                }
+
+                if ($serviceDone === true && $rating === null && !$flowData) {
+                    $wa->sendInteractiveList(
+                        $sale->cust_phone,
+                        "Thank you for confirming! How would you rate your AC service experience?",
+                        'Rate service',
+                        'Service rating',
+                        [
+                            ['id' => "rate:{$sale->id}:{$serviceNum}:5", 'title' => '5 Stars - Excellent'],
+                            ['id' => "rate:{$sale->id}:{$serviceNum}:4", 'title' => '4 Stars - Good'],
+                            ['id' => "rate:{$sale->id}:{$serviceNum}:3", 'title' => '3 Stars - Average'],
+                            ['id' => "rate:{$sale->id}:{$serviceNum}:2", 'title' => '2 Stars - Needs work'],
+                            ['id' => "rate:{$sale->id}:{$serviceNum}:1", 'title' => '1 Star - Poor'],
+                        ],
+                        $sale->customer_id,
+                        $sale->id
+                    );
+                } elseif ($rating !== null && !$flowData) {
+                    $wa->sendTextMessage(
+                        $sale->cust_phone,
+                        "Thank you for rating us {$rating}/5! We appreciate your feedback.",
+                        $sale->customer_id,
+                        $sale->id,
+                        'feedback_thanks'
+                    );
                 }
 
                 ActivityFeed::create([

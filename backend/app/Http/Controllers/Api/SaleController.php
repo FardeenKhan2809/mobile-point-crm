@@ -255,9 +255,18 @@ class SaleController extends Controller
         $storeName = $store?->store_name ?? 'Mobile Point AC Care';
         $ordinal = $number === 1 ? '1st' : '2nd';
 
-        $body = "Hi {$sale->cust_name}, checking in from {$storeName}! Has your {$ordinal} complimentary service for your {$sale->brand} {$sale->model} (S/N: {$sale->serial_number}) been completed?\n\nPlease reply YES or NO, and rate your AC experience from 1 to 5 (e.g. \"YES 5\"). Thank you!";
+        $body = "Hi {$sale->cust_name}, checking in from {$storeName}! Has your {$ordinal} complimentary service for your {$sale->brand} {$sale->model} (S/N: {$sale->serial_number}) been completed?";
 
-        $msg = $wa->sendTextMessage($sale->cust_phone, $body, $sale->customer_id, $sale->id, "Service #{$number} Feedback Check-in");
+        $msg = $wa->sendInteractiveButtons(
+            $sale->cust_phone,
+            $body,
+            [
+                ['id' => "fb_yes:{$sale->id}:{$number}", 'title' => 'Yes, completed'],
+                ['id' => "fb_no:{$sale->id}:{$number}", 'title' => 'Not yet'],
+            ],
+            $sale->customer_id,
+            $sale->id
+        );
         $sale->update(["srv{$number}_feedback_sent_at" => now()]);
 
         ActivityFeed::create([

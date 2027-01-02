@@ -7101,6 +7101,40 @@ function waEventLabel(eventKey) {
     return (WA_EVENTS[eventKey] && WA_EVENTS[eventKey].short) || '';
 }
 
+function tplBtnRowHtml(btn, idx) {
+    const type = btn.type || 'QUICK_REPLY';
+    const text = btn.text || '';
+    const val = btn.value || '';
+    const isUrl = type === 'URL';
+    const isPhone = type === 'PHONE_NUMBER';
+    return `<div class="ct-btn-row" data-idx="${idx}">
+        <select class="ct-btn-type" aria-label="Button type">
+            <option value="QUICK_REPLY"${type === 'QUICK_REPLY' ? ' selected' : ''}>Quick reply</option>
+            <option value="PHONE_NUMBER"${type === 'PHONE_NUMBER' ? ' selected' : ''}>Phone call</option>
+            <option value="URL"${type === 'URL' ? ' selected' : ''}>Website URL</option>
+        </select>
+        <input class="ct-btn-text" placeholder="Button label" value="${esc(text)}" maxlength="25">
+        <input class="ct-btn-val${(isUrl || isPhone) ? '' : ' ct-hidden'}" placeholder="${isUrl ? 'https://example.com' : '+91 9XXXXXXXXX'}" value="${esc(val)}">
+        <button type="button" class="au-del-btn ct-btn-rm" data-act="wa-rm-tpl-btn" title="Remove button" aria-label="Remove button">${ic('trash')}</button>
+    </div>`;
+}
+
+function collectTplButtons() {
+    const rows = [...document.querySelectorAll('#tpl-btn-list .ct-btn-row')];
+    const out = [];
+    rows.forEach(row => {
+        const type = row.querySelector('.ct-btn-type')?.value || 'QUICK_REPLY';
+        const text = (row.querySelector('.ct-btn-text')?.value || '').trim();
+        const val = (row.querySelector('.ct-btn-val')?.value || '').trim();
+        if (!text) return;
+        const item = { type, text };
+        if (type === 'PHONE_NUMBER') item.phone_number = val || S.set.phone || '';
+        if (type === 'URL') item.url = val || 'https://mobilepoint.in';
+        out.push(item);
+    });
+    return out;
+}
+
 function newTemplatePage() {
     const dummy = {
         header: 'Special AC Care Alert',
@@ -7187,15 +7221,15 @@ function newTemplatePage() {
                 </section>
 
                 <section class="nsf-card">
-                    <div class="nb-sec-t">${layersSvg}<h2>Action buttons</h2></div>
-                    <div class="nsf-row2">
-                        <label class="nsf-field"><span class="ct-lbl-ico">${replySvg} Quick reply</span>
-                            <input id="tpl-btn1" placeholder="e.g. Confirm Service" value="Confirm Service">
-                        </label>
-                        <label class="nsf-field"><span class="ct-lbl-ico">${phoneSvg} Phone call</span>
-                            <input id="tpl-btn2" placeholder="e.g. Call Support" value="Call Support">
-                        </label>
+                    <div class="nsf-card-hd">
+                        <div class="nb-sec-t">${layersSvg}<h2>Action buttons</h2></div>
+                        <button type="button" class="mpd-btn mpd-btn-out ct-add-btn" data-act="wa-add-tpl-btn">${mpPlusIco} Add button</button>
                     </div>
+                    <div class="ct-btn-list" id="tpl-btn-list">
+                        ${tplBtnRowHtml({ type: 'QUICK_REPLY', text: 'Confirm Service' }, 0)}
+                        ${tplBtnRowHtml({ type: 'PHONE_NUMBER', text: 'Call Support', value: S.set.phone || '' }, 1)}
+                    </div>
+                    <p class="ct-sample-note">Up to 10 buttons total (max 1 phone call, max 2 website URLs).</p>
                 </section>
             </div>
 
@@ -7504,12 +7538,7 @@ function updateTplPageLivePreview() {
     const hdr = ($('#tpl-hdr') ? $('#tpl-hdr').value : '').trim();
     const body = ($('#tpl-body') ? $('#tpl-body').value : '').trim();
     const ftr = ($('#tpl-ftr') ? $('#tpl-ftr').value : '').trim();
-    const btn1 = ($('#tpl-btn1') ? $('#tpl-btn1').value : '').trim();
-    const btn2 = ($('#tpl-btn2') ? $('#tpl-btn2').value : '').trim();
-
-    const btns = [];
-    if (btn1) btns.push({ type: 'QUICK_REPLY', text: btn1 });
-    if (btn2) btns.push({ type: 'PHONE_NUMBER', text: btn2 });
+    const btns = collectTplButtons();
 
     const dummy = {
         header: hdr,
@@ -10813,6 +10842,24 @@ try {
             }
             return;
         }
+        case 'wa-add-tpl-btn': {
+            const list = $('#tpl-btn-list');
+            if (!list) return;
+            const count = list.querySelectorAll('.ct-btn-row').length;
+            if (count >= 10) return toast('Meta allows a maximum of 10 buttons per template', 'er');
+            list.insertAdjacentHTML('beforeend', tplBtnRowHtml({ type: 'QUICK_REPLY', text: '' }, count));
+            if (typeof nsfInitCustomSelects === 'function') nsfInitCustomSelects(list.lastElementChild);
+            updateTplPageLivePreview();
+            return;
+        }
+        case 'wa-rm-tpl-btn': {
+            const row = a.closest('.ct-btn-row');
+            if (row) {
+                row.remove();
+                updateTplPageLivePreview();
+            }
+            return;
+        }
         case 'wa-submit-tpl': {
             const nameEl = $('#tpl-name');
             const catEl = $('#tpl-cat');
@@ -10820,8 +10867,6 @@ try {
             const hdrEl = $('#tpl-hdr');
             const bodyEl = $('#tpl-body');
             const ftrEl = $('#tpl-ftr');
-            const btn1El = $('#tpl-btn1');
-            const btn2El = $('#tpl-btn2');
             const evtEl = $('#tpl-event');
             const leadEl = $('#tpl-lead');
             if (!nameEl || !bodyEl) return;
@@ -10856,9 +10901,11 @@ try {
                 return `{{${variableMap.length}}}`;
             });
 
-            const btns = [];
-            if (btn1El && btn1El.value.trim()) btns.push({ type: 'QUICK_REPLY', text: btn1El.value.trim() });
-            if (btn2El && btn2El.value.trim() && S.set.phone) btns.push({ type: 'PHONE_NUMBER', text: btn2El.value.trim(), phone_number: S.set.phone });
+            const btns = typeof collectTplButtons === 'function' ? collectTplButtons() : [];
+            const phoneCount = btns.filter(b => b.type === 'PHONE_NUMBER').length;
+            const urlCount = btns.filter(b => b.type === 'URL').length;
+            if (phoneCount > 1) return toast('Meta allows at most 1 Phone call button', 'er');
+            if (urlCount > 2) return toast('Meta allows at most 2 Website URL buttons', 'er');
 
             const payload = {
                 name: tName,
@@ -11789,6 +11836,15 @@ document.addEventListener('change', e => {
     } else if (t.id === 'cal-status-sel') {
         CAL_STATUS = t.value;
         render(true);
+    } else if (t.classList.contains('ct-btn-type')) {
+        const row = t.closest('.ct-btn-row');
+        const valEl = row && row.querySelector('.ct-btn-val');
+        if (valEl) {
+            const show = t.value === 'URL' || t.value === 'PHONE_NUMBER';
+            valEl.classList.toggle('ct-hidden', !show);
+            valEl.placeholder = t.value === 'URL' ? 'https://example.com' : '+91 9XXXXXXXXX';
+        }
+        updateTplPageLivePreview();
     } else if (t.id === 'tpl-event') {
         const lw = $('#tpl-lead-wrap');
         if (lw) lw.classList.toggle('ct-hidden', !(t.value === 'srv1_due' || t.value === 'srv2_due'));
@@ -11946,7 +12002,7 @@ document.addEventListener('input', e => {
             ni.focus();
             try { ni.setSelectionRange(pos, pos); } catch (_) {}
         }
-    } else if (['tpl-hdr', 'tpl-body', 'tpl-ftr', 'tpl-btn1', 'tpl-btn2', 'tpl-name'].includes(e.target.id)) {
+    } else if (['tpl-hdr', 'tpl-body', 'tpl-ftr', 'tpl-name'].includes(e.target.id) || e.target.classList.contains('ct-btn-text') || e.target.classList.contains('ct-btn-val')) {
         updateTplPageLivePreview();
     } else if (e.target.id === 'sq' || e.target.id === 'sm-mob-sq') {
         const tid = e.target.id;

@@ -426,4 +426,141 @@ class WhatsAppService
             $sale?->id
         );
     }
+
+    public function sendInteractiveButtons(
+        string $toPhone,
+        string $bodyText,
+        array $buttons,
+        ?string $customerId = null,
+        ?string $saleId = null
+    ): WhatsappMessage {
+        $creds = $this->credentials();
+        $cleanPhone = preg_replace('/[^0-9]/', '', $toPhone);
+        $providerMsgId = 'wamid.mock.' . Str::random(16);
+        $status = 'Sent';
+
+        if ($this->isLiveConfigured()) {
+            try {
+                $actionButtons = [];
+                foreach (array_slice($buttons, 0, 3) as $btn) {
+                    $actionButtons[] = [
+                        'type' => 'reply',
+                        'reply' => [
+                            'id' => (string) ($btn['id'] ?? Str::slug($btn['title'] ?? 'opt', '_')),
+                            'title' => Str::limit((string) ($btn['title'] ?? 'Option'), 20, ''),
+                        ],
+                    ];
+                }
+                $response = Http::withToken($creds['token'])
+                    ->timeout(15)
+                    ->post("{$creds['endpoint']}/{$creds['phone_number_id']}/messages", [
+                        'messaging_product' => 'whatsapp',
+                        'to' => $cleanPhone,
+                        'type' => 'interactive',
+                        'interactive' => [
+                            'type' => 'button',
+                            'body' => ['text' => $bodyText],
+                            'action' => ['buttons' => $actionButtons],
+                        ],
+                    ]);
+                if ($response->successful()) {
+                    $providerMsgId = (string) ($response->json('messages.0.id') ?? $providerMsgId);
+                    $status = 'Delivered';
+                } else {
+                    Log::warning('WhatsApp interactive button send failed', ['status' => $response->status(), 'body' => $response->body()]);
+                    $status = 'Failed';
+                }
+            } catch (\Throwable $e) {
+                Log::error('WhatsApp interactive button error', ['error' => $e->getMessage()]);
+                $status = 'Failed';
+            }
+        }
+
+        return WhatsappMessage::create([
+            'id' => 'WM-' . Str::upper(Str::random(8)),
+            'customer_id' => $customerId,
+            'sale_id' => $saleId,
+            'phone' => $toPhone,
+            'direction' => 'outbound',
+            'template_name' => 'interactive_buttons',
+            'body' => $bodyText,
+            'status' => $status,
+            'provider_message_id' => $providerMsgId,
+            'sent_at' => now(),
+        ]);
+    }
+
+    public function sendInteractiveList(
+        string $toPhone,
+        string $bodyText,
+        string $buttonLabel,
+        string $sectionTitle,
+        array $rows,
+        ?string $customerId = null,
+        ?string $saleId = null
+    ): WhatsappMessage {
+        $creds = $this->credentials();
+        $cleanPhone = preg_replace('/[^0-9]/', '', $toPhone);
+        $providerMsgId = 'wamid.mock.' . Str::random(16);
+        $status = 'Sent';
+
+        if ($this->isLiveConfigured()) {
+            try {
+                $formattedRows = [];
+                foreach (array_slice($rows, 0, 10) as $row) {
+                    $item = [
+                        'id' => (string) ($row['id'] ?? Str::slug($row['title'] ?? 'row', '_')),
+                        'title' => Str::limit((string) ($row['title'] ?? 'Option'), 24, ''),
+                    ];
+                    if (!empty($row['description'])) {
+                        $item['description'] = Str::limit((string) $row['description'], 72, '');
+                    }
+                    $formattedRows[] = $item;
+                }
+                $response = Http::withToken($creds['token'])
+                    ->timeout(15)
+                    ->post("{$creds['endpoint']}/{$creds['phone_number_id']}/messages", [
+                        'messaging_product' => 'whatsapp',
+                        'to' => $cleanPhone,
+                        'type' => 'interactive',
+                        'interactive' => [
+                            'type' => 'list',
+                            'body' => ['text' => $bodyText],
+                            'action' => [
+                                'button' => Str::limit($buttonLabel, 20, ''),
+                                'sections' => [
+                                    [
+                                        'title' => Str::limit($sectionTitle, 24, ''),
+                                        'rows' => $formattedRows,
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ]);
+                if ($response->successful()) {
+                    $providerMsgId = (string) ($response->json('messages.0.id') ?? $providerMsgId);
+                    $status = 'Delivered';
+                } else {
+                    Log::warning('WhatsApp interactive list send failed', ['status' => $response->status(), 'body' => $response->body()]);
+                    $status = 'Failed';
+                }
+            } catch (\Throwable $e) {
+                Log::error('WhatsApp interactive list error', ['error' => $e->getMessage()]);
+                $status = 'Failed';
+            }
+        }
+
+        return WhatsappMessage::create([
+            'id' => 'WM-' . Str::upper(Str::random(8)),
+            'customer_id' => $customerId,
+            'sale_id' => $saleId,
+            'phone' => $toPhone,
+            'direction' => 'outbound',
+            'template_name' => 'interactive_list',
+            'body' => $bodyText,
+            'status' => $status,
+            'provider_message_id' => $providerMsgId,
+            'sent_at' => now(),
+        ]);
+    }
 }

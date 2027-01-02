@@ -2807,3 +2807,42 @@
     opacity: .55;
     cursor: not-allowed;
 }
+
+.ct-add-btn {
+    height: 34px;
+    padding: 0 12px;
+    font-size: 13px;
+}
+
+.ct-btn-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.ct-btn-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.ct-btn-type {
+    width: 140px;
+    flex: none;
+    height: 40px;
+}
+
+.ct-btn-text,
+.ct-btn-val {
+    flex: 1;
+    min-width: 140px;
+    height: 40px;
+}
+
+.ct-btn-rm {
+    flex: none;
+    height: 40px;
+    width: 40px;
+}

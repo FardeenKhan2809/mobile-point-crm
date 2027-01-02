@@ -1,0 +1,76 @@
+{
+  "version": "6.0",
+  "screens": [
+    {
+      "id": "FEEDBACK",
+      "title": "AC Service Feedback",
+      "terminal": true,
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "Form",
+            "name": "feedback_form",
+            "children": [
+              {
+                "type": "RadioButtonsGroup",
+                "name": "service_done",
+                "label": "Has your AC service been completed?",
+                "required": true,
+                "data-source": [
+                  { "id": "yes", "title": "Yes, completed" },
+                  { "id": "no", "title": "Not yet" }
+                ]
+              },
+              {
+                "type": "Dropdown",
+                "name": "rating",
+                "label": "Rate your experience (1 to 5)",
+                "required": true,
+                "data-source": [
+                  { "id": "5", "title": "5 Stars - Excellent" },
+                  { "id": "4", "title": "4 Stars - Good" },
+                  { "id": "3", "title": "3 Stars - Average" },
+                  { "id": "2", "title": "2 Stars - Needs work" },
+                  { "id": "1", "title": "1 Star - Poor" }
+                ]
+              },
+              {
+                "type": "CheckboxGroup",
+                "name": "issues",
+                "label": "Any issues faced? (Select all that apply)",
+                "required": false,
+                "data-source": [
+                  { "id": "cooling", "title": "Low cooling" },
+                  { "id": "noise", "title": "Unusual noise" },
+                  { "id": "leakage", "title": "Water leakage" },
+                  { "id": "gas", "title": "Gas refill needed" },
+                  { "id": "delay", "title": "Technician delayed" }
+                ]
+              },
+              {
+                "type": "TextArea",
+                "name": "comment",
+                "label": "Additional comments (optional)",
+                "required": false
+              },
+              {
+                "type": "Footer",
+                "label": "Submit Feedback",
+                "on-click-action": {
+                  "name": "complete",
+                  "payload": {
+                    "service_done": "${form.service_done}",
+                    "rating": "${form.rating}",
+                    "issues": "${form.issues}",
+                    "comment": "${form.comment}"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
