@@ -116,7 +116,10 @@ function setSingleBtnLoading(btn, loading, label) {
         btn.disabled = true;
         btn.classList.add('is-loading');
         btn.setAttribute('aria-busy', 'true');
-        btn.innerHTML = `<span class="mp-spin" aria-hidden="true"></span><span>${esc(label || 'Saving...')}</span>`;
+        const lbl = label === undefined || label === null ? 'Saving...' : label;
+        btn.innerHTML = lbl
+            ? `<span class="mp-spin" aria-hidden="true"></span><span>${esc(lbl)}</span>`
+            : `<span class="mp-spin" aria-hidden="true"></span>`;
     } else {
         if (btn.dataset.mpOrigHtml !== undefined) {
             btn.innerHTML = btn.dataset.mpOrigHtml;
