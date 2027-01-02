@@ -476,6 +476,13 @@ class WhatsAppController extends Controller
             'user_id' => $request->user()?->id,
         ]);
 
+        if ($msg->status === 'Failed') {
+            return response()->json([
+                'message' => $wa->lastError() ?: 'Meta failed to send the message.',
+                'whatsappMessage' => $msg->toFrontendArray(),
+            ], 422);
+        }
+
         return response()->json($msg->toFrontendArray(), 201);
     }
 
@@ -500,6 +507,13 @@ class WhatsAppController extends Controller
         foreach ($statuses as $st) {
             $msgId = $st['id'] ?? null;
             $state = ucfirst(strtolower($st['status'] ?? ''));
+            if ($state === 'Failed') {
+                Log::warning('WhatsApp delivery status failed', [
+                    'message_id' => $msgId,
+                    'recipient' => $st['recipient_id'] ?? null,
+                    'errors' => $st['errors'] ?? [],
+                ]);
+            }
             if ($msgId && $state) {
                 WhatsappMessage::where('provider_message_id', $msgId)->update(['status' => $state]);
             }

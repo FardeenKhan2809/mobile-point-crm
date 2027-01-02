@@ -12,6 +12,31 @@ use Illuminate\Support\Str;
 
 class WhatsAppService
 {
+    private ?string $lastError = null;
+
+    public function lastError(): ?string
+    {
+        return $this->lastError;
+    }
+
+    private function normalizePhone(string $phone): string
+    {
+        $digits = preg_replace('/[^0-9]/', '', $phone);
+        if (strlen($digits) === 10) {
+            return '91' . $digits;
+        }
+        return $digits;
+    }
+
+    private function nextMessageId(): string
+    {
+        $nextId = 'M' . (WhatsappMessage::count() + 701 + random_int(1, 99));
+        while (WhatsappMessage::where('id', $nextId)->exists()) {
+            $nextId = 'M' . random_int(1000, 99999);
+        }
+        return $nextId;
+    }
+
     public function getSettings(): WhatsappSetting
     {
         return WhatsappSetting::firstOrCreate([], [
@@ -47,8 +72,9 @@ class WhatsAppService
         $mode = 'mock';
 
         if ($isLive) {
+            $this->lastError = null;
             $mode = 'live';
-            $normalizedPhone = preg_replace('/[^0-9]/', '', $toPhone);
+            $normalizedPhone = $this->normalizePhone($toPhone);
             try {
                 $response = Http::withToken($c['apiKey'])
                     ->timeout(15)
@@ -64,6 +90,8 @@ class WhatsAppService
                     $providerMsgId = data_get($response->json(), 'messages.0.id');
                     $status = 'Sent';
                 } else {
+                    $this->lastError = data_get($response->json(), 'error.error_user_msg')
+                        ?: data_get($response->json(), 'error.message', 'Meta rejected the message.');
                     Log::warning('WhatsApp live send failed', [
                         'status' => $response->status(),
                         'body' => $response->body(),
@@ -71,6 +99,7 @@ class WhatsAppService
                     $status = 'Failed';
                 }
             } catch (\Throwable $e) {
+                $this->lastError = $e->getMessage();
                 Log::error('WhatsApp live send exception', ['error' => $e->getMessage()]);
                 $status = 'Failed';
             }
@@ -346,8 +375,9 @@ class WhatsAppService
         $mode = 'mock';
 
         if ($isLive) {
+            $this->lastError = null;
             $mode = 'live';
-            $normalizedPhone = preg_replace('/[^0-9]/', '', $toPhone);
+            $normalizedPhone = $this->normalizePhone($toPhone);
             $templatePayload = [
                 'name' => $templateName,
                 'language' => ['code' => $languageCode],
@@ -372,10 +402,13 @@ class WhatsAppService
                     $providerMsgId = data_get($response->json(), 'messages.0.id');
                     $status = 'Sent';
                 } else {
+                    $this->lastError = data_get($response->json(), 'error.error_user_msg')
+                        ?: data_get($response->json(), 'error.message', 'Meta rejected the template message.');
                     Log::warning('WhatsApp template send failed', ['status' => $response->status(), 'body' => $response->body()]);
                     $status = 'Failed';
                 }
             } catch (\Throwable $e) {
+                $this->lastError = $e->getMessage();
                 Log::error('WhatsApp template send exception', ['error' => $e->getMessage()]);
                 $status = 'Failed';
             }
@@ -438,12 +471,16 @@ class WhatsAppService
         ?string $customerId = null,
         ?string $saleId = null
     ): WhatsappMessage {
-        $creds = $this->credentials();
-        $cleanPhone = preg_replace('/[^0-9]/', '', $toPhone);
-        $providerMsgId = 'wamid.mock.' . Str::random(16);
-        $status = 'Sent';
+        $c = $this->credentials();
+        $isLive = $c['isLive'] && !empty($c['apiKey']) && !empty($c['phoneNumberId']);
+        $cleanPhone = $this->normalizePhone($toPhone);
+        $providerMsgId = 'mock_' . Str::random(12);
+        $status = 'Delivered';
+        $mode = 'mock';
 
-        if ($this->isLiveConfigured()) {
+        if ($isLive) {
+            $this->lastError = null;
+            $mode = 'live';
             try {
                 $actionButtons = [];
                 foreach (array_slice($buttons, 0, 3) as $btn) {
@@ -455,9 +492,9 @@ class WhatsAppService
                         ],
                     ];
                 }
-                $response = Http::withToken($creds['token'])
+                $response = Http::withToken($c['apiKey'])
                     ->timeout(15)
-                    ->post("{$creds['endpoint']}/{$creds['phone_number_id']}/messages", [
+                    ->post("{$c['endpoint']}/{$c['phoneNumberId']}/messages", [
                         'messaging_product' => 'whatsapp',
                         'to' => $cleanPhone,
                         'type' => 'interactive',
@@ -469,28 +506,32 @@ class WhatsAppService
                     ]);
                 if ($response->successful()) {
                     $providerMsgId = (string) ($response->json('messages.0.id') ?? $providerMsgId);
-                    $status = 'Delivered';
+                    $status = 'Sent';
                 } else {
+                    $this->lastError = data_get($response->json(), 'error.error_user_msg')
+                        ?: data_get($response->json(), 'error.message', 'Meta rejected the interactive message.');
                     Log::warning('WhatsApp interactive button send failed', ['status' => $response->status(), 'body' => $response->body()]);
                     $status = 'Failed';
                 }
             } catch (\Throwable $e) {
+                $this->lastError = $e->getMessage();
                 Log::error('WhatsApp interactive button error', ['error' => $e->getMessage()]);
                 $status = 'Failed';
             }
         }
 
         return WhatsappMessage::create([
-            'id' => 'WM-' . Str::upper(Str::random(8)),
+            'id' => $this->nextMessageId(),
             'customer_id' => $customerId,
             'sale_id' => $saleId,
-            'phone' => $toPhone,
-            'direction' => 'outbound',
+            'channel' => 'WhatsApp',
             'template_name' => 'interactive_buttons',
-            'body' => $bodyText,
+            'recipient_phone' => $toPhone,
+            'sent_date' => now()->toDateString(),
             'status' => $status,
             'provider_message_id' => $providerMsgId,
-            'sent_at' => now(),
+            'mode' => $mode,
+            'body' => $bodyText,
         ]);
     }
 
@@ -503,12 +544,16 @@ class WhatsAppService
         ?string $customerId = null,
         ?string $saleId = null
     ): WhatsappMessage {
-        $creds = $this->credentials();
-        $cleanPhone = preg_replace('/[^0-9]/', '', $toPhone);
-        $providerMsgId = 'wamid.mock.' . Str::random(16);
-        $status = 'Sent';
+        $c = $this->credentials();
+        $isLive = $c['isLive'] && !empty($c['apiKey']) && !empty($c['phoneNumberId']);
+        $cleanPhone = $this->normalizePhone($toPhone);
+        $providerMsgId = 'mock_' . Str::random(12);
+        $status = 'Delivered';
+        $mode = 'mock';
 
-        if ($this->isLiveConfigured()) {
+        if ($isLive) {
+            $this->lastError = null;
+            $mode = 'live';
             try {
                 $formattedRows = [];
                 foreach (array_slice($rows, 0, 10) as $row) {
@@ -521,9 +566,9 @@ class WhatsAppService
                     }
                     $formattedRows[] = $item;
                 }
-                $response = Http::withToken($creds['token'])
+                $response = Http::withToken($c['apiKey'])
                     ->timeout(15)
-                    ->post("{$creds['endpoint']}/{$creds['phone_number_id']}/messages", [
+                    ->post("{$c['endpoint']}/{$c['phoneNumberId']}/messages", [
                         'messaging_product' => 'whatsapp',
                         'to' => $cleanPhone,
                         'type' => 'interactive',
@@ -543,28 +588,32 @@ class WhatsAppService
                     ]);
                 if ($response->successful()) {
                     $providerMsgId = (string) ($response->json('messages.0.id') ?? $providerMsgId);
-                    $status = 'Delivered';
+                    $status = 'Sent';
                 } else {
+                    $this->lastError = data_get($response->json(), 'error.error_user_msg')
+                        ?: data_get($response->json(), 'error.message', 'Meta rejected the interactive list.');
                     Log::warning('WhatsApp interactive list send failed', ['status' => $response->status(), 'body' => $response->body()]);
                     $status = 'Failed';
                 }
             } catch (\Throwable $e) {
+                $this->lastError = $e->getMessage();
                 Log::error('WhatsApp interactive list error', ['error' => $e->getMessage()]);
                 $status = 'Failed';
             }
         }
 
         return WhatsappMessage::create([
-            'id' => 'WM-' . Str::upper(Str::random(8)),
+            'id' => $this->nextMessageId(),
             'customer_id' => $customerId,
             'sale_id' => $saleId,
-            'phone' => $toPhone,
-            'direction' => 'outbound',
+            'channel' => 'WhatsApp',
             'template_name' => 'interactive_list',
-            'body' => $bodyText,
+            'recipient_phone' => $toPhone,
+            'sent_date' => now()->toDateString(),
             'status' => $status,
             'provider_message_id' => $providerMsgId,
-            'sent_at' => now(),
+            'mode' => $mode,
+            'body' => $bodyText,
         ]);
     }
 }
