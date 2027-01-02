@@ -1344,6 +1344,26 @@ function nsfInitCustomSelects(scope) {
         wrap.appendChild(sel);
         wrap.appendChild(btn);
         wrap.appendChild(menu);
+
+        const parentLabel = sel.closest('label');
+        if (parentLabel) {
+            parentLabel.addEventListener('click', e => {
+                if (e.target.closest('.nsf-dd')) return;
+                e.preventDefault();
+                e.stopPropagation();
+                btn.click();
+            });
+        }
+        if (sel.id) {
+            document.querySelectorAll(`label[for="${CSS.escape(sel.id)}"]`).forEach(lbl => {
+                if (lbl === parentLabel) return;
+                lbl.addEventListener('click', e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    btn.click();
+                });
+            });
+        }
     });
 }
 
