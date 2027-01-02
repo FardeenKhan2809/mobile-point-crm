@@ -29,11 +29,11 @@ Route::prefix('api')->group(function () {
         Route::get('bootstrap', [BootstrapController::class, 'index']);
         Route::get('dashboard/summary', [DashboardController::class, 'summary'])->middleware('perm:overview,view');
 
-        Route::get('catalog/brands', [CatalogController::class, 'brands']);
-        Route::get('catalog/models', [CatalogController::class, 'models']);
+        Route::get('catalog/brands', [CatalogController::class, 'brands'])->middleware('perm:products,view');
+        Route::get('catalog/models', [CatalogController::class, 'models'])->middleware('perm:products,view');
         Route::post('catalog/models', [CatalogController::class, 'store'])->middleware('perm:products,edit');
 
-        Route::get('reports/model-performance', [ReportController::class, 'modelPerformance']);
+        Route::get('reports/model-performance', [ReportController::class, 'modelPerformance'])->middleware('perm:reports,view');
 
         Route::get('customers', [CustomerController::class, 'index'])->middleware('perm:customers,view');
         Route::get('customers/{id}', [CustomerController::class, 'show'])->middleware('perm:customers,view');
@@ -72,7 +72,9 @@ Route::prefix('api')->group(function () {
             Route::put('automations/{id}', [WhatsAppController::class, 'updateAutomation'])->middleware('perm:automations,edit');
 
             Route::get('templates', [WhatsAppController::class, 'templates'])->middleware('perm:automations,view');
+            Route::post('templates/sync', [WhatsAppController::class, 'syncTemplates'])->middleware('perm:automations,view');
             Route::post('templates', [WhatsAppController::class, 'storeTemplate'])->middleware('perm:automations,edit');
+            Route::put('templates/{id}', [WhatsAppController::class, 'updateTemplate'])->middleware('perm:automations,edit');
             Route::delete('templates/{id}', [WhatsAppController::class, 'deleteTemplate'])->middleware('perm:automations,delete');
 
             Route::get('campaigns', [WhatsAppController::class, 'campaigns'])->middleware('perm:automations,view');
@@ -83,12 +85,12 @@ Route::prefix('api')->group(function () {
         });
 
         Route::get('users', [UserController::class, 'index'])->middleware('perm:users,view');
-        Route::post('users', [UserController::class, 'store'])->middleware('perm:users,manage');
-        Route::put('users/{id}', [UserController::class, 'update'])->middleware('perm:users,manage');
-        Route::delete('users/{id}', [UserController::class, 'destroy'])->middleware('perm:users,manage');
+        Route::post('users', [UserController::class, 'store'])->middleware('perm:users,edit');
+        Route::put('users/{id}', [UserController::class, 'update'])->middleware('perm:users,edit');
+        Route::delete('users/{id}', [UserController::class, 'destroy'])->middleware('perm:users,delete');
 
         Route::get('settings', [SettingsController::class, 'show']);
-        Route::put('settings', [SettingsController::class, 'update'])->middleware('perm:settings,manage');
+        Route::put('settings', [SettingsController::class, 'update'])->middleware('perm:settings,edit');
         Route::get('feed', [SettingsController::class, 'feed']);
         Route::post('feed', [SettingsController::class, 'storeFeed']);
         Route::post('notifications/read', [SettingsController::class, 'markNotificationRead']);

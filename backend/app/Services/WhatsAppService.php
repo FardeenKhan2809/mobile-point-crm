@@ -100,4 +100,219 @@ class WhatsAppService
             'body' => $body,
         ]);
     }
+
+    public function isLiveConfigured(): bool
+    {
+        $settings = $this->getSettings();
+        $apiKey = $settings->api_key ?: config('services.whatsapp.api_key');
+        $wabaId = $settings->waba_id ?: config('services.whatsapp.waba_id');
+        return ($settings->mode === 'live') && !empty($apiKey) && !empty($wabaId);
+    }
+
+    private function credentials(): array
+    {
+        $settings = $this->getSettings();
+        return [
+            'apiKey' => $settings->api_key ?: config('services.whatsapp.api_key'),
+            'wabaId' => $settings->waba_id ?: config('services.whatsapp.waba_id'),
+            'phoneNumberId' => $settings->phone_number_id ?: config('services.whatsapp.phone_number_id'),
+            'endpoint' => rtrim($settings->endpoint ?: config('services.whatsapp.endpoint', 'https://graph.facebook.com/v21.0'), '/'),
+            'isLive' => ($settings->mode === 'live'),
+        ];
+    }
+
+    private function buildComponents(array $data): array
+    {
+        $components = [];
+        if (!empty($data['header'])) {
+            $components[] = [
+                'type' => 'HEADER',
+                'format' => 'TEXT',
+                'text' => $data['header'],
+            ];
+        }
+        $components[] = [
+            'type' => 'BODY',
+            'text' => $data['body'],
+        ];
+        if (!empty($data['footer'])) {
+            $components[] = [
+                'type' => 'FOOTER',
+                'text' => $data['footer'],
+            ];
+        }
+        if (!empty($data['buttons']) && is_array($data['buttons'])) {
+            $btns = [];
+            foreach ($data['buttons'] as $b) {
+                $text = is_array($b) ? ($b['text'] ?? '') : (string) $b;
+                $type = is_array($b) ? strtoupper($b['type'] ?? 'QUICK_REPLY') : 'QUICK_REPLY';
+                if ($text === '') {
+                    continue;
+                }
+                if ($type === 'URL' && !empty($b['url'])) {
+                    $btns[] = ['type' => 'URL', 'text' => $text, 'url' => $b['url']];
+                } else {
+                    $btns[] = ['type' => 'QUICK_REPLY', 'text' => $text];
+                }
+            }
+            if (!empty($btns)) {
+                $components[] = ['type' => 'BUTTONS', 'buttons' => $btns];
+            }
+        }
+        return $components;
+    }
+
+    public function fetchMetaTemplates(): array
+    {
+        $c = $this->credentials();
+        if (!$c['isLive'] || empty($c['apiKey']) || empty($c['wabaId'])) {
+            return ['ok' => false, 'mode' => 'mock', 'message' => 'WhatsApp live credentials are not configured.', 'templates' => []];
+        }
+        $response = Http::withToken($c['apiKey'])
+            ->timeout(15)
+            ->get("{$c['endpoint']}/{$c['wabaId']}/message_templates", [
+                'limit' => 100,
+                'fields' => 'id,name,category,status,language,components',
+            ]);
+        if (!$response->successful()) {
+            Log::warning('WhatsApp template sync failed', ['status' => $response->status(), 'body' => $response->body()]);
+            return ['ok' => false, 'mode' => 'live', 'message' => data_get($response->json(), 'error.message', 'Failed to fetch templates from Meta.'), 'templates' => []];
+        }
+        return ['ok' => true, 'mode' => 'live', 'templates' => data_get($response->json(), 'data', [])];
+    }
+
+    public function createMetaTemplate(array $data): array
+    {
+        $c = $this->credentials();
+        if (!$c['isLive'] || empty($c['apiKey']) || empty($c['wabaId'])) {
+            return ['ok' => true, 'mode' => 'mock', 'id' => null, 'status' => 'PENDING'];
+        }
+        $response = Http::withToken($c['apiKey'])
+            ->timeout(15)
+            ->post("{$c['endpoint']}/{$c['wabaId']}/message_templates", [
+                'name' => $data['name'],
+                'category' => strtoupper($data['category'] ?? 'UTILITY'),
+                'language' => $data['language'] ?? 'en_US',
+                'components' => $this->buildComponents($data),
+            ]);
+        if (!$response->successful()) {
+            Log::warning('WhatsApp create template failed', ['status' => $response->status(), 'body' => $response->body()]);
+            return ['ok' => false, 'mode' => 'live', 'message' => data_get($response->json(), 'error.message', 'Meta rejected the template.')];
+        }
+        return [
+            'ok' => true,
+            'mode' => 'live',
+            'id' => data_get($response->json(), 'id'),
+            'status' => strtoupper((string) data_get($response->json(), 'status', 'PENDING')),
+        ];
+    }
+
+    public function updateMetaTemplate(string $metaTemplateId, array $data): array
+    {
+        $c = $this->credentials();
+        if (!$c['isLive'] || empty($c['apiKey'])) {
+            return ['ok' => true, 'mode' => 'mock'];
+        }
+        $response = Http::withToken($c['apiKey'])
+            ->timeout(15)
+            ->post("{$c['endpoint']}/{$metaTemplateId}", [
+                'category' => strtoupper($data['category'] ?? 'UTILITY'),
+                'components' => $this->buildComponents($data),
+            ]);
+        if (!$response->successful()) {
+            Log::warning('WhatsApp update template failed', ['status' => $response->status(), 'body' => $response->body()]);
+            return ['ok' => false, 'mode' => 'live', 'message' => data_get($response->json(), 'error.message', 'Meta rejected the template update.')];
+        }
+        return ['ok' => true, 'mode' => 'live'];
+    }
+
+    public function deleteMetaTemplate(string $templateName): array
+    {
+        $c = $this->credentials();
+        if (!$c['isLive'] || empty($c['apiKey']) || empty($c['wabaId'])) {
+            return ['ok' => true, 'mode' => 'mock'];
+        }
+        $response = Http::withToken($c['apiKey'])
+            ->timeout(15)
+            ->delete("{$c['endpoint']}/{$c['wabaId']}/message_templates", [
+                'name' => $templateName,
+            ]);
+        if (!$response->successful()) {
+            Log::warning('WhatsApp delete template failed', ['status' => $response->status(), 'body' => $response->body()]);
+            return ['ok' => false, 'mode' => 'live', 'message' => data_get($response->json(), 'error.message', 'Failed to delete template on Meta.')];
+        }
+        return ['ok' => true, 'mode' => 'live'];
+    }
+
+    public function sendTemplateMessage(
+        string $toPhone,
+        string $templateName,
+        string $languageCode = 'en_US',
+        array $bodyParams = [],
+        ?string $customerId = null,
+        ?string $saleId = null
+    ): WhatsappMessage {
+        $c = $this->credentials();
+        $isLive = $c['isLive'] && !empty($c['apiKey']) && !empty($c['phoneNumberId']);
+        $providerMsgId = null;
+        $status = 'Delivered';
+        $mode = 'mock';
+
+        if ($isLive) {
+            $mode = 'live';
+            $normalizedPhone = preg_replace('/[^0-9]/', '', $toPhone);
+            $templatePayload = [
+                'name' => $templateName,
+                'language' => ['code' => $languageCode],
+            ];
+            if (!empty($bodyParams)) {
+                $templatePayload['components'] = [[
+                    'type' => 'body',
+                    'parameters' => array_map(fn ($v) => ['type' => 'text', 'text' => (string) $v], array_values($bodyParams)),
+                ]];
+            }
+            try {
+                $response = Http::withToken($c['apiKey'])
+                    ->timeout(15)
+                    ->post("{$c['endpoint']}/{$c['phoneNumberId']}/messages", [
+                        'messaging_product' => 'whatsapp',
+                        'recipient_type' => 'individual',
+                        'to' => $normalizedPhone,
+                        'type' => 'template',
+                        'template' => $templatePayload,
+                    ]);
+                if ($response->successful()) {
+                    $providerMsgId = data_get($response->json(), 'messages.0.id');
+                    $status = 'Sent';
+                } else {
+                    Log::warning('WhatsApp template send failed', ['status' => $response->status(), 'body' => $response->body()]);
+                    $status = 'Failed';
+                }
+            } catch (\Throwable $e) {
+                Log::error('WhatsApp template send exception', ['error' => $e->getMessage()]);
+                $status = 'Failed';
+            }
+        } else {
+            $providerMsgId = 'mock_' . Str::random(12);
+        }
+
+        $nextId = 'M' . (WhatsappMessage::count() + 701 + random_int(1, 99));
+        while (WhatsappMessage::where('id', $nextId)->exists()) {
+            $nextId = 'M' . random_int(1000, 99999);
+        }
+
+        return WhatsappMessage::create([
+            'id' => $nextId,
+            'customer_id' => $customerId,
+            'sale_id' => $saleId,
+            'channel' => 'WhatsApp',
+            'template_name' => $templateName,
+            'recipient_phone' => $toPhone,
+            'sent_date' => now()->toDateString(),
+            'status' => $status,
+            'provider_message_id' => $providerMsgId,
+            'mode' => $mode,
+            'body' => "[Template: {$templateName}] " . implode(' | ', $bodyParams),
+        ]);
+    }
 }

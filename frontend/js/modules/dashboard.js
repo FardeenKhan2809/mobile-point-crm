@@ -484,8 +484,8 @@ function overview() {
                     </button>`).join('')}
                 </div>
             </div>
-            <button class="mpd-btn mpd-btn-out" data-act="nav" data-p="customers/new">${ic('plus')} Add customer</button>
-            <button class="mpd-btn mpd-btn-pri" data-act="nav" data-p="sales/new">${ic('plus')} Record AC sale</button>
+            ${canAccess('customers', 'edit') ? `<button class="mpd-btn mpd-btn-out" data-act="nav" data-p="customers/new">${ic('plus')} Add customer</button>` : ''}
+            ${canAccess('sales', 'edit') ? `<button class="mpd-btn mpd-btn-pri" data-act="nav" data-p="sales/new">${ic('plus')} Record AC sale</button>` : ''}
         </div>
     </div>
 

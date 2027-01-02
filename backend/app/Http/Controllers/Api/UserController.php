@@ -122,6 +122,10 @@ class UserController extends Controller
 
     private function findByCodeOrId(string $id): User
     {
-        return User::where('code', $id)->orWhere('id', $id)->firstOrFail();
+        $query = User::where('code', $id);
+        if (ctype_digit($id)) {
+            $query->orWhere('id', (int) $id);
+        }
+        return $query->firstOrFail();
     }
 }

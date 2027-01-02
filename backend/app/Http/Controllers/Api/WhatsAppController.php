@@ -91,10 +91,63 @@ class WhatsAppController extends Controller
 
     public function templates(): JsonResponse
     {
-        return response()->json(WhatsappTemplate::orderBy('name')->get()->map->toFrontendArray()->values());
+        return response()->json(WhatsappTemplate::orderByDesc('updated_at')->orderBy('name')->get()->map->toFrontendArray()->values());
     }
 
-    public function storeTemplate(Request $request): JsonResponse
+    public function syncTemplates(Request $request, WhatsAppService $wa): JsonResponse
+    {
+        $res = $wa->fetchMetaTemplates();
+        if (!$res['ok']) {
+            return response()->json(['message' => $res['message']], 422);
+        }
+
+        foreach ($res['templates'] as $mt) {
+            $components = $mt['components'] ?? [];
+            $header = '';
+            $body = '';
+            $footer = '';
+            $buttons = [];
+            foreach ($components as $comp) {
+                $type = strtoupper($comp['type'] ?? '');
+                if ($type === 'HEADER' && isset($comp['text'])) {
+                    $header = (string) $comp['text'];
+                } elseif ($type === 'BODY' && isset($comp['text'])) {
+                    $body = (string) $comp['text'];
+                } elseif ($type === 'FOOTER' && isset($comp['text'])) {
+                    $footer = (string) $comp['text'];
+                } elseif ($type === 'BUTTONS' && is_array($comp['buttons'] ?? null)) {
+                    $buttons = $comp['buttons'];
+                }
+            }
+            $id = (string) ($mt['id'] ?? ('tpl_' . Str::slug($mt['name'] ?? 'template', '_')));
+            WhatsappTemplate::updateOrCreate(
+                ['id' => $id],
+                [
+                    'name' => $mt['name'] ?? $id,
+                    'category' => strtoupper($mt['category'] ?? 'UTILITY'),
+                    'status' => strtoupper($mt['status'] ?? 'PENDING'),
+                    'language' => $mt['language'] ?? 'en_US',
+                    'header' => $header,
+                    'body' => $body ?: '-',
+                    'footer' => $footer,
+                    'buttons' => $buttons,
+                ]
+            );
+        }
+
+        ActivityFeed::create([
+            'id' => 'EV-' . Str::upper(Str::random(6)),
+            'title' => 'WhatsApp templates synced from Meta (' . count($res['templates']) . ')',
+            'time_label' => 'Just now',
+            'category' => 'whatsapp',
+            'target_path' => 'automations',
+            'user_id' => $request->user()?->id,
+        ]);
+
+        return response()->json(WhatsappTemplate::orderByDesc('updated_at')->orderBy('name')->get()->map->toFrontendArray()->values());
+    }
+
+    public function storeTemplate(Request $request, WhatsAppService $wa): JsonResponse
     {
         $data = $request->validate([
             'id' => ['nullable', 'string', 'max:60'],
@@ -108,25 +161,117 @@ class WhatsAppController extends Controller
             'buttons' => ['nullable', 'array'],
         ]);
 
-        $id = $data['id'] ?? ('tpl_' . Str::slug($data['name'], '_') . '_' . Str::lower(Str::random(3)));
-        $tpl = WhatsappTemplate::create([
-            'id' => $id,
-            'name' => Str::slug($data['name'], '_'),
+        $slugName = Str::slug($data['name'], '_');
+        $payload = [
+            'name' => $slugName,
             'category' => strtoupper($data['cat'] ?? 'UTILITY'),
-            'status' => strtoupper($data['status'] ?? 'PENDING'),
             'language' => $data['lang'] ?? 'en_US',
             'header' => $data['header'] ?? '',
             'body' => $data['body'],
             'footer' => $data['footer'] ?? '',
             'buttons' => $data['buttons'] ?? [],
+        ];
+
+        $metaRes = $wa->createMetaTemplate($payload);
+        if (!$metaRes['ok']) {
+            return response()->json(['message' => $metaRes['message']], 422);
+        }
+
+        $id = $metaRes['id'] ?: ($data['id'] ?? ('tpl_' . $slugName . '_' . Str::lower(Str::random(3))));
+        $tpl = WhatsappTemplate::create([
+            'id' => (string) $id,
+            'name' => $slugName,
+            'category' => $payload['category'],
+            'status' => $metaRes['status'] ?? strtoupper($data['status'] ?? 'PENDING'),
+            'language' => $payload['language'],
+            'header' => $payload['header'],
+            'body' => $payload['body'],
+            'footer' => $payload['footer'],
+            'buttons' => $payload['buttons'],
+        ]);
+
+        ActivityFeed::create([
+            'id' => 'EV-' . Str::upper(Str::random(6)),
+            'title' => "WhatsApp template created: {$tpl->name}",
+            'time_label' => 'Just now',
+            'category' => 'whatsapp',
+            'target_path' => 'automations',
+            'user_id' => $request->user()?->id,
         ]);
 
         return response()->json($tpl->toFrontendArray(), 201);
     }
 
-    public function deleteTemplate(string $id): JsonResponse
+    public function updateTemplate(Request $request, string $id, WhatsAppService $wa): JsonResponse
     {
-        WhatsappTemplate::findOrFail($id)->delete();
+        $tpl = WhatsappTemplate::findOrFail($id);
+        $data = $request->validate([
+            'name' => ['sometimes', 'required', 'string', 'max:120'],
+            'cat' => ['nullable', 'string', 'max:30'],
+            'lang' => ['nullable', 'string', 'max:20'],
+            'header' => ['nullable', 'string', 'max:255'],
+            'body' => ['sometimes', 'required', 'string'],
+            'footer' => ['nullable', 'string', 'max:255'],
+            'buttons' => ['nullable', 'array'],
+        ]);
+
+        $payload = [
+            'name' => isset($data['name']) ? Str::slug($data['name'], '_') : $tpl->name,
+            'category' => isset($data['cat']) ? strtoupper($data['cat']) : $tpl->category,
+            'language' => $data['lang'] ?? $tpl->language,
+            'header' => array_key_exists('header', $data) ? ($data['header'] ?? '') : ($tpl->header ?? ''),
+            'body' => $data['body'] ?? $tpl->body,
+            'footer' => array_key_exists('footer', $data) ? ($data['footer'] ?? '') : ($tpl->footer ?? ''),
+            'buttons' => array_key_exists('buttons', $data) ? ($data['buttons'] ?? []) : ($tpl->buttons ?? []),
+        ];
+
+        $metaRes = $wa->updateMetaTemplate($tpl->id, $payload);
+        if (!$metaRes['ok']) {
+            return response()->json(['message' => $metaRes['message']], 422);
+        }
+
+        $tpl->update([
+            'name' => $payload['name'],
+            'category' => $payload['category'],
+            'language' => $payload['language'],
+            'header' => $payload['header'],
+            'body' => $payload['body'],
+            'footer' => $payload['footer'],
+            'buttons' => $payload['buttons'],
+            'status' => $wa->isLiveConfigured() ? 'PENDING' : $tpl->status,
+        ]);
+
+        ActivityFeed::create([
+            'id' => 'EV-' . Str::upper(Str::random(6)),
+            'title' => "WhatsApp template updated: {$tpl->name}",
+            'time_label' => 'Just now',
+            'category' => 'whatsapp',
+            'target_path' => 'automations',
+            'user_id' => $request->user()?->id,
+        ]);
+
+        return response()->json($tpl->fresh()->toFrontendArray());
+    }
+
+    public function deleteTemplate(Request $request, string $id, WhatsAppService $wa): JsonResponse
+    {
+        $tpl = WhatsappTemplate::findOrFail($id);
+        $metaRes = $wa->deleteMetaTemplate($tpl->name);
+        if (!$metaRes['ok']) {
+            return response()->json(['message' => $metaRes['message']], 422);
+        }
+        $name = $tpl->name;
+        $tpl->delete();
+
+        ActivityFeed::create([
+            'id' => 'EV-' . Str::upper(Str::random(6)),
+            'title' => "WhatsApp template deleted: {$name}",
+            'time_label' => 'Just now',
+            'category' => 'whatsapp',
+            'target_path' => 'automations',
+            'user_id' => $request->user()?->id,
+        ]);
+
         return response()->json(['deleted' => true, 'id' => $id]);
     }
 
@@ -322,6 +467,26 @@ class WhatsAppController extends Controller
                     'category' => 'messages',
                     'target_path' => "sales/{$sale->id}",
                 ]);
+            }
+        }
+
+        $field = data_get($request->all(), 'entry.0.changes.0.field');
+        $tplEvent = data_get($request->all(), 'entry.0.changes.0.value');
+        if ($field === 'message_template_status_update' && is_array($tplEvent)) {
+            $metaId = (string) ($tplEvent['message_template_id'] ?? '');
+            $metaName = (string) ($tplEvent['message_template_name'] ?? '');
+            $newStatus = strtoupper((string) ($tplEvent['event'] ?? ''));
+            if ($newStatus) {
+                $tpl = null;
+                if ($metaId) {
+                    $tpl = WhatsappTemplate::find($metaId);
+                }
+                if (!$tpl && $metaName) {
+                    $tpl = WhatsappTemplate::where('name', $metaName)->first();
+                }
+                if ($tpl) {
+                    $tpl->update(['status' => $newStatus]);
+                }
             }
         }
 

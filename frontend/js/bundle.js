@@ -352,12 +352,12 @@ const MODULE_DEFS = [
     { id: 'products', title: 'AC Products', desc: 'Minimal AC specifications catalog (brand, model, serials, specs)', icon: 'wind', hasEdit: true, hasDelete: true },
     { id: 'customers', title: 'Customers', desc: 'Customer registry with WhatsApp numbers, complete address, and locality', icon: 'users', hasEdit: true, hasDelete: true },
     { id: 'sales', title: 'Sales Management', desc: 'Record sales, multi-image upload, and automatic service calculation', icon: 'cart', hasEdit: true, hasDelete: true },
-    { id: 'invoices', title: 'Invoices', desc: 'Invoice records with store header, address, phone, and GSTIN', icon: 'file', hasExport: true },
-    { id: 'calendar', title: 'Service Calendar', desc: '1st and 2nd AC service milestones (upcoming, past, and present all)', icon: 'cal', hasManage: true },
-    { id: 'automations', title: 'WhatsApp Automations', desc: 'Welcome messages, purchase greetings, service reminders, broadcasts', icon: 'zap', hasManage: true },
+    { id: 'invoices', title: 'Invoices', desc: 'Invoice records with store header, address, phone, and GSTIN', icon: 'file', hasEdit: true, hasExport: true },
+    { id: 'calendar', title: 'Service Calendar', desc: '1st and 2nd AC service milestones (upcoming, past, and present all)', icon: 'cal', hasEdit: true, hasManage: true },
+    { id: 'automations', title: 'WhatsApp Automations', desc: 'Welcome messages, purchase greetings, service reminders, broadcasts', icon: 'zap', hasEdit: true, hasDelete: true, hasManage: true },
     { id: 'reports', title: 'Reports', desc: 'Sales volumes, brand breakdown, and service compliance analytics', icon: 'chart', hasExport: true },
-    { id: 'users', title: 'Users', desc: 'Staff user accounts, role presets, and module-level access control', icon: 'team', hasManage: true },
-    { id: 'settings', title: 'Settings', desc: 'Shop details, branch branches, reminder intervals, and configuration', icon: 'gear', hasManage: true }
+    { id: 'users', title: 'Users', desc: 'Staff user accounts, role presets, and module-level access control', icon: 'team', hasEdit: true, hasDelete: true, hasManage: true },
+    { id: 'settings', title: 'Settings', desc: 'Shop details, branch branches, reminder intervals, and configuration', icon: 'gear', hasEdit: true, hasManage: true }
 ];
 
 const PRESETS = {
@@ -1184,7 +1184,10 @@ P.users.open = id => go('users/' + id);
             updateAutomation: (id, payload) =>
                 request(`/whatsapp/automations/${encodeURIComponent(id)}`, { method: 'PUT', body: payload }),
             templates: () => request('/whatsapp/templates'),
+            syncTemplates: () => request('/whatsapp/templates/sync', { method: 'POST' }),
             createTemplate: (payload) => request('/whatsapp/templates', { method: 'POST', body: payload }),
+            updateTemplate: (id, payload) =>
+                request(`/whatsapp/templates/${encodeURIComponent(id)}`, { method: 'PUT', body: payload }),
             deleteTemplate: (id) => request(`/whatsapp/templates/${encodeURIComponent(id)}`, { method: 'DELETE' }),
             campaigns: () => request('/whatsapp/campaigns'),
             createCampaign: (payload) => request('/whatsapp/campaigns', { method: 'POST', body: payload }),
@@ -2005,8 +2008,8 @@ function overview() {
                     </button>`).join('')}
                 </div>
             </div>
-            <button class="mpd-btn mpd-btn-out" data-act="nav" data-p="customers/new">${ic('plus')} Add customer</button>
-            <button class="mpd-btn mpd-btn-pri" data-act="nav" data-p="sales/new">${ic('plus')} Record AC sale</button>
+            ${canAccess('customers', 'edit') ? `<button class="mpd-btn mpd-btn-out" data-act="nav" data-p="customers/new">${ic('plus')} Add customer</button>` : ''}
+            ${canAccess('sales', 'edit') ? `<button class="mpd-btn mpd-btn-pri" data-act="nav" data-p="sales/new">${ic('plus')} Record AC sale</button>` : ''}
         </div>
     </div>
 
@@ -3082,7 +3085,7 @@ function productsListPage() {
             <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="overview" aria-label="Back">${backSvg}</button>
             <h1>AC Products</h1>
         </div>
-        <button type="button" class="mpd-btn mpd-btn-pri acp-mob-add" data-act="nav" data-p="products/new">${ic('plus')} Add model</button>
+        ${canAccess('products', 'edit') ? `<button type="button" class="mpd-btn mpd-btn-pri acp-mob-add" data-act="nav" data-p="products/new">${ic('plus')} Add model</button>` : ''}
     </div>
 
     <div class="acp-mob-sub">
@@ -8342,7 +8345,7 @@ function settings() {
         </div>
         <div class="stg-hd-acts">
             <button type="button" class="mpd-btn mpd-btn-out" data-act="settings-cancel">Cancel</button>
-            <button type="button" class="mpd-btn mpd-btn-pri" data-act="settings-save">${checkSvg} Save changes</button>
+            ${canAccess('settings', 'edit') ? `<button type="button" class="mpd-btn mpd-btn-pri" data-act="settings-save">${checkSvg} Save changes</button>` : ''}
         </div>
     </div>
 
@@ -8386,7 +8389,7 @@ function settings() {
                             <h2>Branch locations</h2>
                             <span class="stg-cnt" id="stg-br-cnt">${branches.length}</span>
                         </div>
-                        <button type="button" class="stg-add-lnk" data-act="stg-br-add">${mpPlusIco}Add branch</button>
+                        ${canAccess('settings', 'edit') ? `<button type="button" class="stg-add-lnk" data-act="stg-br-add">${mpPlusIco}Add branch</button>` : ''}
                     </div>
                     <div class="stg-br-list" id="stg-br-list">
                         ${stgRenderBranchRows(branches)}

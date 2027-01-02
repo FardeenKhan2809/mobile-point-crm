@@ -124,7 +124,10 @@
             updateAutomation: (id, payload) =>
                 request(`/whatsapp/automations/${encodeURIComponent(id)}`, { method: 'PUT', body: payload }),
             templates: () => request('/whatsapp/templates'),
+            syncTemplates: () => request('/whatsapp/templates/sync', { method: 'POST' }),
             createTemplate: (payload) => request('/whatsapp/templates', { method: 'POST', body: payload }),
+            updateTemplate: (id, payload) =>
+                request(`/whatsapp/templates/${encodeURIComponent(id)}`, { method: 'PUT', body: payload }),
             deleteTemplate: (id) => request(`/whatsapp/templates/${encodeURIComponent(id)}`, { method: 'DELETE' }),
             campaigns: () => request('/whatsapp/campaigns'),
             createCampaign: (payload) => request('/whatsapp/campaigns', { method: 'POST', body: payload }),

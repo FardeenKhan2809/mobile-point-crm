@@ -369,7 +369,7 @@ function productsListPage() {
             <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="overview" aria-label="Back">${backSvg}</button>
             <h1>AC Products</h1>
         </div>
-        <button type="button" class="mpd-btn mpd-btn-pri acp-mob-add" data-act="nav" data-p="products/new">${ic('plus')} Add model</button>
+        ${canAccess('products', 'edit') ? `<button type="button" class="mpd-btn mpd-btn-pri acp-mob-add" data-act="nav" data-p="products/new">${ic('plus')} Add model</button>` : ''}
     </div>
 
     <div class="acp-mob-sub">

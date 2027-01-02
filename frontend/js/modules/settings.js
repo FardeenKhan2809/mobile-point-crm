@@ -97,7 +97,7 @@ function settings() {
         </div>
         <div class="stg-hd-acts">
             <button type="button" class="mpd-btn mpd-btn-out" data-act="settings-cancel">Cancel</button>
-            <button type="button" class="mpd-btn mpd-btn-pri" data-act="settings-save">${checkSvg} Save changes</button>
+            ${canAccess('settings', 'edit') ? `<button type="button" class="mpd-btn mpd-btn-pri" data-act="settings-save">${checkSvg} Save changes</button>` : ''}
         </div>
     </div>
 
@@ -141,7 +141,7 @@ function settings() {
                             <h2>Branch locations</h2>
                             <span class="stg-cnt" id="stg-br-cnt">${branches.length}</span>
                         </div>
-                        <button type="button" class="stg-add-lnk" data-act="stg-br-add">${mpPlusIco}Add branch</button>
+                        ${canAccess('settings', 'edit') ? `<button type="button" class="stg-add-lnk" data-act="stg-br-add">${mpPlusIco}Add branch</button>` : ''}
                     </div>
                     <div class="stg-br-list" id="stg-br-list">
                         ${stgRenderBranchRows(branches)}
