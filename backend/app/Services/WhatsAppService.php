@@ -38,12 +38,8 @@ class WhatsAppService
         ?string $saleId = null,
         ?string $templateName = null
     ): WhatsappMessage {
-        $settings = $this->getSettings();
-        $apiKey = $settings->api_key ?: config('services.whatsapp.api_key');
-        $phoneNumberId = $settings->phone_number_id ?: config('services.whatsapp.phone_number_id');
-        $endpoint = rtrim($settings->endpoint ?: config('services.whatsapp.endpoint', 'https://graph.facebook.com/v19.0'), '/');
-
-        $isLive = ($settings->mode === 'live') && !empty($apiKey) && !empty($phoneNumberId);
+        $c = $this->credentials();
+        $isLive = $c['isLive'] && !empty($c['apiKey']) && !empty($c['phoneNumberId']);
         $providerMsgId = null;
         $status = 'Delivered';
         $mode = 'mock';
@@ -52,9 +48,9 @@ class WhatsAppService
             $mode = 'live';
             $normalizedPhone = preg_replace('/[^0-9]/', '', $toPhone);
             try {
-                $response = Http::withToken($apiKey)
+                $response = Http::withToken($c['apiKey'])
                     ->timeout(15)
-                    ->post("{$endpoint}/{$phoneNumberId}/messages", [
+                    ->post("{$c['endpoint']}/{$c['phoneNumberId']}/messages", [
                         'messaging_product' => 'whatsapp',
                         'recipient_type' => 'individual',
                         'to' => $normalizedPhone,
@@ -103,21 +99,18 @@ class WhatsAppService
 
     public function isLiveConfigured(): bool
     {
-        $settings = $this->getSettings();
-        $apiKey = $settings->api_key ?: config('services.whatsapp.api_key');
-        $wabaId = $settings->waba_id ?: config('services.whatsapp.waba_id');
-        return ($settings->mode === 'live') && !empty($apiKey) && !empty($wabaId);
+        $c = $this->credentials();
+        return $c['isLive'] && !empty($c['apiKey']) && !empty($c['wabaId']);
     }
 
     private function credentials(): array
     {
-        $settings = $this->getSettings();
         return [
-            'apiKey' => $settings->api_key ?: config('services.whatsapp.api_key'),
-            'wabaId' => $settings->waba_id ?: config('services.whatsapp.waba_id'),
-            'phoneNumberId' => $settings->phone_number_id ?: config('services.whatsapp.phone_number_id'),
-            'endpoint' => rtrim($settings->endpoint ?: config('services.whatsapp.endpoint', 'https://graph.facebook.com/v21.0'), '/'),
-            'isLive' => ($settings->mode === 'live'),
+            'apiKey' => config('services.whatsapp.api_key'),
+            'wabaId' => config('services.whatsapp.waba_id'),
+            'phoneNumberId' => config('services.whatsapp.phone_number_id'),
+            'endpoint' => rtrim(config('services.whatsapp.endpoint', 'https://graph.facebook.com/v21.0'), '/'),
+            'isLive' => strtolower((string) config('services.whatsapp.mode', 'mock')) === 'live',
         ];
     }
 
