@@ -21,6 +21,7 @@ function subPage(p) {
     if (a[0] === 'automations') {
         if (!canAccess('automations', 'view')) return noAccessPage('Engagements');
         if (a[1] === 'templates' && a[2] === 'new') return canAccess('automations', 'edit') ? newTemplatePage() : noAccessPage('New template');
+        if (a[1] === 'templates' && a[2]) return templateDetailPage(a[2]);
         if (a[1] === 'broadcasts' && a[2] === 'new') return canAccess('automations', 'edit') ? newBroadcastPage(a[3]) : noAccessPage('New broadcast');
         if (a[1] === 'account') return waAccountPage();
     }
@@ -1321,6 +1322,7 @@ try {
                 const removed = S.templates.splice(tplIdx, 1)[0];
                 save();
                 toast('Template ' + removed.name + ' deleted');
+                if (CUR.startsWith('automations/templates/')) return go('automations');
                 render(true);
             }
             return;
@@ -1392,7 +1394,47 @@ try {
         }
         case 'tplv-sel':
             V.tplSelId = d.id;
+            if (window.innerWidth <= 768) return go('automations/templates/' + encodeURIComponent(d.id));
             return render(true);
+        case 'tplv-filter-toggle':
+            V.tplFilterOpen = !V.tplFilterOpen;
+            return render(true);
+        case 'tpld-more': {
+            const m = $('#tpld-menu');
+            if (m) m.classList.toggle('ct-hidden');
+            return;
+        }
+        case 'tpld-evt-toggle': {
+            const tplObj = S.templates.find(x => x.id === d.id);
+            const selEl = $('#tpld-evt-sel');
+            const eventKey = (selEl && selEl.value) || (tplObj && tplObj.eventKey) || null;
+            if (!tplObj || !eventKey) return toast('Select an event first', 'er');
+            if (tplObj.status !== 'APPROVED') return toast('Only APPROVED templates can be activated', 'er');
+            const nextActive = !tplObj.isActive;
+            if (window.API && window.API.isReady) {
+                a.disabled = true;
+                window.API.whatsapp.updateTemplate(tplObj.id, { eventKey, isActive: nextActive }).then(updated => {
+                    S.templates = S.templates.map(t => {
+                        if (t.id === updated.id) return updated;
+                        if (updated.isActive && t.eventKey === updated.eventKey) return { ...t, isActive: false };
+                        return t;
+                    });
+                    toast(updated.isActive ? 'Event trigger enabled' : 'Event trigger disabled', 'ok');
+                    render(true);
+                }).catch(err => toast(err.message || 'Failed to update trigger', 'er'))
+                  .finally(() => { a.disabled = false; });
+                return;
+            }
+            S.templates = S.templates.map(t => {
+                if (t.id === tplObj.id) return { ...t, eventKey, isActive: nextActive };
+                if (nextActive && t.eventKey === eventKey) return { ...t, isActive: false };
+                return t;
+            });
+            save();
+            toast(nextActive ? 'Event trigger enabled' : 'Event trigger disabled', 'ok');
+            render(true);
+            return;
+        }
         case 'trv-toggle':
             V.trvOpenId = V.trvOpenId === d.id ? '' : d.id;
             return render(true);
@@ -2195,6 +2237,21 @@ document.addEventListener('change', e => {
         if (lw) lw.classList.toggle('ct-hidden', !(t.value === 'srv1_due' || t.value === 'srv2_due'));
         const vb = $('#tpl-var-bar');
         if (vb && typeof waVarChipsHtml === 'function') vb.innerHTML = waVarChipsHtml(t.value);
+    } else if (t.id === 'tpld-evt-sel') {
+        const tplObj = S.templates.find(x => x.id === t.dataset.id);
+        if (!tplObj) return;
+        const eventKey = t.value || null;
+        if (window.API && window.API.isReady) {
+            window.API.whatsapp.updateTemplate(tplObj.id, { eventKey, isActive: eventKey ? tplObj.isActive : false }).then(updated => {
+                S.templates = S.templates.map(x => x.id === updated.id ? updated : x);
+                toast(eventKey ? 'Event updated' : 'Event removed', 'ok');
+                render(true);
+            }).catch(err => toast(err.message || 'Failed to update event', 'er'));
+            return;
+        }
+        S.templates = S.templates.map(x => x.id === tplObj.id ? { ...x, eventKey, isActive: eventKey ? x.isActive : false } : x);
+        save();
+        render(true);
     } else if (t.id === 'tplv-evt-sel') {
         const btn = document.querySelector('[data-act="wa-activate-tpl"]');
         const tplObj = S.templates.find(x => x.id === t.dataset.id);

@@ -7721,39 +7721,40 @@ function automationsPage() {
         const selectedTpl = filteredTpls.find(t => t.id === V.tplSelId) || filteredTpls[0] || (S.templates || [])[0];
         if (selectedTpl) V.tplSelId = selectedTpl.id;
 
-        const niceTitle = n => String(n || '')
-            .replace(/^ac_/, '')
-            .replace(/_/g, ' ')
-            .replace(/\b\w/g, c => c.toUpperCase());
+        const niceTitle = niceTplTitle;
 
         const chevR = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`;
         const chkSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.1 14.3-4-4 1.4-1.4 2.6 2.6 5.6-5.6 1.4 1.4-7 7z"/></svg>`;
         const clkSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+        const filterSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>`;
 
         content = `<div class="tplv-grid">
-            <section class="au-card">
-                <div class="au-card-hd">
+            <section class="au-card tplv-list-card">
+                <div class="au-card-hd tplv-list-hd">
                     <h2>Message templates</h2>
                     <div class="tplv-hd-acts">
                         <button type="button" class="mpd-btn mpd-btn-out tplv-sync-btn" data-act="wa-sync-tpls">${ic('pulse')} Sync Meta</button>
                         ${canAccess('automations', 'edit') ? `<button type="button" class="mpd-btn mpd-btn-pri tplv-new-btn" data-act="nav" data-p="automations/templates/new">${ic('plus')} New template</button>` : ''}
                     </div>
                 </div>
-                <div class="tplv-toolbar">
-                    <div class="acp-search" style="height:38px">
+                <div class="tplv-toolbar${V.tplFilterOpen ? ' filters-open' : ''}">
+                    <div class="acp-search tplv-search">
                         ${ic('search')}
                         <input id="tplv-search-input" type="text" placeholder="Search templates" value="${esc(V.tplQ || '')}" aria-label="Search templates">
                     </div>
-                    <select id="tplv-cat-sel" class="sc-sel" aria-label="Filter category">
-                        <option value="all"${filterCat === 'all' ? ' selected' : ''}>All categories</option>
-                        <option value="UTILITY"${filterCat === 'UTILITY' ? ' selected' : ''}>Utility</option>
-                        <option value="MARKETING"${filterCat === 'MARKETING' ? ' selected' : ''}>Marketing</option>
-                    </select>
-                    <select id="tplv-st-sel" class="sc-sel" aria-label="Filter status">
-                        <option value="all"${filterSt === 'all' ? ' selected' : ''}>All statuses</option>
-                        <option value="APPROVED"${filterSt === 'APPROVED' ? ' selected' : ''}>Approved</option>
-                        <option value="PENDING"${filterSt === 'PENDING' ? ' selected' : ''}>Pending</option>
-                    </select>
+                    <button type="button" class="tplv-filter-btn${(filterCat !== 'all' || filterSt !== 'all') ? ' active' : ''}" data-act="tplv-filter-toggle" aria-label="Filters">${filterSvg}</button>
+                    <div class="tplv-filters">
+                        <select id="tplv-cat-sel" class="sc-sel" aria-label="Filter category">
+                            <option value="all"${filterCat === 'all' ? ' selected' : ''}>All categories</option>
+                            <option value="UTILITY"${filterCat === 'UTILITY' ? ' selected' : ''}>Utility</option>
+                            <option value="MARKETING"${filterCat === 'MARKETING' ? ' selected' : ''}>Marketing</option>
+                        </select>
+                        <select id="tplv-st-sel" class="sc-sel" aria-label="Filter status">
+                            <option value="all"${filterSt === 'all' ? ' selected' : ''}>All statuses</option>
+                            <option value="APPROVED"${filterSt === 'APPROVED' ? ' selected' : ''}>Approved</option>
+                            <option value="PENDING"${filterSt === 'PENDING' ? ' selected' : ''}>Pending</option>
+                        </select>
+                    </div>
                 </div>
                 <table class="tplv-tbl">
                     <thead>
@@ -7761,7 +7762,7 @@ function automationsPage() {
                             <th>Template</th>
                             <th>Category</th>
                             <th>Status</th>
-                            <th style="width:36px"></th>
+                            <th class="tplv-col-chev"></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -7770,25 +7771,25 @@ function automationsPage() {
                             const isApp = t.status === 'APPROVED';
                             const catLbl = t.cat === 'MARKETING' ? 'Marketing' : t.cat === 'AUTHENTICATION' ? 'Auth' : 'Utility';
                             return `<tr class="${isSel ? 'active' : ''}" data-act="tplv-sel" data-id="${esc(t.id)}">
-                                <td>
+                                <td class="tplv-td-main">
                                     <div class="tplv-name">
                                         <b>${esc(niceTitle(t.name))}</b>
                                         <small>${esc(t.name)}</small>
                                         ${t.eventKey ? `<div class="tplv-badges"><span class="tplv-evt-pill">${esc(waEventLabel(t.eventKey))}</span>${t.isActive ? `<span class="tplv-act-pill">Active</span>` : ''}</div>` : ''}
                                     </div>
                                 </td>
-                                <td>${esc(catLbl)}</td>
-                                <td>
+                                <td class="tplv-td-cat">${esc(catLbl)}</td>
+                                <td class="tplv-td-st">
                                     <span class="tplv-st ${isApp ? 'ok' : 'wa'}">${isApp ? chkSvg : clkSvg}${isApp ? 'Approved' : 'Pending'}</span>
                                 </td>
-                                <td style="text-align:right;color:var(--mu)">${chevR}</td>
+                                <td class="tplv-td-chev">${chevR}</td>
                             </tr>`;
-                        }).join('') || `<tr><td colspan="4" class="empty" style="padding:28px">No templates found.</td></tr>`}
+                        }).join('') || `<tr><td colspan="4" class="empty tplv-empty">No templates found.</td></tr>`}
                     </tbody>
                 </table>
             </section>
 
-            <section class="au-card">
+            <section class="au-card tplv-prev-card">
                 <div class="au-card-hd">
                     <h2>WhatsApp preview</h2>
                     <span class="mu" style="font-size:13px;font-weight:500">${selectedTpl && selectedTpl.lang === 'hi_IN' ? 'Hindi (IN)' : selectedTpl && selectedTpl.lang === 'gu_IN' ? 'Gujarati (IN)' : 'English (US)'}</span>
@@ -7907,9 +7908,14 @@ function automationsPage() {
                 <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="overview" aria-label="Back">${backSvg}</button>
                 <h1>Automations</h1>
             </div>
-            <button type="button" class="mpd-btn mpd-btn-out au-mob-sync" data-act="wa-sync" title="Sync">${ic('refresh')} Sync</button>
+            ${V.waTab === 'templates' && canAccess('automations', 'edit')
+                ? `<button type="button" class="mpd-btn mpd-btn-pri au-mob-new" data-act="nav" data-p="automations/templates/new">${mpPlusIco} New template</button>`
+                : `<button type="button" class="mpd-btn mpd-btn-out au-mob-sync" data-act="wa-sync" title="Sync">${ic('refresh')} Sync</button>`}
         </div>
-        <div class="au-mob-live"><span class="au-live-pill"><i></i><b>WhatsApp Cloud</b> <span>${esc(wa.phone)}</span></span></div>
+        <div class="au-mob-live">
+            <span class="au-live-pill"><i></i><b>WhatsApp Cloud</b> <span>${esc(wa.phone)}</span></span>
+            ${V.waTab === 'templates' ? `<button type="button" class="au-mob-refresh" data-act="wa-sync-tpls" title="Sync Meta" aria-label="Sync Meta">${ic('refresh')}</button>` : ''}
+        </div>
 
         <div class="au-hd">
             <div class="au-hd-left">
@@ -7924,6 +7930,88 @@ function automationsPage() {
         </div>
         ${tabsBar}
         ${content}
+    </div>`;
+}
+
+function niceTplTitle(n) {
+    return String(n || '')
+        .replace(/^ac_/, '')
+        .replace(/_/g, ' ')
+        .replace(/\b\w/g, c => c.toUpperCase());
+}
+
+function templateDetailPage(tplId) {
+    const t = (S.templates || []).find(x => x.id === tplId);
+    if (!t) {
+        return `<div class="pg tpld-page">
+            <div class="tpld-hd">
+                <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="automations" aria-label="Back">${ic('arrowLeft')}</button>
+                <h1>Template</h1>
+            </div>
+            <div class="au-card"><div class="empty tpld-empty">Template not found.</div></div>
+        </div>`;
+    }
+
+    const isApp = t.status === 'APPROVED';
+    const langLbl = t.lang === 'hi_IN' ? 'Hindi (IN)' : t.lang === 'gu_IN' ? 'Gujarati (IN)' : 'English (US)';
+    const chkSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.1 14.3-4-4 1.4-1.4 2.6 2.6 5.6-5.6 1.4 1.4-7 7z"/></svg>`;
+    const clkSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+    const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+    const moreSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>`;
+    const bcastSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>`;
+    const canToggle = isApp && !!t.eventKey;
+
+    return `<div class="pg tpld-page">
+        <div class="tpld-hd">
+            <div class="tpld-hd-l">
+                <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="automations" aria-label="Back">${backSvg}</button>
+                <h1>${esc(niceTplTitle(t.name))}</h1>
+            </div>
+            <div class="tpld-more-wrap">
+                <button type="button" class="sd-mob-icon-btn" data-act="tpld-more" aria-label="More options">${moreSvg}</button>
+                <div class="tpld-menu ct-hidden" id="tpld-menu">
+                    ${canAccess('automations', 'delete') ? `<button type="button" class="tpld-menu-item danger" data-act="wa-del-tpl" data-id="${esc(t.id)}">${ic('trash')} Delete template</button>` : ''}
+                </div>
+            </div>
+        </div>
+
+        <div class="tpld-meta">
+            <span class="tplv-st ${isApp ? 'ok' : 'wa'}">${isApp ? chkSvg : clkSvg}${isApp ? 'Approved' : 'Pending'}</span>
+            <span class="tpld-sep">|</span>
+            <span class="tpld-slug">${esc(t.name)}</span>
+        </div>
+
+        <section class="au-card tpld-card">
+            <div class="tpld-card-hd">
+                <h2>WhatsApp preview</h2>
+                <span class="tpld-lang">${esc(langLbl)}</span>
+            </div>
+            <div class="tplv-wall tpld-wall">
+                ${renderWABubble(t)}
+            </div>
+        </section>
+
+        <section class="au-card tpld-card tpld-evt-card">
+            <div class="tpld-card-hd">
+                <h2>Event trigger</h2>
+                <button type="button" class="trv-sw tpld-sw" role="switch" aria-checked="${t.isActive ? 'true' : 'false'}" aria-label="Toggle event trigger" data-act="tpld-evt-toggle" data-id="${esc(t.id)}"${canToggle ? '' : ' disabled'}></button>
+            </div>
+            <div class="tpld-evt-body">
+                <select id="tpld-evt-sel" class="sc-sel tpld-evt-sel" data-id="${esc(t.id)}" aria-label="Select an event">
+                    <option value=""${!t.eventKey ? ' selected' : ''}>Select an event</option>
+                    ${Object.entries(WA_EVENTS).filter(([k]) => !!k).map(([k, v]) => {
+                        const takenBy = (S.templates || []).find(o => o.id !== t.id && o.eventKey === k && o.isActive);
+                        const lbl = v.short + (takenBy ? ' (Active)' : '');
+                        return `<option value="${k}"${t.eventKey === k ? ' selected' : ''}${takenBy ? ' disabled' : ''}>${esc(lbl)}</option>`;
+                    }).join('')}
+                </select>
+            </div>
+        </section>
+
+        <div class="tpld-foot">
+            <button type="button" class="mpd-btn mpd-btn-out tpld-foot-btn" data-act="wa-test-tpl" data-id="${esc(t.id)}">${ic('send')} Send test</button>
+            <button type="button" class="mpd-btn mpd-btn-pri tpld-foot-btn" data-act="nav" data-p="automations/broadcasts/new/${esc(t.id)}">${bcastSvg} Broadcast</button>
+        </div>
     </div>`;
 }
 
@@ -9719,6 +9807,7 @@ function subPage(p) {
     if (a[0] === 'automations') {
         if (!canAccess('automations', 'view')) return noAccessPage('Engagements');
         if (a[1] === 'templates' && a[2] === 'new') return canAccess('automations', 'edit') ? newTemplatePage() : noAccessPage('New template');
+        if (a[1] === 'templates' && a[2]) return templateDetailPage(a[2]);
         if (a[1] === 'broadcasts' && a[2] === 'new') return canAccess('automations', 'edit') ? newBroadcastPage(a[3]) : noAccessPage('New broadcast');
         if (a[1] === 'account') return waAccountPage();
     }
@@ -11019,6 +11108,7 @@ try {
                 const removed = S.templates.splice(tplIdx, 1)[0];
                 save();
                 toast('Template ' + removed.name + ' deleted');
+                if (CUR.startsWith('automations/templates/')) return go('automations');
                 render(true);
             }
             return;
@@ -11090,7 +11180,47 @@ try {
         }
         case 'tplv-sel':
             V.tplSelId = d.id;
+            if (window.innerWidth <= 768) return go('automations/templates/' + encodeURIComponent(d.id));
             return render(true);
+        case 'tplv-filter-toggle':
+            V.tplFilterOpen = !V.tplFilterOpen;
+            return render(true);
+        case 'tpld-more': {
+            const m = $('#tpld-menu');
+            if (m) m.classList.toggle('ct-hidden');
+            return;
+        }
+        case 'tpld-evt-toggle': {
+            const tplObj = S.templates.find(x => x.id === d.id);
+            const selEl = $('#tpld-evt-sel');
+            const eventKey = (selEl && selEl.value) || (tplObj && tplObj.eventKey) || null;
+            if (!tplObj || !eventKey) return toast('Select an event first', 'er');
+            if (tplObj.status !== 'APPROVED') return toast('Only APPROVED templates can be activated', 'er');
+            const nextActive = !tplObj.isActive;
+            if (window.API && window.API.isReady) {
+                a.disabled = true;
+                window.API.whatsapp.updateTemplate(tplObj.id, { eventKey, isActive: nextActive }).then(updated => {
+                    S.templates = S.templates.map(t => {
+                        if (t.id === updated.id) return updated;
+                        if (updated.isActive && t.eventKey === updated.eventKey) return { ...t, isActive: false };
+                        return t;
+                    });
+                    toast(updated.isActive ? 'Event trigger enabled' : 'Event trigger disabled', 'ok');
+                    render(true);
+                }).catch(err => toast(err.message || 'Failed to update trigger', 'er'))
+                  .finally(() => { a.disabled = false; });
+                return;
+            }
+            S.templates = S.templates.map(t => {
+                if (t.id === tplObj.id) return { ...t, eventKey, isActive: nextActive };
+                if (nextActive && t.eventKey === eventKey) return { ...t, isActive: false };
+                return t;
+            });
+            save();
+            toast(nextActive ? 'Event trigger enabled' : 'Event trigger disabled', 'ok');
+            render(true);
+            return;
+        }
         case 'trv-toggle':
             V.trvOpenId = V.trvOpenId === d.id ? '' : d.id;
             return render(true);
@@ -11893,6 +12023,21 @@ document.addEventListener('change', e => {
         if (lw) lw.classList.toggle('ct-hidden', !(t.value === 'srv1_due' || t.value === 'srv2_due'));
         const vb = $('#tpl-var-bar');
         if (vb && typeof waVarChipsHtml === 'function') vb.innerHTML = waVarChipsHtml(t.value);
+    } else if (t.id === 'tpld-evt-sel') {
+        const tplObj = S.templates.find(x => x.id === t.dataset.id);
+        if (!tplObj) return;
+        const eventKey = t.value || null;
+        if (window.API && window.API.isReady) {
+            window.API.whatsapp.updateTemplate(tplObj.id, { eventKey, isActive: eventKey ? tplObj.isActive : false }).then(updated => {
+                S.templates = S.templates.map(x => x.id === updated.id ? updated : x);
+                toast(eventKey ? 'Event updated' : 'Event removed', 'ok');
+                render(true);
+            }).catch(err => toast(err.message || 'Failed to update event', 'er'));
+            return;
+        }
+        S.templates = S.templates.map(x => x.id === tplObj.id ? { ...x, eventKey, isActive: eventKey ? x.isActive : false } : x);
+        save();
+        render(true);
     } else if (t.id === 'tplv-evt-sel') {
         const btn = document.querySelector('[data-act="wa-activate-tpl"]');
         const tplObj = S.templates.find(x => x.id === t.dataset.id);
