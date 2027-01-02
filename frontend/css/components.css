@@ -17282,6 +17282,136 @@ td.empty,
     }
 }
 
+.mp-login-ov {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: var(--bg, #f4f6f9);
+}
+
+.mp-login-card {
+    width: 100%;
+    max-width: 400px;
+    background: var(--sf, #fff);
+    border: 1px solid var(--bd, #e5e7eb);
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, .08);
+}
+
+.mp-login-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.mp-login-logo {
+    border-radius: 10px;
+}
+
+.mp-login-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--tx, #0f172a);
+}
+
+.mp-login-sub {
+    font-size: 12px;
+    color: var(--mu, #64748b);
+}
+
+.mp-login-err {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 14px;
+}
+
+.mp-login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.mp-login-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--tx, #0f172a);
+}
+
+.mp-login-input {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid var(--bd, #d1d5db);
+    border-radius: 8px;
+    font-size: 14px;
+    background: var(--bg, #fff);
+    color: var(--tx, #0f172a);
+    outline: none;
+}
+
+.mp-login-input:focus {
+    border-color: var(--ac, #4f46e5);
+    box-shadow: 0 0 0 3px var(--acs, #eef2ff);
+}
+
+.mp-pwd-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.mp-login-pwd-input {
+    padding-right: 42px;
+}
+
+.mp-pwd-eye {
+    position: absolute;
+    right: 6px;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--mu, #64748b);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+}
+
+.mp-pwd-eye:hover {
+    background: var(--acs, #eef2ff);
+    color: var(--tx, #0f172a);
+}
+
+.mp-pwd-eye svg {
+    width: 17px;
+    height: 17px;
+    display: block;
+}
+
+.mp-login-btn {
+    height: 42px;
+    justify-content: center;
+    font-weight: 600;
+    margin-top: 4px;
+    width: 100%;
+}
+
 .mp-pager {
     display: flex;
     align-items: center;

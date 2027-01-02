@@ -109,10 +109,10 @@ function toast(m, t) {
     host.append(e);
 }
 
-function setBtnLoading(btn, loading, label) {
+function setSingleBtnLoading(btn, loading, label) {
     if (!btn) return;
     if (loading) {
-        if (!btn.dataset.mpOrigHtml) btn.dataset.mpOrigHtml = btn.innerHTML;
+        if (btn.dataset.mpOrigHtml === undefined) btn.dataset.mpOrigHtml = btn.innerHTML;
         btn.disabled = true;
         btn.classList.add('is-loading');
         btn.setAttribute('aria-busy', 'true');
@@ -126,6 +126,16 @@ function setBtnLoading(btn, loading, label) {
         btn.classList.remove('is-loading');
         btn.removeAttribute('aria-busy');
     }
+}
+
+function setBtnLoading(btn, loading, label) {
+    if (!btn) return;
+    const actName = btn.dataset && btn.dataset.act;
+    if (actName && ['settings-save', 'user-perm-save', 'user-form-save', 'cust-save', 'prod-save', 'sale-save'].includes(actName)) {
+        document.querySelectorAll(`[data-act="${actName}"]`).forEach(el => setSingleBtnLoading(el, loading, label));
+        return;
+    }
+    setSingleBtnLoading(btn, loading, label);
 }
 
 function skeletonRows(count = 6, cols = 5) {

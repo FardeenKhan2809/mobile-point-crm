@@ -153,10 +153,10 @@ function toast(m, t) {
     host.append(e);
 }
 
-function setBtnLoading(btn, loading, label) {
+function setSingleBtnLoading(btn, loading, label) {
     if (!btn) return;
     if (loading) {
-        if (!btn.dataset.mpOrigHtml) btn.dataset.mpOrigHtml = btn.innerHTML;
+        if (btn.dataset.mpOrigHtml === undefined) btn.dataset.mpOrigHtml = btn.innerHTML;
         btn.disabled = true;
         btn.classList.add('is-loading');
         btn.setAttribute('aria-busy', 'true');
@@ -170,6 +170,16 @@ function setBtnLoading(btn, loading, label) {
         btn.classList.remove('is-loading');
         btn.removeAttribute('aria-busy');
     }
+}
+
+function setBtnLoading(btn, loading, label) {
+    if (!btn) return;
+    const actName = btn.dataset && btn.dataset.act;
+    if (actName && ['settings-save', 'user-perm-save', 'user-form-save', 'cust-save', 'prod-save', 'sale-save'].includes(actName)) {
+        document.querySelectorAll(`[data-act="${actName}"]`).forEach(el => setSingleBtnLoading(el, loading, label));
+        return;
+    }
+    setSingleBtnLoading(btn, loading, label);
 }
 
 function skeletonRows(count = 6, cols = 5) {
@@ -1341,35 +1351,48 @@ P.users.open = id => go('users/' + id);
         if (bn) bn.style.display = 'none';
         if (!lv) return;
 
-        lv.style.display = 'flex';
-        lv.style.cssText = 'display:flex;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;padding:24px;background:var(--bg,#f4f6f9);';
+        lv.className = 'mp-login-ov';
+        lv.removeAttribute('style');
+        const eyeOpenSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+        const eyeOffSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.8 21.8 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a21.8 21.8 0 0 1-2.16 3.19M1 1l22 22"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/></svg>';
         lv.innerHTML = `
-            <div style="width:100%;max-width:400px;background:var(--card,#fff);border:1px solid var(--bd,#e5e7eb);border-radius:16px;padding:28px;box-shadow:0 20px 45px rgba(15,23,42,.08)">
-                <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
-                    <img src="assets/store.webp" alt="Mobile Point" width="40" height="40" style="border-radius:10px">
+            <div class="mp-login-card">
+                <div class="mp-login-brand">
+                    <img src="assets/store.webp" alt="Mobile Point" width="40" height="40" class="mp-login-logo">
                     <div>
-                        <div style="font-size:18px;font-weight:700;color:var(--tx,#0f172a)">Mobile Point AC Care</div>
-                        <div style="font-size:12px;color:var(--mu,#64748b)">Sign in to manage sales &amp; services</div>
+                        <div class="mp-login-title">Mobile Point AC Care</div>
+                        <div class="mp-login-sub">Sign in to manage sales &amp; services</div>
                     </div>
                 </div>
-                ${errMsg ? `<div id="login-err" style="background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;padding:10px 12px;border-radius:8px;font-size:13px;margin-bottom:14px">${errMsg}</div>` : '<div id="login-err" style="display:none"></div>'}
-                <form id="mp-login-form" style="display:flex;flex-direction:column;gap:14px">
-                    <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--tx,#0f172a)">
-                        Email Address
-                        <input type="email" name="email" required autocomplete="email"
-                            style="height:40px;padding:0 12px;border:1px solid var(--bd,#d1d5db);border-radius:8px;font-size:14px;background:var(--bg,#fff);color:var(--tx,#0f172a)">
+                <div id="login-err" class="mp-login-err${errMsg ? '' : ' is-hidden'}">${errMsg ? esc(errMsg) : ''}</div>
+                <form id="mp-login-form" class="mp-login-form">
+                    <label class="mp-login-field">
+                        <span>Email Address</span>
+                        <input type="email" name="email" required autocomplete="email" placeholder="Enter your email address" class="mp-login-input">
                     </label>
-                    <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--tx,#0f172a)">
-                        Password
-                        <input type="password" name="password" required autocomplete="current-password"
-                            style="height:40px;padding:0 12px;border:1px solid var(--bd,#d1d5db);border-radius:8px;font-size:14px;background:var(--bg,#fff);color:var(--tx,#0f172a)">
+                    <label class="mp-login-field">
+                        <span>Password</span>
+                        <div class="mp-pwd-wrap">
+                            <input type="password" name="password" id="mp-login-pwd" required autocomplete="current-password" placeholder="Enter your password" class="mp-login-input mp-login-pwd-input">
+                            <button type="button" id="mp-login-pwd-toggle" class="mp-pwd-eye" aria-label="Toggle password visibility">${eyeOpenSvg}</button>
+                        </div>
                     </label>
-                    <button type="submit" id="mp-login-btn" class="btn pri" style="height:42px;justify-content:center;font-weight:600;margin-top:4px">
+                    <button type="submit" id="mp-login-btn" class="btn pri mp-login-btn">
                         Sign In
                     </button>
                 </form>
             </div>
         `;
+
+        const pwdInput = document.getElementById('mp-login-pwd');
+        const pwdToggle = document.getElementById('mp-login-pwd-toggle');
+        if (pwdInput && pwdToggle) {
+            pwdToggle.addEventListener('click', () => {
+                const showing = pwdInput.type === 'text';
+                pwdInput.type = showing ? 'password' : 'text';
+                pwdToggle.innerHTML = showing ? eyeOpenSvg : eyeOffSvg;
+            });
+        }
 
         const form = document.getElementById('mp-login-form');
         form.addEventListener('submit', async (e) => {
@@ -1378,7 +1401,7 @@ P.users.open = id => go('users/' + id);
             const errEl = document.getElementById('login-err');
             if (typeof setBtnLoading === 'function') setBtnLoading(btn, true, 'Signing in...');
             else { btn.disabled = true; btn.textContent = 'Signing in...'; }
-            if (errEl) errEl.style.display = 'none';
+            if (errEl) errEl.classList.add('is-hidden');
 
             try {
                 const email = form.email.value.trim();
@@ -1391,7 +1414,7 @@ P.users.open = id => go('users/' + id);
             } catch (err) {
                 if (errEl) {
                     errEl.textContent = err.message || 'Sign in failed';
-                    errEl.style.cssText = 'display:block;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;padding:10px 12px;border-radius:8px;font-size:13px;margin-bottom:14px';
+                    errEl.classList.remove('is-hidden');
                 }
             } finally {
                 if (typeof setBtnLoading === 'function') setBtnLoading(btn, false);
