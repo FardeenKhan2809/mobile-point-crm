@@ -123,6 +123,8 @@
             automations: () => request('/whatsapp/automations'),
             updateAutomation: (id, payload) =>
                 request(`/whatsapp/automations/${encodeURIComponent(id)}`, { method: 'PUT', body: payload }),
+            deleteAutomation: (id) =>
+                request(`/whatsapp/automations/${encodeURIComponent(id)}`, { method: 'DELETE' }),
             templates: () => request('/whatsapp/templates'),
             syncTemplates: () => request('/whatsapp/templates/sync', { method: 'POST' }),
             createTemplate: (payload) => request('/whatsapp/templates', { method: 'POST', body: payload }),

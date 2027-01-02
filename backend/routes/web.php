@@ -70,6 +70,7 @@ Route::prefix('api')->group(function () {
 
             Route::get('automations', [WhatsAppController::class, 'automations'])->middleware('perm:automations,view');
             Route::put('automations/{id}', [WhatsAppController::class, 'updateAutomation'])->middleware('perm:automations,edit');
+            Route::delete('automations/{id}', [WhatsAppController::class, 'deleteAutomation'])->middleware('perm:automations,delete');
 
             Route::get('templates', [WhatsAppController::class, 'templates'])->middleware('perm:automations,view');
             Route::post('templates/sync', [WhatsAppController::class, 'syncTemplates'])->middleware('perm:automations,view');

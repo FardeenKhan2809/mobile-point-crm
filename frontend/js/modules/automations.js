@@ -821,7 +821,10 @@ function automationsPage() {
         const allAutos = S.automations || [];
         const activeCnt = allAutos.filter(a => a.on).length;
         const term = (V.trvQ || '').toLowerCase().trim();
-        const expandedId = V.trvOpenId === undefined ? (allAutos[2] ? allAutos[2].id : (allAutos[0] ? allAutos[0].id : '')) : V.trvOpenId;
+        if (V.trvOpenId === undefined) {
+            V.trvOpenId = allAutos[2] ? allAutos[2].id : (allAutos[0] ? allAutos[0].id : '');
+        }
+        const expandedId = V.trvOpenId;
 
         const filteredAutos = allAutos.filter(a => {
             if (!term) return true;
@@ -878,6 +881,7 @@ function automationsPage() {
                                 <div class="trv-acts">
                                     <button type="button" class="trv-act-btn" data-act="auto-test" data-id="${esc(a.id)}">${ic('send')} Test</button>
                                     <button type="button" class="trv-act-btn" data-act="auto-edit" data-id="${esc(a.id)}">${editSvg} Edit</button>
+                                    ${canAccess('automations', 'delete') ? `<button type="button" class="au-del-btn" data-act="auto-del" data-id="${esc(a.id)}" title="Delete trigger" aria-label="Delete trigger">${ic('trash')}</button>` : ''}
                                 </div>
                             </td>
                         </tr>
@@ -942,17 +946,35 @@ function waPreviewM(tplId) {
 function waTestM(tplId) {
     const tpl = (S.templates || []).find(t => t.id === tplId) || (S.templates || [])[0];
     if (!tpl) return;
+    const defaultPhone = (S.whatsapp && S.whatsapp.phone) || '';
     modal(`<h1>Send WhatsApp Test Message</h1>
-    <p class="mu" style="margin-bottom:12px">Send an instant live simulation to test how this template looks in the recipient's WhatsApp app.</p>
+    <p class="mu">Enter the WhatsApp number to send this template to via Meta Cloud API.</p>
     <div class="fg">
         <label>Recipient WhatsApp Mobile Number
-            <input id="wa-test-num" value="+91 98250 12345" placeholder="+91 9XXXXXXXXX">
+            <input id="wa-test-num" value="${esc(defaultPhone)}" placeholder="+91 9XXXXXXXXX">
         </label>
     </div>
-    <div style="margin:14px 0">${renderWABubble(tpl)}</div>
+    <div>${renderWABubble(tpl)}</div>
     <div class="acts">
         <button class="btn" data-act="close">Cancel</button>
-        <button class="btn pri" data-act="wa-send-test-msg" data-id="${tpl.id}">${ic('send')} Send Test Message Now</button>
+        <button class="btn pri" data-act="wa-send-test-msg" data-id="${tpl.id}">${ic('send')} Send Test Message</button>
+    </div>`);
+}
+
+function autoTestM(autoId) {
+    const auto = (S.automations || []).find(x => x.id === autoId);
+    if (!auto) return;
+    const defaultPhone = (S.whatsapp && S.whatsapp.phone) || '';
+    modal(`<h1>Send Trigger Test Message</h1>
+    <p class="mu">Enter the WhatsApp number to send a test for <b>${esc(auto.name)}</b>.</p>
+    <div class="fg">
+        <label>Recipient WhatsApp Mobile Number
+            <input id="auto-test-num" value="${esc(defaultPhone)}" placeholder="+91 9XXXXXXXXX">
+        </label>
+    </div>
+    <div class="acts">
+        <button class="btn" data-act="close">Cancel</button>
+        <button class="btn pri" data-act="auto-send-test-msg" data-id="${esc(auto.id)}">${ic('send')} Send Test Message</button>
     </div>`);
 }
 

@@ -95,6 +95,24 @@ class WhatsAppController extends Controller
         return response()->json($auto->toFrontendArray());
     }
 
+    public function deleteAutomation(Request $request, string $id): JsonResponse
+    {
+        $auto = Automation::findOrFail($id);
+        $name = $auto->name;
+        $auto->delete();
+
+        ActivityFeed::create([
+            'id' => 'EV-' . Str::upper(Str::random(6)),
+            'title' => "WhatsApp trigger deleted: {$name}",
+            'time_label' => 'Just now',
+            'category' => 'whatsapp',
+            'target_path' => 'automations',
+            'user_id' => $request->user()?->id,
+        ]);
+
+        return response()->json(['deleted' => true, 'id' => $id]);
+    }
+
     public function templates(): JsonResponse
     {
         return response()->json(WhatsappTemplate::orderByDesc('updated_at')->orderBy('name')->get()->map->toFrontendArray()->values());
@@ -416,10 +434,11 @@ class WhatsAppController extends Controller
             'saleId' => ['nullable', 'string', 'max:40'],
             'phone' => ['nullable', 'string', 'max:40'],
             'tpl' => ['nullable', 'string', 'max:255'],
-            'text' => ['required', 'string'],
+            'tplId' => ['nullable', 'string', 'max:60'],
+            'text' => ['nullable', 'string'],
         ]);
 
-        $phone = $data['phone'] ?? '';
+        $phone = trim((string) ($data['phone'] ?? ''));
         if (!$phone && !empty($data['cid'])) {
             $phone = Customer::find($data['cid'])?->phone ?? '';
         }
@@ -427,11 +446,30 @@ class WhatsAppController extends Controller
             return response()->json(['message' => 'Recipient phone number is required.'], 422);
         }
 
-        $msg = $wa->sendTextMessage($phone, $data['text'], $data['cid'] ?? null, $data['saleId'] ?? null, $data['tpl'] ?? null);
+        if (!empty($data['tplId'])) {
+            $tpl = WhatsappTemplate::find($data['tplId']);
+            if (!$tpl) {
+                return response()->json(['message' => 'Template not found.'], 404);
+            }
+            $samples = WhatsAppService::sampleValuesMap();
+            $params = [];
+            foreach ($tpl->variable_map ?? [] as $key) {
+                $params[] = (string) ($samples[$key] ?? 'Sample');
+            }
+            $msg = $wa->sendTemplateMessage($phone, $tpl->name, $tpl->language ?: 'en_US', $params, $data['cid'] ?? null, $data['saleId'] ?? null, $tpl->body);
+            $logTitle = 'WhatsApp template test sent: ' . $tpl->name;
+        } else {
+            $text = (string) ($data['text'] ?? '');
+            if ($text === '') {
+                return response()->json(['message' => 'Message text is required.'], 422);
+            }
+            $msg = $wa->sendTextMessage($phone, $text, $data['cid'] ?? null, $data['saleId'] ?? null, $data['tpl'] ?? null);
+            $logTitle = 'WhatsApp sent: ' . Str::limit($text, 60);
+        }
 
         ActivityFeed::create([
             'id' => 'EV-' . Str::upper(Str::random(6)),
-            'title' => 'WhatsApp sent: ' . Str::limit($data['text'], 60),
+            'title' => $logTitle,
             'time_label' => 'Just now',
             'category' => 'messages',
             'target_path' => 'automations',

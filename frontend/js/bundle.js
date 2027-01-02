@@ -1183,6 +1183,8 @@ P.users.open = id => go('users/' + id);
             automations: () => request('/whatsapp/automations'),
             updateAutomation: (id, payload) =>
                 request(`/whatsapp/automations/${encodeURIComponent(id)}`, { method: 'PUT', body: payload }),
+            deleteAutomation: (id) =>
+                request(`/whatsapp/automations/${encodeURIComponent(id)}`, { method: 'DELETE' }),
             templates: () => request('/whatsapp/templates'),
             syncTemplates: () => request('/whatsapp/templates/sync', { method: 'POST' }),
             createTemplate: (payload) => request('/whatsapp/templates', { method: 'POST', body: payload }),
@@ -7759,7 +7761,10 @@ function automationsPage() {
         const allAutos = S.automations || [];
         const activeCnt = allAutos.filter(a => a.on).length;
         const term = (V.trvQ || '').toLowerCase().trim();
-        const expandedId = V.trvOpenId === undefined ? (allAutos[2] ? allAutos[2].id : (allAutos[0] ? allAutos[0].id : '')) : V.trvOpenId;
+        if (V.trvOpenId === undefined) {
+            V.trvOpenId = allAutos[2] ? allAutos[2].id : (allAutos[0] ? allAutos[0].id : '');
+        }
+        const expandedId = V.trvOpenId;
 
         const filteredAutos = allAutos.filter(a => {
             if (!term) return true;
@@ -7816,6 +7821,7 @@ function automationsPage() {
                                 <div class="trv-acts">
                                     <button type="button" class="trv-act-btn" data-act="auto-test" data-id="${esc(a.id)}">${ic('send')} Test</button>
                                     <button type="button" class="trv-act-btn" data-act="auto-edit" data-id="${esc(a.id)}">${editSvg} Edit</button>
+                                    ${canAccess('automations', 'delete') ? `<button type="button" class="au-del-btn" data-act="auto-del" data-id="${esc(a.id)}" title="Delete trigger" aria-label="Delete trigger">${ic('trash')}</button>` : ''}
                                 </div>
                             </td>
                         </tr>
@@ -7880,17 +7886,35 @@ function waPreviewM(tplId) {
 function waTestM(tplId) {
     const tpl = (S.templates || []).find(t => t.id === tplId) || (S.templates || [])[0];
     if (!tpl) return;
+    const defaultPhone = (S.whatsapp && S.whatsapp.phone) || '';
     modal(`<h1>Send WhatsApp Test Message</h1>
-    <p class="mu" style="margin-bottom:12px">Send an instant live simulation to test how this template looks in the recipient's WhatsApp app.</p>
+    <p class="mu">Enter the WhatsApp number to send this template to via Meta Cloud API.</p>
     <div class="fg">
         <label>Recipient WhatsApp Mobile Number
-            <input id="wa-test-num" value="+91 98250 12345" placeholder="+91 9XXXXXXXXX">
+            <input id="wa-test-num" value="${esc(defaultPhone)}" placeholder="+91 9XXXXXXXXX">
         </label>
     </div>
-    <div style="margin:14px 0">${renderWABubble(tpl)}</div>
+    <div>${renderWABubble(tpl)}</div>
     <div class="acts">
         <button class="btn" data-act="close">Cancel</button>
-        <button class="btn pri" data-act="wa-send-test-msg" data-id="${tpl.id}">${ic('send')} Send Test Message Now</button>
+        <button class="btn pri" data-act="wa-send-test-msg" data-id="${tpl.id}">${ic('send')} Send Test Message</button>
+    </div>`);
+}
+
+function autoTestM(autoId) {
+    const auto = (S.automations || []).find(x => x.id === autoId);
+    if (!auto) return;
+    const defaultPhone = (S.whatsapp && S.whatsapp.phone) || '';
+    modal(`<h1>Send Trigger Test Message</h1>
+    <p class="mu">Enter the WhatsApp number to send a test for <b>${esc(auto.name)}</b>.</p>
+    <div class="fg">
+        <label>Recipient WhatsApp Mobile Number
+            <input id="auto-test-num" value="${esc(defaultPhone)}" placeholder="+91 9XXXXXXXXX">
+        </label>
+    </div>
+    <div class="acts">
+        <button class="btn" data-act="close">Cancel</button>
+        <button class="btn pri" data-act="auto-send-test-msg" data-id="${esc(auto.id)}">${ic('send')} Send Test Message</button>
     </div>`);
 }
 
@@ -10589,27 +10613,53 @@ try {
             return;
         }
         case 'auto-test': {
+            autoTestM(d.id);
+            return;
+        }
+        case 'auto-del': {
             const auto = S.automations.find(x => x.id === d.id);
-            if (auto) {
-                if (window.API && window.API.isReady) {
-                    const phone = (S.whatsapp && S.whatsapp.phone) || '+91 98250 12345';
-                    if (typeof setBtnLoading === 'function') setBtnLoading(a, true, 'Sending...');
-                    window.API.whatsapp.sendMessage({ phone, tpl: auto.name, text: auto.body }).then(() => {
-                        auto.sentCount = (auto.sentCount || 0) + 1;
-                        closeM();
-                        toast('Test message logged & sent to ' + phone, 'ok');
-                        render(true);
-                    }).catch(err => toast(err.message || 'Test send failed', 'er'))
-                      .finally(() => { if (typeof setBtnLoading === 'function') setBtnLoading(a, false); });
-                } else {
-                    auto.sentCount = (auto.sentCount || 0) + 1;
-                    S.feed.unshift({ id: 'EV' + Date.now(), t: 'Simulated WhatsApp message sent: ' + auto.name, time: 'Just now', k: 'messages', p: 'automations' });
-                    save();
-                    closeM();
-                    toast('Test message delivered to +91 98250 12345 (Simulated)', 'ok');
+            if (!auto) return;
+            if (window.API && window.API.isReady) {
+                if (typeof setBtnLoading === 'function') setBtnLoading(a, true, '');
+                window.API.whatsapp.deleteAutomation(d.id).then(() => {
+                    S.automations = S.automations.filter(x => x.id !== d.id);
+                    if (V.trvOpenId === d.id) V.trvOpenId = '';
+                    toast('Trigger deleted', 'ok');
                     render(true);
-                }
+                }).catch(err => toast(err.message || 'Failed to delete trigger', 'er'))
+                  .finally(() => { if (typeof setBtnLoading === 'function') setBtnLoading(a, false); });
+                return;
             }
+            S.automations = S.automations.filter(x => x.id !== d.id);
+            if (V.trvOpenId === d.id) V.trvOpenId = '';
+            save();
+            toast('Trigger deleted', 'ok');
+            render(true);
+            return;
+        }
+        case 'auto-send-test-msg': {
+            const auto = S.automations.find(x => x.id === d.id);
+            const numInput = $('#auto-test-num');
+            const phone = numInput ? numInput.value.trim() : '';
+            if (!phone) return toast('Enter a recipient WhatsApp number', 'er');
+            if (!auto) return;
+            if (window.API && window.API.isReady) {
+                if (typeof setBtnLoading === 'function') setBtnLoading(a, true, 'Sending...');
+                window.API.whatsapp.sendMessage({ phone, tpl: auto.name, text: auto.body }).then(() => {
+                    auto.sentCount = (auto.sentCount || 0) + 1;
+                    closeM();
+                    toast('Test message sent to ' + phone, 'ok');
+                    render(true);
+                }).catch(err => toast(err.message || 'Test send failed', 'er'))
+                  .finally(() => { if (typeof setBtnLoading === 'function') setBtnLoading(a, false); });
+                return;
+            }
+            auto.sentCount = (auto.sentCount || 0) + 1;
+            S.feed.unshift({ id: 'EV' + Date.now(), t: 'Simulated WhatsApp message sent: ' + auto.name, time: 'Just now', k: 'messages', p: 'automations' });
+            save();
+            closeM();
+            toast('Test WhatsApp message sent to ' + phone, 'ok');
+            render(true);
             return;
         }
         case 'auto-save': {
@@ -10705,7 +10755,17 @@ try {
         }
         case 'wa-acc-send-test': {
             const numEl = $('#wa-test-acc-phone');
-            const testNum = numEl && numEl.value.trim() ? numEl.value.trim() : (S.whatsapp ? S.whatsapp.phone : '+91 98250 12345');
+            const testNum = numEl && numEl.value.trim() ? numEl.value.trim() : (S.whatsapp ? S.whatsapp.phone : '');
+            if (!testNum) return toast('Enter a recipient WhatsApp number', 'er');
+            if (window.API && window.API.isReady) {
+                if (typeof setBtnLoading === 'function') setBtnLoading(a, true, 'Sending...');
+                window.API.whatsapp.sendMessage({ phone: testNum, tpl: 'Connection Test', text: 'WhatsApp connection test from Mobile Point AC Care.' }).then(() => {
+                    toast('Test message sent to ' + testNum, 'ok');
+                    render(true);
+                }).catch(err => toast(err.message || 'Test send failed', 'er'))
+                  .finally(() => { if (typeof setBtnLoading === 'function') setBtnLoading(a, false); });
+                return;
+            }
             S.feed.unshift({
                 id: 'EV' + Date.now(),
                 t: 'Live WhatsApp connection test sent to ' + testNum,
@@ -10951,11 +11011,23 @@ try {
         }
         case 'wa-send-test-msg': {
             const numInput = $('#wa-test-num');
-            const testNum = numInput ? numInput.value.trim() : '+91 98250 12345';
+            const testNum = numInput ? numInput.value.trim() : '';
+            if (!testNum) return toast('Enter a recipient WhatsApp number', 'er');
             const tpl = S.templates.find(t => t.id === d.id) || S.templates[0];
+            if (!tpl) return toast('Template not found', 'er');
+            if (window.API && window.API.isReady) {
+                if (typeof setBtnLoading === 'function') setBtnLoading(a, true, 'Sending...');
+                window.API.whatsapp.sendMessage({ phone: testNum, tplId: tpl.id, tpl: tpl.name, text: tpl.body }).then(() => {
+                    closeM();
+                    toast('Test template sent to ' + testNum, 'ok');
+                    render(true);
+                }).catch(err => toast(err.message || 'Test send failed', 'er'))
+                  .finally(() => { if (typeof setBtnLoading === 'function') setBtnLoading(a, false); });
+                return;
+            }
             S.feed.unshift({
                 id: 'EV' + Date.now(),
-                t: 'WhatsApp test message sent (' + (tpl ? tpl.name : 'Template') + ') to ' + testNum,
+                t: 'WhatsApp test message sent (' + tpl.name + ') to ' + testNum,
                 time: 'Just now',
                 k: 'messages',
                 p: 'automations'
