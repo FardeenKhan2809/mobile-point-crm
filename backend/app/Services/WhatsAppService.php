@@ -204,6 +204,8 @@ class WhatsAppService
                 }
                 if ($type === 'URL' && !empty($b['url'])) {
                     $btns[] = ['type' => 'URL', 'text' => $text, 'url' => $b['url']];
+                } elseif ($type === 'PHONE_NUMBER' && !empty($b['phone_number'])) {
+                    $btns[] = ['type' => 'PHONE_NUMBER', 'text' => $text, 'phone_number' => preg_replace('/\s+/', '', (string) $b['phone_number'])];
                 } else {
                     $btns[] = ['type' => 'QUICK_REPLY', 'text' => $text];
                 }
@@ -280,7 +282,8 @@ class WhatsAppService
             ]);
         if (!$response->successful()) {
             Log::warning('WhatsApp create template failed', ['status' => $response->status(), 'body' => $response->body()]);
-            return ['ok' => false, 'mode' => 'live', 'message' => data_get($response->json(), 'error.message', 'Meta rejected the template.')];
+            $errMsg = data_get($response->json(), 'error.error_user_msg') ?: data_get($response->json(), 'error.message', 'Meta rejected the template.');
+            return ['ok' => false, 'mode' => 'live', 'message' => $errMsg];
         }
         return [
             'ok' => true,
@@ -304,7 +307,8 @@ class WhatsAppService
             ]);
         if (!$response->successful()) {
             Log::warning('WhatsApp update template failed', ['status' => $response->status(), 'body' => $response->body()]);
-            return ['ok' => false, 'mode' => 'live', 'message' => data_get($response->json(), 'error.message', 'Meta rejected the template update.')];
+            $errMsg = data_get($response->json(), 'error.error_user_msg') ?: data_get($response->json(), 'error.message', 'Meta rejected the template update.');
+            return ['ok' => false, 'mode' => 'live', 'message' => $errMsg];
         }
         return ['ok' => true, 'mode' => 'live'];
     }
