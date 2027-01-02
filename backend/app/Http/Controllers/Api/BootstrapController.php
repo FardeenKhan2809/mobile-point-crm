@@ -37,10 +37,15 @@ class BootstrapController extends Controller
             ->values()
             ->all();
 
+        $feedQuery = ActivityFeed::orderByDesc('created_at')->limit(50);
+        if ($user->preset !== 'admin') {
+            $feedQuery->where('user_id', $user->id);
+        }
+
         $state = [
             'set' => $store->toFrontendArray(),
             'read' => $readKeys,
-            'feed' => ActivityFeed::orderByDesc('created_at')->limit(50)->get()->map->toFrontendArray()->values()->all(),
+            'feed' => $feedQuery->get()->map->toFrontendArray()->values()->all(),
         ];
 
         // Legacy opt-in (?full=1): still strictly permission-gated and bounded
@@ -49,7 +54,7 @@ class BootstrapController extends Controller
                 $state['customers'] = Customer::orderByDesc('created_at')->limit(500)->get()->map->toFrontendArray()->values()->all();
             }
             if ($user->hasPermission('products', 'view')) {
-                $state['products'] = Product::orderBy('brand')->limit(500)->get()->map->toFrontendArray()->values()->all();
+                $state['products'] = Product::orderByDesc('created_at')->orderByDesc('id')->limit(500)->get()->map->toFrontendArray()->values()->all();
             }
             if ($user->hasPermission('sales', 'view')) {
                 $state['sales'] = Sale::with(['images', 'reviews'])->orderByDesc('sale_date')->orderByDesc('created_at')->limit(500)->get()->map->toFrontendArray()->values()->all();
@@ -65,7 +70,7 @@ class BootstrapController extends Controller
                 $state['whatsapp'] = $wa->getSettings()->toFrontendArray();
             }
             if ($user->hasPermission('users', 'view')) {
-                $state['users'] = User::orderBy('id')->get()->map->toFrontendArray()->values()->all();
+                $state['users'] = User::orderByDesc('created_at')->orderByDesc('id')->get()->map->toFrontendArray()->values()->all();
             }
         }
 

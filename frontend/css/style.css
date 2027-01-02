@@ -1,6 +1,6 @@
-@import url('base.css');
+@import url('base.css?v=1.2');
 @import url('layout.css');
-@import url('components.css?v=12.6');
+@import url('components.css?v=14.1');
 @import url('modules/calendar.css');
 @import url('modules/notifications.css');
 @import url('modules/automations.css?v=11.1');

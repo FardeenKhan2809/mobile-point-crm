@@ -298,7 +298,7 @@ function salesPage() {
                     </tr>
                 </thead>
                 <tbody>
-                    ${list.map(s => {
+                    ${mpPaginate(list, 'sales', 10).items.map(s => {
                         const isInstalled = s.installDate && s.installDate <= D(0);
                         return `<tr data-act="nav" data-p="sales/${s.id}">
                             <td data-label="Sale">
@@ -322,7 +322,7 @@ function salesPage() {
                             </td>
                             <td data-label="1st service">${smSrvCell(s.srv1Status, s.srv1Date)}</td>
                             <td data-label="2nd service">${smSrvCell(s.srv2Status, s.srv2Date)}</td>
-                            <td data-label="Actions" onclick="event.stopPropagation()">
+                            <td data-label="Actions">
                                 <button type="button" class="sm-more-btn" data-act="sm-more" data-id="${esc(s.id)}" aria-label="More actions">${moreSvg}</button>
                             </td>
                         </tr>`;
@@ -330,6 +330,7 @@ function salesPage() {
                 </tbody>
             </table>
         </div>
+        ${mpPager(mpPaginate(list, 'sales', 10))}
     </div>
 </div>`;
 }
@@ -556,25 +557,25 @@ function saleFormPage(id) {
 
             <section class="nsf-card nsf-s1">
                 <div class="nsf-card-hd">
-                    <div class="nsf-card-t">${clipIcon}<h2>Documents &amp; photos</h2></div>
+                    <div class="nsf-card-t">${clipIcon}<h2>Documents &amp; photos</h2><span class="nsf-doc-cnt${SALE_IMAGES.length ? '' : ' is-hidden'}" id="sale-doc-cnt">${SALE_IMAGES.length}</span></div>
                     <span class="nsf-opt-lbl">Optional</span>
                 </div>
-                <p class="nsf-desc">Add invoices, warranty cards, installation photos or serial plates.</p>
+                <p class="nsf-desc">Attach invoices, warranty cards, installation photos or serial plates.</p>
 
                 <div class="nsf-mob-doc-btns">
                     <button type="button" class="nsf-mob-doc-btn" data-act="nsf-cam-trigger">${camSvg}<span>Take photo</span></button>
                     <button type="button" class="nsf-mob-doc-btn" data-act="nsf-up-trigger">${upSvg}<span>Upload files</span></button>
-                    <input type="file" id="sale-cam-input" accept="image/*" capture="environment" style="display:none">
+                    <input type="file" id="sale-cam-input" accept="image/*" capture="environment" class="nsf-file-hidden">
                 </div>
 
                 <div class="nsf-upz" id="sale-upz">
                     <span class="nsf-upz-ico">${cloudUpIcon}</span>
                     <b>Drag images here or <span>browse</span></b>
                     <small>JPG, PNG or WebP · Multiple files allowed</small>
-                    <input type="file" id="sale-file-input" multiple accept="image/*" style="display:none">
+                    <input type="file" id="sale-file-input" multiple accept="image/*" class="nsf-file-hidden">
                 </div>
 
-                <div id="sale-img-preview-grid" class="nsf-thumbs" style="display:${SALE_IMAGES.length ? 'grid' : 'none'}">
+                <div id="sale-img-preview-grid" class="nsf-doc-grid${SALE_IMAGES.length ? '' : ' is-hidden'}">
                     ${renderImageThumbnails()}
                 </div>
             </section>
@@ -628,17 +629,46 @@ function saleFormPage(id) {
 }
 
 function renderImageThumbnails() {
-    if (!SALE_IMAGES || SALE_IMAGES.length === 0) {
-        return '<p class="mu" style="grid-column:1/-1;padding:8px 0;font-size:13px">No images uploaded yet</p>';
+    const cntEl = document.getElementById('sale-doc-cnt');
+    if (cntEl) {
+        const len = (SALE_IMAGES || []).length;
+        cntEl.textContent = String(len);
+        cntEl.classList.toggle('is-hidden', len === 0);
     }
+    const grid = document.getElementById('sale-img-preview-grid');
+    if (grid) {
+        grid.classList.toggle('is-hidden', !SALE_IMAGES || SALE_IMAGES.length === 0);
+        grid.removeAttribute('style');
+    }
+    if (!SALE_IMAGES || SALE_IMAGES.length === 0) {
+        return '';
+    }
+    const eyeSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    const xSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>`;
+    const fmtSize = bytes => {
+        if (!bytes || isNaN(bytes)) return 'Attached image';
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1048576) return Math.round(bytes / 1024) + ' KB';
+        return (bytes / 1048576).toFixed(1) + ' MB';
+    };
     return SALE_IMAGES.map((item, idx) => {
         const src = (item && typeof item === 'object') ? item.url : item;
-        return `
-        <div style="position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;border:1px solid var(--bd);background:var(--bg)">
-            <img src="${esc(src)}" alt="Upload ${idx + 1}" style="width:100%;height:100%;object-fit:cover;display:block;cursor:pointer" data-act="img-lightbox" data-idx="${idx}">
-            <button type="button" style="position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,0.65);color:#fff;border:0;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1;cursor:pointer" data-act="img-del" data-idx="${idx}" title="Delete image">×</button>
-        </div>
-    `;
+        const pending = (typeof SALE_PENDING_FILES !== 'undefined' && SALE_PENDING_FILES[idx]) || null;
+        const rawName = (item && typeof item === 'object' && (item.name || item.filename))
+            || (pending && pending.name)
+            || `Document_${idx + 1}.jpg`;
+        const rawSize = (item && typeof item === 'object' && item.size) || (pending && pending.size) || 0;
+        return `<div class="nsf-doc-card">
+            <img class="nsf-doc-thumb" src="${esc(src)}" alt="${esc(rawName)}" data-act="img-lightbox" data-idx="${idx}">
+            <div class="nsf-doc-meta">
+                <b class="nsf-doc-name" title="${esc(rawName)}">${esc(rawName)}</b>
+                <span class="nsf-doc-size">${esc(fmtSize(rawSize))}</span>
+            </div>
+            <div class="nsf-doc-acts">
+                <button type="button" class="nsf-doc-ico" data-act="img-lightbox" data-idx="${idx}" aria-label="Preview ${esc(rawName)}" title="Preview">${eyeSvg}</button>
+                <button type="button" class="nsf-doc-ico" data-act="img-del" data-idx="${idx}" aria-label="Remove ${esc(rawName)}" title="Remove">${xSvg}</button>
+            </div>
+        </div>`;
     }).join('');
 }
 
@@ -751,7 +781,7 @@ function saleDetailPage(id) {
                         <span class="cd-av" style="width:40px;height:40px;font-size:14px">${esc(ini(s.custName))}</span>
                         <b>${esc(s.custName)}</b>
                     </div>
-                    <button type="button" class="pd-act-link" data-act="nav" data-p="customers/${s.cid}">View profile ↗</button>
+                    <button type="button" class="pd-act-link" data-act="nav" data-p="customers/${s.cid}">View profile${mpArrUpRight}</button>
                 </div>
                 <div class="sd-contact-list">
                     <div class="sd-contact-row wa sd-wa-row">
@@ -833,10 +863,13 @@ function saleDetailPage(id) {
                     <input type="file" id="sd-file-input" data-sale-id="${esc(s.id)}" multiple accept="image/*" style="display:none">
                 </div>
                 ${imgs.length > 0
-                    ? `<div class="sd-docs-grid">${imgs.map((img, idx) => `<div class="sd-doc-thumb">
-                        <img src="${img}" alt="Doc ${idx + 1}" data-act="img-lightbox-view" data-src="${encodeURIComponent(img)}">
-                        <button type="button" class="sd-doc-del" data-act="sd-doc-del" data-id="${esc(s.id)}" data-idx="${idx}" title="Remove file">×</button>
-                    </div>`).join('')}</div>`
+                    ? `<div class="sd-docs-grid">${imgs.map((img, idx) => {
+                        const src = (img && typeof img === 'object') ? (img.url || '') : String(img || '');
+                        return `<div class="sd-doc-thumb">
+                            <img src="${esc(src)}" alt="Doc ${idx + 1}" data-act="img-lightbox-view" data-src="${encodeURIComponent(src)}">
+                            <button type="button" class="sd-doc-del" data-act="sd-doc-del" data-id="${esc(s.id)}" data-idx="${idx}" title="Remove file" aria-label="Remove file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+                        </div>`;
+                    }).join('')}</div>`
                     : '<p class="sd-empty-line">No files yet. Add invoices, warranty cards or installation photos.</p>'}
                 <button type="button" class="sd-mob-upload-box" data-act="sd-upload-trigger">${uploadSvg}<span>Upload files</span></button>
             </section>
@@ -844,7 +877,7 @@ function saleDetailPage(id) {
             <section class="sd-card">
                 <div class="sd-card-hd">
                     <div class="sd-card-t">${noteSvg}<h2>Internal notes</h2></div>
-                    <button type="button" class="pd-act-link" data-act="sd-note-toggle">${s.notes ? 'Edit note' : '+ Add note'}</button>
+                    <button type="button" class="pd-act-link" data-act="sd-note-toggle">${s.notes ? 'Edit note' : `${mpPlusIco}Add note`}</button>
                 </div>
                 <p class="sd-note-text" id="sd-note-view"${!s.notes ? ' style="color:var(--mu)"' : ''}>${s.notes ? esc(s.notes) : 'No internal notes added yet.'}</p>
                 <div class="sd-note-editor" id="sd-note-editor" style="display:none">

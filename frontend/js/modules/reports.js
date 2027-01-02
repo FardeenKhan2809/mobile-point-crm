@@ -71,9 +71,11 @@ function reports() {
     const maxLoc = Math.max(1, ...locItems.map(x => x[1]));
 
     const q = RP_AUDIT_Q.toLowerCase().trim();
-    const auditRows = [...sales]
-        .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
+    const auditRowsAll = [...sales]
+        .sort((a, b) => (b.date || '').localeCompare(a.date || '') || String(b.id || '').localeCompare(String(a.id || '')))
         .filter(s => !q || [s.id, s.custName, s.custPhone, s.custLocality, s.brand, s.model, s.sn].join(' ').toLowerCase().includes(q));
+    const auditMeta = mpPaginate(auditRowsAll, 'rp-audit', 10);
+    const auditRows = auditMeta.items;
 
     const acSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="9" rx="2"/><path d="M5.5 10.5h13M7.5 17c.8.8.8 1.8 0 2.5M12 17c.8.8.8 1.8 0 2.5M16.5 17c.8.8.8 1.8 0 2.5"/></svg>`;
     const dlSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>`;
@@ -198,7 +200,7 @@ function reports() {
             <section class="rp-card rp-mob-card">
                 <div class="rp-card-hd">
                     <h2>Sales &amp; service audit</h2>
-                    <span class="rp-pct-pill">${auditRows.length}</span>
+                    <span class="rp-pct-pill">${auditRowsAll.length}</span>
                 </div>
                 <div class="acp-search" style="height:40px;width:100%;border-radius:11px;margin-bottom:4px">
                     ${ic('search')}
@@ -228,11 +230,12 @@ function reports() {
                                     <div><dt>First service</dt><dd>${s.srv1Date ? esc(fdt(s.srv1Date)) : '—'}</dd></div>
                                     <div><dt>Second service</dt><dd>${s.srv2Date ? esc(fdt(s.srv2Date)) : '—'}</dd></div>
                                 </dl>
-                                <button type="button" class="rp-aud-go" data-act="nav" data-p="sales/${s.id}">Open sale ↗</button>
+                                <button type="button" class="rp-aud-go" data-act="nav" data-p="sales/${s.id}">Open sale${mpArrUpRight}</button>
                             </div>` : ''}
                         </div>`;
                     }).join('') || '<div class="empty" style="padding:20px">No records found.</div>'}
                 </div>
+                ${mpPager(auditMeta)}
             </section>
         `}
     </div>
@@ -392,6 +395,7 @@ function reports() {
                 </tbody>
             </table>
         </div>
+        ${mpPager(auditMeta)}
     </section>
 </div>`;
 }

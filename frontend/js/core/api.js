@@ -306,23 +306,18 @@
                 <form id="mp-login-form" style="display:flex;flex-direction:column;gap:14px">
                     <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--tx,#0f172a)">
                         Email Address
-                        <input type="email" name="email" required value="rajesh@mobilepoint.in" autocomplete="email"
+                        <input type="email" name="email" required autocomplete="email"
                             style="height:40px;padding:0 12px;border:1px solid var(--bd,#d1d5db);border-radius:8px;font-size:14px;background:var(--bg,#fff);color:var(--tx,#0f172a)">
                     </label>
                     <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--tx,#0f172a)">
                         Password
-                        <input type="password" name="password" required value="password123" autocomplete="current-password"
+                        <input type="password" name="password" required autocomplete="current-password"
                             style="height:40px;padding:0 12px;border:1px solid var(--bd,#d1d5db);border-radius:8px;font-size:14px;background:var(--bg,#fff);color:var(--tx,#0f172a)">
                     </label>
                     <button type="submit" id="mp-login-btn" class="btn pri" style="height:42px;justify-content:center;font-weight:600;margin-top:4px">
                         Sign In
                     </button>
                 </form>
-                <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--bd,#e5e7eb);font-size:11.5px;color:var(--mu,#64748b);line-height:1.5">
-                    Demo accounts (password: <b>password123</b>)<br>
-                    Admin: <code>rajesh@mobilepoint.in</code> · Manager: <code>hetal@mobilepoint.in</code><br>
-                    Cashier: <code>suresh@mobilepoint.in</code> · Support: <code>pooja@mobilepoint.in</code>
-                </div>
             </div>
         `;
 

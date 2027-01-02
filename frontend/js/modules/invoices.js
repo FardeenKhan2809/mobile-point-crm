@@ -204,7 +204,7 @@ function invoicesListPage() {
                             <b>${esc(c.name || s.custName || '—')}</b>
                             <span>${esc(inv.brand)} ${esc(inv.model)}${inv.sn ? ' &bull; ' + esc(inv.sn) : ''}</span>
                         </div>
-                        <div class="inv-mob-r2-acts" onclick="event.stopPropagation()">
+                        <div class="inv-mob-r2-acts">
                             <button type="button" class="inv-dl-btn" data-act="inv-act" data-op="print" data-id="${esc(inv.id)}" aria-label="Download ${esc(inv.id)}">${dlSvg}</button>
                             <span class="inv-mob-chev" aria-hidden="true">${chevR}</span>
                         </div>
@@ -233,7 +233,7 @@ function invoicesListPage() {
                     </tr>
                 </thead>
                 <tbody>
-                    ${rows.map(inv => {
+                    ${mpPaginate(rows, 'invoices', 10).items.map(inv => {
                         const c = cust(inv.cid) || {};
                         const s = (S.sales || []).find(x => x.id === inv.saleId) || {};
                         return `<tr data-act="nav" data-p="invoices/${inv.id}">
@@ -255,7 +255,7 @@ function invoicesListPage() {
                             <td data-label="Delivery">
                                 <span class="inv-deliv-pill">${ticksSvg}<span>Delivered</span></span>
                             </td>
-                            <td data-label="Actions" onclick="event.stopPropagation()">
+                            <td data-label="Actions">
                                 <span class="inv-acts-cell">
                                     <button type="button" class="inv-dl-btn" data-act="inv-act" data-op="print" data-id="${esc(inv.id)}" title="Download PDF / Print" aria-label="Download ${esc(inv.id)}">${dlSvg}</button>
                                     <button type="button" class="sm-more-btn" data-act="inv-more" data-id="${esc(inv.id)}" aria-label="More actions">${moreSvg}</button>
@@ -266,6 +266,7 @@ function invoicesListPage() {
                 </tbody>
             </table>
         </div>
+        ${mpPager(mpPaginate(rows, 'invoices', 10))}
     </div>
 </div>`;
 }
@@ -413,7 +414,7 @@ function invPage(id) {
                     <div class="invd-kv-row"><dt>Payment mode</dt><dd>${esc(inv.pay || 'UPI')}</dd></div>
                     <div class="invd-kv-row"><dt>Installation</dt><dd><span class="cul-status ${isInstalled ? 'on' : 'off'}"${!isInstalled ? ' style="background:#FFF3E0;color:#B45309"' : ''}><i></i>${isInstalled ? 'Installed' : 'Pending'}</span></dd></div>
                 </dl>
-                ${inv.saleId ? `<button type="button" class="invd-view-btn" data-act="nav" data-p="sales/${inv.saleId}">View sale <span aria-hidden="true">↗</span></button>` : ''}
+                ${inv.saleId ? `<button type="button" class="invd-view-btn" data-act="nav" data-p="sales/${inv.saleId}">View sale${mpArrUpRight}</button>` : ''}
             </div>
 
             <div class="invd-side-card">

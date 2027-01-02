@@ -125,12 +125,33 @@ class CustomerController extends Controller
             'active' => array_key_exists('active', $data) ? (bool) $data['active'] : $customer->active,
         ]);
 
+        ActivityFeed::create([
+            'id' => 'EV-' . Str::upper(Str::random(6)),
+            'title' => "Customer updated: {$customer->name}",
+            'time_label' => 'Just now',
+            'category' => 'customers',
+            'target_path' => "customers/{$customer->id}",
+            'user_id' => $request->user()?->id,
+        ]);
+
         return response()->json($customer->toFrontendArray());
     }
 
-    public function destroy(string $id): JsonResponse
+    public function destroy(Request $request, string $id): JsonResponse
     {
-        Customer::findOrFail($id)->delete();
+        $customer = Customer::findOrFail($id);
+        $name = $customer->name;
+        $customer->delete();
+
+        ActivityFeed::create([
+            'id' => 'EV-' . Str::upper(Str::random(6)),
+            'title' => "Customer deleted: {$name}",
+            'time_label' => 'Just now',
+            'category' => 'customers',
+            'target_path' => 'customers',
+            'user_id' => $request->user()?->id,
+        ]);
+
         return response()->json(['deleted' => true, 'id' => $id]);
     }
 

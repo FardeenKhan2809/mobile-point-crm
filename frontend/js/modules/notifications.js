@@ -73,6 +73,40 @@ function notifs() {
         }
     });
     list.sort((a, b) => (a.diff ?? 9999) - (b.diff ?? 9999));
+    const catMap = {
+        users: 'Users',
+        products: 'Products',
+        customers: 'Customers',
+        sales: 'Sales',
+        settings: 'Settings',
+        whatsapp: 'WhatsApp',
+    };
+    (S.feed || []).slice(0, 30).forEach(ev => {
+        const title = String(ev.t || '');
+        if (/^user signed in:/i.test(title)) return;
+        const key = String(ev.k || 'system').toLowerCase();
+        const cat = catMap[key] || 'Activity';
+        const nid = 'N-EV-' + ev.id;
+        if (list.some(x => x.id === nid)) return;
+        list.push({
+            id: nid,
+            isEvent: true,
+            cat,
+            t: title || 'Activity update',
+            sub: ev.time || 'Just now',
+            time: ev.time || 'Just now',
+            rawDate: D(0),
+            diff: 0,
+            custName: cat,
+            custPhone: '',
+            brand: '',
+            model: '',
+            sn: '',
+            saleId: '',
+            type: cat,
+            go: [ev.p || 'activity']
+        });
+    });
     return list;
 }
 
@@ -296,30 +330,36 @@ function notifPage() {
 
             <div class="ntp-mob-list">
                 ${filteredN.map(n => {
-                    const isInstall = n.cat === 'Sales';
+                    const isEv = !!n.isEvent;
+                    const isInstall = !isEv && n.cat === 'Sales';
                     const rd = isRd(n.id);
-                    const shortTitle = isInstall
-                        ? 'Pending installation'
-                        : (n.type && n.type.startsWith('2nd') ? 'Second AC service due' : 'First AC service due');
-                    const rel = ntpRelLabel(n.diff ?? 0);
+                    const shortTitle = isEv
+                        ? n.t
+                        : (isInstall
+                            ? 'Pending installation'
+                            : (n.type && n.type.startsWith('2nd') ? 'Second AC service due' : 'First AC service due'));
+                    const rel = isEv ? { cls: '', text: n.time || 'Just now' } : ntpRelLabel(n.diff ?? 0);
                     const cleanPhone = (n.custPhone || '').replace(/\D/g, '');
-                    const waUrl = cleanPhone
+                    const waUrl = !isEv && cleanPhone
                         ? 'https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent('Hello ' + n.custName + ', message from ' + S.set.store + ' regarding your AC ' + n.type + ' due on ' + n.time)
                         : '';
+                    const actLabel = isEv ? 'View' : 'Open sale';
                     return `<div class="ntp-mob-card${rd ? ' read' : ' unread'}" data-act="nav" data-p="${n.go[0]}">
                         <div class="ntp-mob-top">
-                            <span class="ntp-mob-ico ${isInstall ? 'amber' : 'indigo'}">${isInstall ? ic('wrench') : snowSvg}</span>
+                            <span class="ntp-mob-ico ${isInstall ? 'amber' : 'indigo'}">${isEv ? ic('bell') : (isInstall ? ic('wrench') : snowSvg)}</span>
                             <div class="ntp-mob-txt">
                                 <b>${esc(shortTitle)}</b>
-                                <span class="ntp-mob-mod">${esc(n.brand)} ${esc(n.model)}</span>
-                                <span class="ntp-mob-cust">${esc(n.custName)}${n.custPhone ? ' &bull; ' + esc(n.custPhone) : ''}</span>
-                                <strong class="ntp-mob-dt">${esc(fdt(n.rawDate))}</strong>
-                                <span class="ntp-rel ${rel.cls}">${esc(rel.text)}</span>
+                                ${isEv
+                                    ? `<span class="ntp-mob-mod">${esc(n.cat)}</span><span class="ntp-rel">${esc(n.time || 'Just now')}</span>`
+                                    : `<span class="ntp-mob-mod">${esc(n.brand)} ${esc(n.model)}</span>
+                                       <span class="ntp-mob-cust">${esc(n.custName)}${n.custPhone ? ' &bull; ' + esc(n.custPhone) : ''}</span>
+                                       <strong class="ntp-mob-dt">${esc(fdt(n.rawDate))}</strong>
+                                       <span class="ntp-rel ${rel.cls}">${esc(rel.text)}</span>`}
                             </div>
                         </div>
-                        <div class="ntp-mob-acts" onclick="event.stopPropagation()">
+                        <div class="ntp-mob-acts">
                             ${waUrl ? `<a class="ntp-mob-wa" href="${waUrl}" target="_blank" rel="noopener">${waSvg}<span>WhatsApp</span></a>` : ''}
-                            <button type="button" class="ntp-mob-open" data-act="nav" data-p="${n.go[0]}">Open sale <span aria-hidden="true">↗</span></button>
+                            <button type="button" class="ntp-mob-open" data-act="nav" data-p="${n.go[0]}">${actLabel}${mpArrUpRight}</button>
                         </div>
                     </div>`;
                 }).join('') || `<div class="empty" style="padding:36px 16px">All clear — no notifications matching this filter.</div>`}
@@ -336,24 +376,28 @@ function notifPage() {
                         </tr>
                     </thead>
                     <tbody>
-                        ${filteredN.map(n => {
-                            const isInstall = n.cat === 'Sales';
+                        ${mpPaginate(filteredN, 'notifications', 10).items.map(n => {
+                            const isEv = !!n.isEvent;
+                            const isInstall = !isEv && n.cat === 'Sales';
                             const rd = isRd(n.id);
-                            const shortTitle = isInstall
-                                ? 'Pending installation'
-                                : (n.type && n.type.startsWith('2nd') ? '2nd AC service due' : '1st AC service due');
-                            const rel = ntpRelLabel(n.diff ?? 0);
+                            const shortTitle = isEv
+                                ? n.t
+                                : (isInstall
+                                    ? 'Pending installation'
+                                    : (n.type && n.type.startsWith('2nd') ? '2nd AC service due' : '1st AC service due'));
+                            const rel = isEv ? { cls: '', text: n.time || 'Just now' } : ntpRelLabel(n.diff ?? 0);
                             const cleanPhone = (n.custPhone || '').replace(/\D/g, '');
-                            const waUrl = cleanPhone
+                            const waUrl = !isEv && cleanPhone
                                 ? 'https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent('Hello ' + n.custName + ', message from ' + S.set.store + ' regarding your AC ' + n.type + ' due on ' + n.time)
                                 : '';
+                            const actLabel = isEv ? 'View' : 'Open sale';
                             return `<tr class="${rd ? 'read' : 'unread'}" data-act="nav" data-p="${n.go[0]}">
                                 <td data-label="Notification">
                                     <div class="ntp-main-cell">
-                                        <span class="np-v2-ico ${isInstall ? 'amber' : 'indigo'}">${isInstall ? ic('wrench') : npAcUnitIcon()}</span>
+                                        <span class="np-v2-ico ${isInstall ? 'amber' : 'indigo'}">${isEv ? ic('bell') : (isInstall ? ic('wrench') : npAcUnitIcon())}</span>
                                         <div class="ntp-cell-txt">
                                             <b class="ntp-pri">${esc(shortTitle)}</b>
-                                            <span class="ntp-sub">${esc(n.brand)} ${esc(n.model)}</span>
+                                            <span class="ntp-sub">${isEv ? esc(n.cat) : esc(n.brand + ' ' + n.model)}</span>
                                         </div>
                                     </div>
                                 </td>
@@ -365,14 +409,14 @@ function notifPage() {
                                 </td>
                                 <td data-label="Scheduled date">
                                     <div class="ntp-cell-txt">
-                                        <b class="ntp-pri">${esc(fdt(n.rawDate))}</b>
-                                        <span class="ntp-rel ${rel.cls}">${esc(rel.text)}</span>
+                                        <b class="ntp-pri">${isEv ? esc(n.time || 'Just now') : esc(fdt(n.rawDate))}</b>
+                                        ${isEv ? '' : `<span class="ntp-rel ${rel.cls}">${esc(rel.text)}</span>`}
                                     </div>
                                 </td>
-                                <td class="ntp-acts-cell" data-label="Actions" onclick="event.stopPropagation()">
+                                <td class="ntp-acts-cell" data-label="Actions">
                                     <div class="ntp-acts">
                                         ${waUrl ? `<a class="ntp-wa-btn" href="${waUrl}" target="_blank" rel="noopener">${waSvg}<span>WhatsApp</span></a>` : ''}
-                                        <button type="button" class="ntp-open-btn" data-act="nav" data-p="${n.go[0]}">Open sale <span aria-hidden="true">↗</span></button>
+                                        <button type="button" class="ntp-open-btn" data-act="nav" data-p="${n.go[0]}">${actLabel}${mpArrUpRight}</button>
                                     </div>
                                 </td>
                             </tr>`;
@@ -380,6 +424,7 @@ function notifPage() {
                     </tbody>
                 </table>
             </div>
+            ${mpPager(mpPaginate(filteredN, 'notifications', 10))}
         </div>
     </div>`;
 }
@@ -716,7 +761,7 @@ function actPage() {
                             </div>
                             <div class="act-time-cell">${esc(f.time)}</div>
                             <div class="act-cta-cell">
-                                ${hasLink ? `<span class="act-cta">${esc(parsed.cta)} <span aria-hidden="true">↗</span></span><span class="act-mob-chev" aria-hidden="true">›</span>` : ''}
+                                ${hasLink ? `<span class="act-cta">${esc(parsed.cta)}${mpArrUpRight}</span><span class="act-mob-chev" aria-hidden="true">›</span>` : ''}
                             </div>
                         </div>`;
                     }).join('')}

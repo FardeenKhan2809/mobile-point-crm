@@ -15,7 +15,7 @@ class ProductController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $query = Product::orderBy('brand');
+        $query = Product::orderByDesc('created_at')->orderByDesc('id');
 
         if ($perPage = (int) $request->query('per_page', 0)) {
             $page = $query->paginate(min(max($perPage, 1), 100));
@@ -121,6 +121,15 @@ class ProductController extends Controller
             'warranty' => array_key_exists('warranty', $data) ? ($data['warranty'] ?? '') : $product->warranty,
         ]);
 
+        ActivityFeed::create([
+            'id' => 'EV-' . Str::upper(Str::random(6)),
+            'title' => "AC model updated: {$product->brand} {$product->model}",
+            'time_label' => 'Just now',
+            'category' => 'products',
+            'target_path' => "products/{$product->id}",
+            'user_id' => $request->user()?->id,
+        ]);
+
         return response()->json($product->toFrontendArray());
     }
 
@@ -136,9 +145,21 @@ class ProductController extends Controller
         return response()->json($product->toFrontendArray());
     }
 
-    public function destroy(string $id): JsonResponse
+    public function destroy(Request $request, string $id): JsonResponse
     {
-        Product::findOrFail($id)->delete();
+        $product = Product::findOrFail($id);
+        $label = "{$product->brand} {$product->model}";
+        $product->delete();
+
+        ActivityFeed::create([
+            'id' => 'EV-' . Str::upper(Str::random(6)),
+            'title' => "AC model deleted: {$label}",
+            'time_label' => 'Just now',
+            'category' => 'products',
+            'target_path' => 'products',
+            'user_id' => $request->user()?->id,
+        ]);
+
         return response()->json(['deleted' => true, 'id' => $id]);
     }
 

@@ -2,43 +2,67 @@
 
 const rr = () => { if (V.k !== '' && !/\/(new|edit)/.test(V.page)) render(true); };
 
+function noAccessPage(label) {
+    const back = typeof firstAllowedRoute === 'function' ? firstAllowedRoute() : 'overview';
+    return `<div class="pg">
+        <div class="panel pad" style="max-width:460px;margin:48px auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px">
+            <span style="width:48px;height:48px;border-radius:14px;background:#fef2f2;color:#dc2626;display:grid;place-items:center">${ic('lock') || ic('gear')}</span>
+            <h1 style="margin:0;font-size:20px;font-weight:800">Access restricted</h1>
+            <p class="mu" style="margin:0">You don't have permission to access ${esc(label || 'this page')}.</p>
+            <button type="button" class="btn pri" data-act="nav" data-p="${esc(back)}" style="margin-top:6px">Go back</button>
+        </div>
+    </div>`;
+}
+
 function subPage(p) {
-    if (p === 'notifications') return notifPage();
-    if (p === 'activity') return actPage();
+    if (p === 'notifications') return canAccess('overview', 'view') ? notifPage() : noAccessPage('Notifications');
+    if (p === 'activity') return canAccess('overview', 'view') ? actPage() : noAccessPage('Activity');
     const a = p.split('/');
     if (a[0] === 'automations') {
-        if (a[1] === 'templates' && a[2] === 'new') return newTemplatePage();
-        if (a[1] === 'broadcasts' && a[2] === 'new') return newBroadcastPage(a[3]);
+        if (!canAccess('automations', 'view')) return noAccessPage('Engagements');
+        if (a[1] === 'templates' && a[2] === 'new') return canAccess('automations', 'edit') ? newTemplatePage() : noAccessPage('New template');
+        if (a[1] === 'broadcasts' && a[2] === 'new') return canAccess('automations', 'edit') ? newBroadcastPage(a[3]) : noAccessPage('New broadcast');
         if (a[1] === 'account') return waAccountPage();
     }
-    if (a[0] === 'users' && a[1]) return userPermissionsPage(a[1]);
+    if (a[0] === 'users') {
+        if (!canAccess('users', 'view')) return noAccessPage('Users');
+        if (a[1] === 'new') return canAccess('users', 'edit') ? userFormPage() : noAccessPage('Add user');
+        if (a[1] === 'edit' && a[2]) return canAccess('users', 'edit') ? userFormPage(a[2]) : noAccessPage('Edit user');
+        if (a[1]) return userDetailPage(a[1]);
+    }
     if (a[0] === 'customers') {
-        if (a[1] === 'new') return custFormPage();
-        if (a[1] === 'edit') return custFormPage(a[2]);
+        if (!canAccess('customers', 'view')) return noAccessPage('Customers');
+        if (a[1] === 'new') return canAccess('customers', 'edit') ? custFormPage() : noAccessPage('Add customer');
+        if (a[1] === 'edit') return canAccess('customers', 'edit') ? custFormPage(a[2]) : noAccessPage('Edit customer');
         if (a[1]) return custPage(a[1]);
     }
     if (a[0] === 'products') {
-        if (a[1] === 'new') return prodFormPage();
-        if (a[1] === 'edit') return prodFormPage(a[2]);
+        if (!canAccess('products', 'view')) return noAccessPage('AC Products');
+        if (a[1] === 'new') return canAccess('products', 'edit') ? prodFormPage() : noAccessPage('Add AC model');
+        if (a[1] === 'edit') return canAccess('products', 'edit') ? prodFormPage(a[2]) : noAccessPage('Edit AC model');
         if (a[1] === 'catalog') return catalogModelPage();
         if (a[1]) return prodPage(a[1]);
     }
     if (a[0] === 'sales') {
-        if (a[1] === 'new') return saleFormPage();
-        if (a[1] === 'edit') return saleFormPage(a[2]);
+        if (!canAccess('sales', 'view')) return noAccessPage('Sales');
+        if (a[1] === 'new') return canAccess('sales', 'edit') ? saleFormPage() : noAccessPage('New sale');
+        if (a[1] === 'edit') return canAccess('sales', 'edit') ? saleFormPage(a[2]) : noAccessPage('Edit sale');
         if (a[1]) return saleDetailPage(a[1]);
     }
-    if (a[0] === 'invoices' && a[1]) return invPage(a[1]);
+    if (a[0] === 'invoices' && a[1]) return canAccess('invoices', 'view') ? invPage(a[1]) : noAccessPage('Invoices');
     return null;
 }
 
 function newM() {
+    const items = [];
+    if (canAccess('sales', 'edit')) items.push(`<button class="btn" style="padding:14px;justify-content:center" data-act="nav-close" data-p="sales/new">${ic('cart')} Record AC Sale</button>`);
+    if (canAccess('customers', 'edit')) items.push(`<button class="btn" style="padding:14px;justify-content:center" data-act="nav-close" data-p="customers/new">${ic('users')} Add Customer</button>`);
+    if (canAccess('products', 'edit')) items.push(`<button class="btn" style="padding:14px;justify-content:center" data-act="nav-close" data-p="products/new">${ic('wind')} Add AC Model</button>`);
+    if (canAccess('calendar', 'view')) items.push(`<button class="btn" style="padding:14px;justify-content:center" data-act="nav-close" data-p="calendar">${ic('cal')} Service Calendar</button>`);
+    if (!items.length) return toast('No quick actions available for your role', 'er');
     modal(`<h1>+ New Action</h1>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0">
-        <button class="btn" style="padding:14px;justify-content:center" data-act="nav-close" data-p="sales/new">${ic('cart')} Record AC Sale</button>
-        <button class="btn" style="padding:14px;justify-content:center" data-act="nav-close" data-p="customers/new">${ic('users')} Add Customer</button>
-        <button class="btn" style="padding:14px;justify-content:center" data-act="nav-close" data-p="products/new">${ic('wind')} Add AC Model</button>
-        <button class="btn" style="padding:14px;justify-content:center" data-act="nav-close" data-p="calendar">${ic('cal')} Service Calendar</button>
+        ${items.join('')}
     </div>
     <div class="acts">
         <button class="btn" data-act="close">Close</button>
@@ -116,9 +140,10 @@ function render(keep) {
     const nv = $('#nv');
     if (nv) {
         const unreadNCount = notifs().filter(n => !isRd(n.id)).length;
-        nv.innerHTML = NAV.map((n, i) => {
+        const allowedNav = NAV.filter(n => canViewRoute(n[0]));
+        nv.innerHTML = allowedNav.map((n, i) => {
             const bdg = (n[0] === 'notifications' && unreadNCount > 0) ? `<span class="nav-bdg">${unreadNCount > 9 ? '9+' : unreadNCount}</span>` : '';
-            return (n[3] != (NAV[i - 1] || [])[3] ? '<div class="gh lb">' + esc(n[3]) + '</div>' : '') + `<button class="ni${n[0] == p ? ' on' : ''}" data-act="nav" data-p="${n[0]}" title="${esc(n[1])}"${n[0] == p ? ' aria-current="page"' : ''}>${ic(n[2])}<span class="lb">${esc(n[1])}</span>${bdg}</button>`;
+            return (n[3] != (allowedNav[i - 1] || [])[3] ? '<div class="gh lb">' + esc(n[3]) + '</div>' : '') + `<button class="ni${n[0] == p ? ' on' : ''}" data-act="nav" data-p="${n[0]}" title="${esc(n[1])}"${n[0] == p ? ' aria-current="page"' : ''}>${ic(n[2])}<span class="lb">${esc(n[1])}</span>${bdg}</button>`;
         }).join('');
     }
 
@@ -130,23 +155,31 @@ function render(keep) {
     const bn = $('#bn');
     if (bn) {
         const bagSvg = `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/><path d="M9 11a3 3 0 0 0 6 0"/></svg>`;
-        bn.innerHTML = [
+        const bnItems = [
             ['overview', 'Home', ic('home')],
             ['sales', 'Sales', bagSvg],
             ['calendar', 'Calendar', ic('cal')],
             ['customers', 'Customers', ic('users')]
-        ].map(n => `<button class="${n[0] == p ? 'on' : ''}" data-act="nav" data-p="${n[0]}">${n[2]}<span>${n[1]}</span></button>`).join('') + `<button data-act="mob-more">${ic('more')}<span>More</span></button>`;
+        ].filter(n => canViewRoute(n[0]));
+        bn.innerHTML = bnItems.map(n => `<button class="${n[0] == p ? 'on' : ''}" data-act="nav" data-p="${n[0]}">${n[2]}<span>${n[1]}</span></button>`).join('') + `<button data-act="mob-more">${ic('more')}<span>More</span></button>`;
     }
 
     syncSidebarToggle();
-    const nb = $('#nb'); if (nb) nb.innerHTML = ic('plus') + '<span class="cl">New</span>';
-    const bl = $('#bl'); if (bl) bl.innerHTML = ic('bell') + bellBdg();
+try {
+    const savedAccent = localStorage.getItem('mp-accent');
+    if (savedAccent) document.documentElement.setAttribute('data-accent', savedAccent);
+} catch (err) { }
+    const canAnyNew = canAccess('sales', 'edit') || canAccess('customers', 'edit') || canAccess('products', 'edit') || canAccess('calendar', 'view');
+    const nb = $('#nb'); if (nb) { nb.innerHTML = ic('plus') + '<span class="cl">New</span>'; nb.style.display = canAnyNew ? '' : 'none'; }
+    const bl = $('#bl'); if (bl) { bl.innerHTML = ic('bell') + bellBdg(); bl.style.display = canAccess('overview', 'view') ? '' : 'none'; }
     const th = $('#th'); if (th) th.innerHTML = ic('moon');
-    const ab = $('#ab'); if (ab) ab.innerHTML = ic('pulse');
+    const ab = $('#ab'); if (ab) { ab.innerHTML = ic('pulse'); ab.style.display = canAccess('overview', 'view') ? '' : 'none'; }
 
     const sub = (window.API && typeof window.API.isRouteLoading === 'function' && window.API.isRouteLoading(p0)) ? null : subPage(p0);
     if (window.API && typeof window.API.isRouteLoading === 'function' && window.API.isRouteLoading(p0) && typeof skeletonPage === 'function') {
         main.innerHTML = skeletonPage(p0);
+    } else if (!canViewRoute(p0)) {
+        main.innerHTML = noAccessPage((NAV.find(n => n[0] === p) || [])[1] || p);
     } else if (sub) {
         main.innerHTML = sub;
     } else if (p === 'products') {
@@ -224,6 +257,10 @@ function act(a, e) {
             } else {
                 $('#app').classList.toggle('col');
                 syncSidebarToggle();
+try {
+    const savedAccent = localStorage.getItem('mp-accent');
+    if (savedAccent) document.documentElement.setAttribute('data-accent', savedAccent);
+} catch (err) { }
             }
             return;
         case 'drawer':
@@ -243,6 +280,16 @@ function act(a, e) {
             save();
             return;
         }
+        case 'stg-accent': {
+            const accent = d.v || 'indigo';
+            document.documentElement.setAttribute('data-accent', accent);
+            try { localStorage.setItem('mp-accent', accent); } catch (err) { }
+            document.querySelectorAll('.stg-swatch').forEach(btn => {
+                btn.classList.toggle('on', btn.dataset.v === accent);
+            });
+            toast('Theme colour updated', 'ok');
+            return;
+        }
         case 'bell':
             return npToggle();
         case 'actd':
@@ -255,6 +302,15 @@ function act(a, e) {
             V.f = d.v;
             V.p = 0;
             return render(true);
+        case 'mp-page': {
+            const pk = d.pk;
+            const pv = parseInt(d.pv, 10);
+            if (pk && !isNaN(pv) && pv >= 1) {
+                MP_PAGES[pk] = pv;
+                render(true);
+            }
+            return;
+        }
                 case 'rep-range':
             REP_RANGE = d.v;
             return render(true);
@@ -455,12 +511,62 @@ function act(a, e) {
             return usrOpenMenu(a, d.id);
         case 'usr-toggle-status': {
             smCloseMenu();
+            if (!canAccess('users', 'edit')) return toast('No permission to edit users', 'er');
             const u = (S.users || []).find(x => x.id === d.id);
             if (u) {
-                u.status = u.status === 'Active' ? 'Inactive' : 'Active';
+                const nextStatus = u.status === 'Active' ? 'Inactive' : 'Active';
+                if (window.API && window.API.isReady) {
+                    window.API.users.update(u.id, { status: nextStatus }).then(updated => {
+                        const i = S.users.findIndex(x => x.id === u.id);
+                        if (i >= 0) S.users[i] = updated;
+                        toast(updated.name + ' marked ' + updated.status, 'ok');
+                        render(true);
+                    }).catch(err => toast(err.message || 'Failed to update status', 'er'));
+                } else {
+                    u.status = nextStatus;
+                    save();
+                    toast(u.name + ' marked ' + u.status);
+                    render(true);
+                }
+            }
+            return;
+        }
+        case 'usr-delete': {
+            smCloseMenu();
+            if (!canAccess('users', 'delete')) return toast('No permission to delete users', 'er');
+            const u = (S.users || []).find(x => x.id === d.id);
+            if (!u) return;
+            if (currentUser && currentUser.id === u.id) return toast('You cannot delete your own account', 'er');
+            modal(`<h1>Delete user</h1>
+                <p class="mu" style="margin:10px 0 18px">Are you sure you want to delete <b>${esc(u.name)}</b> (${esc(u.email)})? This will remove their access immediately.</p>
+                <div class="acts">
+                    <button type="button" class="btn" data-act="close">Cancel</button>
+                    <button type="button" class="btn" style="background:#dc2626;color:#fff;border-color:#dc2626" data-act="usr-delete-confirm" data-id="${esc(u.id)}">Delete user</button>
+                </div>`);
+            return;
+        }
+        case 'usr-delete-confirm': {
+            if (!canAccess('users', 'delete')) return toast('No permission to delete users', 'er');
+            const uid = d.id;
+            const u = (S.users || []).find(x => x.id === uid);
+            if (!u) return closeM();
+            if (window.API && window.API.isReady) {
+                if (typeof setBtnLoading === 'function') setBtnLoading(a, true, 'Deleting...');
+                window.API.users.remove(uid).then(() => {
+                    S.users = (S.users || []).filter(x => x.id !== uid);
+                    closeM();
+                    toast(u.name + ' deleted', 'ok');
+                    go('users');
+                }).catch(err => {
+                    toast(err.message || 'Failed to delete user', 'er');
+                    if (typeof setBtnLoading === 'function') setBtnLoading(a, false);
+                });
+            } else {
+                S.users = (S.users || []).filter(x => x.id !== uid);
                 save();
-                toast(u.name + ' marked ' + u.status);
-                render(true);
+                closeM();
+                toast(u.name + ' deleted');
+                go('users');
             }
             return;
         }
@@ -828,13 +934,20 @@ function act(a, e) {
         }
         case 'img-lightbox': {
             const idx = +d.idx;
-            const src = SALE_IMAGES[idx];
-            if (src) modal(`<div style="text-align:center"><img src="${src}" style="max-width:100%;max-height:80vh;border-radius:8px"><div class="acts" style="margin-top:12px"><button class="btn" data-act="close">Close</button></div></div>`);
+            const item = SALE_IMAGES[idx];
+            const src = (item && typeof item === 'object') ? item.url : item;
+            if (src) openImgLightbox(src);
             return;
         }
         case 'img-lightbox-view': {
             const src = decodeURIComponent(d.src);
-            if (src) modal(`<div style="text-align:center"><img src="${src}" style="max-width:100%;max-height:80vh;border-radius:8px"><div class="acts" style="margin-top:12px"><button class="btn" data-act="close">Close</button></div></div>`);
+            if (src) openImgLightbox(src);
+            return;
+        }
+        case 'lb-close': {
+            if (e && e.target !== a && !a.classList.contains('mp-lb-close')) return;
+            const lb = document.getElementById('mp-lb-ov');
+            if (lb) lb.remove();
             return;
         }
         case 'auto-edit':
@@ -1282,15 +1395,15 @@ function act(a, e) {
             toast('Changes discarded');
             return;
         case 'stg-br-add': {
-            const name = prompt('Enter new branch name:');
-            if (!name || !name.trim()) return;
-            const list = stgParseBranches($('#stg-branches-val')?.value);
-            if (list.some(x => x.toLowerCase() === name.trim().toLowerCase())) {
-                return toast('Branch already exists', 'err');
-            }
-            list.push(name.trim());
-            stgSyncBranches(list);
-            toast('Branch added — click Save changes to apply');
+            modal(`<h1>Add branch</h1>
+                <label class="stg-field stg-modal-field">
+                    <span>Branch name <span class="nsf-req">*</span></span>
+                    <input id="stg-br-inp" type="text" placeholder="e.g. Gotri Branch" autofocus>
+                </label>
+                <div class="acts">
+                    <button type="button" class="btn" data-act="close">Cancel</button>
+                    <button type="button" class="btn pri" data-act="stg-br-save" data-idx="-1">Add branch</button>
+                </div>`);
             return;
         }
         case 'stg-br-edit': {
@@ -1299,10 +1412,36 @@ function act(a, e) {
             const idx = +d.idx;
             const list = stgParseBranches($('#stg-branches-val')?.value);
             if (idx < 0 || idx >= list.length) return;
-            const next = prompt('Rename branch:', list[idx]);
-            if (!next || !next.trim() || next.trim() === list[idx]) return;
-            list[idx] = next.trim();
-            stgSyncBranches(list);
+            modal(`<h1>Rename branch</h1>
+                <label class="stg-field stg-modal-field">
+                    <span>Branch name <span class="nsf-req">*</span></span>
+                    <input id="stg-br-inp" type="text" value="${esc(list[idx])}" autofocus>
+                </label>
+                <div class="acts">
+                    <button type="button" class="btn" data-act="close">Cancel</button>
+                    <button type="button" class="btn pri" data-act="stg-br-save" data-idx="${idx}">Save name</button>
+                </div>`);
+            return;
+        }
+        case 'stg-br-save': {
+            const inp = document.getElementById('stg-br-inp');
+            const name = (inp?.value || '').trim();
+            if (!name) return toast('Please enter a branch name', 'er');
+            const idx = +d.idx;
+            const list = stgParseBranches($('#stg-branches-val')?.value);
+            const dup = list.some((x, i) => i !== idx && x.toLowerCase() === name.toLowerCase());
+            if (dup) return toast('Branch already exists', 'er');
+            if (idx >= 0 && idx < list.length) {
+                list[idx] = name;
+                stgSyncBranches(list);
+                closeM();
+                toast('Branch renamed', 'ok');
+            } else {
+                list.push(name);
+                stgSyncBranches(list);
+                closeM();
+                toast('Branch added — click Save changes to apply', 'ok');
+            }
             return;
         }
         case 'stg-br-main': {
@@ -1314,7 +1453,7 @@ function act(a, e) {
             const [picked] = list.splice(idx, 1);
             list.unshift(picked);
             stgSyncBranches(list);
-            toast(picked + ' set as main branch');
+            toast(picked + ' set as main branch', 'ok');
             return;
         }
         case 'stg-br-del': {
@@ -1323,14 +1462,22 @@ function act(a, e) {
             const idx = +d.idx;
             const list = stgParseBranches($('#stg-branches-val')?.value);
             if (idx < 0 || idx >= list.length) return;
-            list.splice(idx, 1);
+            const [removed] = list.splice(idx, 1);
             stgSyncBranches(list);
+            toast(removed + ' removed — click Save changes to apply', 'wa');
             return;
         }
         case 'stg-br-more':
-            return stgBranchMenu(b, +d.idx);
+            return stgBranchMenu(a, +d.idx);
         case 'user-perm-save':
             return handleUserPermSave();
+        case 'user-form-save':
+            return handleUserFormSave();
+        case 'uform-pwd-toggle': {
+            const inp = $('#uform-password');
+            if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+            return;
+        }
         case 'apply-preset': {
             const pDef = PRESETS[d.preset];
             if (!pDef) return;
@@ -1362,7 +1509,7 @@ function act(a, e) {
         case 'prod-new':
             return go('products/new');
         case 'user-new':
-            return userNewM();
+            return go('users/new');
         case 'logout': {
             if (window.API && window.API.isReady) {
                 window.API.logout().catch(() => { }).finally(() => {
@@ -1444,7 +1591,7 @@ function openMobMore() {
         ]],
         ['ADMIN', [
             ['reports', 'Reports', 'purple', ic('chart'), ''],
-            ['users', 'User Permissions', 'blue', shieldSvg, ''],
+            ['users', 'Users', 'blue', shieldSvg, ''],
             ['settings', 'Settings', 'gray', ic('gear'), '']
         ]]
     ];
@@ -1475,7 +1622,10 @@ function openMobMore() {
             </div>
         </div>
         <div class="mpd-more-scroll">
-            ${sections.map(([title, items]) => `<div class="mpd-more-gh">${title}</div><div class="mpd-more-list">${items.map(rowHtml).join('')}</div>`).join('')}
+            ${sections.map(([title, items]) => {
+                const allowed = items.filter(it => canViewRoute(it[0]));
+                return allowed.length ? `<div class="mpd-more-gh">${title}</div><div class="mpd-more-list">${allowed.map(rowHtml).join('')}</div>` : '';
+            }).join('')}
             ${userFooter}
         </div>
     </div>`;
@@ -1590,6 +1740,7 @@ document.addEventListener('click', e => {
     }
     const t = e.target.closest('[data-act]');
     if (t) {
+        if (e.target.closest('a[href]') && !e.target.closest('a[href]').hasAttribute('data-act')) return;
         act(t, e);
         return;
     }
@@ -1605,6 +1756,60 @@ document.addEventListener('click', e => {
     }
     if ($('#sm-row-menu') && !e.target.closest('#sm-row-menu') && !e.target.closest('[data-act="sm-more"]') && !e.target.closest('[data-act="sd-srv-more"]') && !e.target.closest('[data-act="inv-more"]') && !e.target.closest('[data-act="usr-more"]') && !e.target.closest('[data-act="stg-br-more"]')) {
         smCloseMenu();
+    }
+});
+
+function openImgLightbox(src) {
+    const old = document.getElementById('mp-lb-ov');
+    if (old) old.remove();
+    const ov = document.createElement('div');
+    ov.id = 'mp-lb-ov';
+    ov.className = 'mp-lb-ov';
+    ov.dataset.act = 'lb-close';
+    ov.innerHTML = `<button type="button" class="mp-lb-close" data-act="lb-close" aria-label="Close preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>` +
+        `<img class="mp-lb-img" src="${esc(src)}" alt="Document preview">`;
+    document.body.appendChild(ov);
+}
+
+function addSaleFiles(fileList) {
+    const files = [...fileList].filter(f => f && f.type && f.type.startsWith('image/'));
+    if (!files.length) return toast('Please drop image files (JPG, PNG or WebP)', 'er');
+    files.forEach(f => {
+        SALE_PENDING_FILES.push(f);
+        const r = new FileReader();
+        r.onload = ev => {
+            SALE_IMAGES.push(ev.target.result);
+            const g = $('#sale-img-preview-grid');
+            if (g) {
+                g.classList.remove('is-hidden');
+                g.innerHTML = renderImageThumbnails();
+            }
+        };
+        r.readAsDataURL(f);
+    });
+}
+
+document.addEventListener('dragover', e => {
+    const upz = e.target.closest && e.target.closest('#sale-upz');
+    if (!upz) return;
+    e.preventDefault();
+    upz.classList.add('drag-over');
+});
+
+document.addEventListener('dragleave', e => {
+    const upz = e.target.closest && e.target.closest('#sale-upz');
+    if (!upz) return;
+    if (upz.contains(e.relatedTarget)) return;
+    upz.classList.remove('drag-over');
+});
+
+document.addEventListener('drop', e => {
+    const upz = e.target.closest && e.target.closest('#sale-upz');
+    if (!upz) return;
+    e.preventDefault();
+    upz.classList.remove('drag-over');
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        addSaleFiles(e.dataTransfer.files);
     }
 });
 
@@ -1753,6 +1958,32 @@ document.addEventListener('change', e => {
     } else if (t.id === 'inv-branch-sel') {
         INV_BRANCH = t.value;
         render(true);
+    } else if (t.id === 'uform-role-sel') {
+        const hint = $('#uform-role-hint');
+        const pDef = PRESETS[t.value];
+        if (hint) {
+            if (pDef) {
+                const cnt = MODULE_DEFS.filter(m => pDef.perms[m.id] && pDef.perms[m.id].enabled).length;
+                hint.textContent = `${pDef.desc} (${cnt}/${MODULE_DEFS.length} modules enabled). You can adjust individual permissions.`;
+            } else {
+                hint.textContent = 'Choose a role to fill in permissions.';
+            }
+        }
+        MODULE_DEFS.forEach(m => {
+            const mp = (pDef && pDef.perms && pDef.perms[m.id]) ? pDef.perms[m.id] : { enabled: false, view: false, edit: false, delete: false };
+            const en = document.querySelector(`#user-editor-form [name="mod_${m.id}_enabled"]`);
+            if (en) en.checked = !!mp.enabled;
+            const vw = document.querySelector(`#user-editor-form [name="mod_${m.id}_view"]`);
+            if (vw) vw.checked = !!mp.view;
+            const ed = document.querySelector(`#user-editor-form [name="mod_${m.id}_edit"]`);
+            if (ed) ed.checked = !!mp.edit;
+            const del = document.querySelector(`#user-editor-form [name="mod_${m.id}_delete"]`);
+            if (del) del.checked = !!mp.delete;
+        });
+        const cntEl = $('#uform-mob-cnt');
+        if (cntEl) {
+            cntEl.textContent = String(document.querySelectorAll('#user-editor-form input[name^="mod_"][name$="_enabled"]:checked').length);
+        }
     } else if (t.id === 'um-role-sel') {
         const hint = $('#um-role-hint');
         const pDef = PRESETS[t.value];
@@ -1785,6 +2016,32 @@ document.addEventListener('change', e => {
 });
 
 document.addEventListener('input', e => {
+    if (e.target.id === 'uform-mod-search') {
+        const q = (e.target.value || '').toLowerCase().trim();
+        let shown = 0;
+        document.querySelectorAll('#user-editor-form tr[data-uform-mod]').forEach(tr => {
+            const match = !q || (tr.dataset.uformMod || '').includes(q);
+            tr.style.display = match ? '' : 'none';
+            if (match) shown++;
+        });
+        const emptyRow = $('#uform-empty-row');
+        if (emptyRow) emptyRow.style.display = shown === 0 ? '' : 'none';
+        return;
+    }
+    if (e.target.id === 'ud-mod-search') {
+        const q = (e.target.value || '').toLowerCase().trim();
+        let shown = 0;
+        const card = $('#ud-perm-card');
+        if (card) card.classList.toggle('is-searching', !!q);
+        document.querySelectorAll('.ud-perm-tbl tr[data-ud-mod]').forEach(tr => {
+            const match = !q || (tr.dataset.udMod || '').includes(q);
+            tr.style.display = match ? '' : 'none';
+            if (match) shown++;
+        });
+        const emptyRow = $('#ud-empty-row');
+        if (emptyRow) emptyRow.style.display = shown === 0 ? '' : 'none';
+        return;
+    }
     if (e.target.id === 'upm-search') {
         const q = (e.target.value || '').toLowerCase().trim();
         let shown = 0;
@@ -2034,6 +2291,10 @@ function syncSidebarToggle() {
     mb.removeAttribute('title');
 }
 syncSidebarToggle();
+try {
+    const savedAccent = localStorage.getItem('mp-accent');
+    if (savedAccent) document.documentElement.setAttribute('data-accent', savedAccent);
+} catch (err) { }
 const bl = $('#bl');
 if (bl) bl.innerHTML = ic('bell');
 const ab = $('#ab');
@@ -2044,6 +2305,30 @@ const nb = $('#nb');
 if (nb) nb.innerHTML = ic('plus') + '<span>New</span>';
 const gsb = $('#gsb');
 if (gsb) gsb.innerHTML = ic('search') + '<input id="gq" placeholder="Search customers, models or serial numbers" aria-label="Global search">';
+
+window.addEventListener('hashchange', () => {
+    const next = location.hash.slice(1) || 'overview';
+    if (next === V.page) return;
+    if (DIRTY && !confirm('You have unsaved changes. Leave this page?')) {
+        location.hash = V.page;
+        return;
+    }
+    DIRTY = false;
+    smCloseMenu();
+    npClose();
+    adClose();
+    if (typeof mpHideTip === 'function') mpHideTip();
+    const base = next.split('/')[0];
+    V.k = ['overview', 'calendar', 'reports', 'settings', 'sales', 'notifications', 'activity', 'automations'].includes(base) ? '' : base;
+    V.f = 'All';
+    V.q = '';
+    V.p = 0;
+    V.page = next;
+    render();
+    if (window.API && typeof window.API.ensureRouteData === 'function') {
+        window.API.ensureRouteData(next, true);
+    }
+});
 
 V.page = location.hash.slice(1) || 'overview';
 if (!NAV.some(n => n[0] === V.page.split('/')[0])) V.page = 'overview';

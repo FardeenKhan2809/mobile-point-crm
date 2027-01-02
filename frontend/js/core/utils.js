@@ -20,6 +20,44 @@ const BK = {
     'Due soon': 'wa', '1st Service Due': 'wa', '2nd Service Due': 'wa', Pending: 'wa', 'Pending Install': 'wa',
     Overdue: 'er', Failed: 'er', Inactive: 'er', Cancelled: 'er'
 };
+const mpArrUpRight = `<svg class="mp-ico-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>`;
+const mpPlusIco = `<svg class="mp-ico-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
+
+const MP_PAGES = {};
+const MP_PAGE_SIZE = 10;
+
+function mpPaginate(rows, key, size = MP_PAGE_SIZE) {
+    const arr = Array.isArray(rows) ? rows : [];
+    const total = arr.length;
+    const totalPages = Math.max(1, Math.ceil(total / size));
+    let page = MP_PAGES[key] || 1;
+    if (page > totalPages) page = totalPages;
+    if (page < 1) page = 1;
+    MP_PAGES[key] = page;
+    const start = (page - 1) * size;
+    return {
+        items: arr.slice(start, start + size),
+        page,
+        totalPages,
+        total,
+        start: total ? start + 1 : 0,
+        end: Math.min(start + size, total),
+        key
+    };
+}
+
+function mpPager(meta) {
+    if (!meta || meta.total <= 0 || meta.totalPages <= 1) return '';
+    return `<div class="mp-pager">
+        <span class="mp-pager-info">Showing ${meta.start}–${meta.end} of ${meta.total}</span>
+        <div class="mp-pager-btns">
+            <button type="button" class="mp-pg-btn" data-act="mp-page" data-pk="${esc(meta.key)}" data-pv="${meta.page - 1}"${meta.page <= 1 ? ' disabled' : ''}>Prev</button>
+            <span class="mp-pg-cur">Page ${meta.page} of ${meta.totalPages}</span>
+            <button type="button" class="mp-pg-btn" data-act="mp-page" data-pk="${esc(meta.key)}" data-pv="${meta.page + 1}"${meta.page >= meta.totalPages ? ' disabled' : ''}>Next</button>
+        </div>
+    </div>`;
+}
+
 const B = s => `<span class="b ${BK[s] || ''}">${esc(s)}</span>`;
 
 function toast(m, t) {
@@ -53,9 +91,8 @@ function toast(m, t) {
     e.setAttribute('role', kind === 'er' ? 'alert' : 'status');
     e.style.setProperty('--t-dur', dur + 'ms');
     e.innerHTML = `<span class="t-ico" aria-hidden="true">${icons[kind]}</span>` +
-        `<div class="t-body"><div class="t-title">${titles[kind]}</div><div class="t-msg">${esc(msg)}</div></div>` +
-        `<button type="button" class="t-close" aria-label="Dismiss">&times;</button>` +
-        `<span class="t-bar" aria-hidden="true"></span>`;
+        `<div class="t-msg">${esc(msg)}</div>` +
+        `<button type="button" class="t-close" aria-label="Dismiss"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>`;
 
     const dismiss = () => {
         if (e.classList.contains('out')) return;

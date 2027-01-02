@@ -140,7 +140,7 @@ function calendar() {
                 ${evs.map(e => {
                     const cls = clsOf(e);
                     const sub = e.status === 'Completed' && e.cat === 'install' ? '✓ Installed' : (e.status === 'Completed' ? '✓ Done' : e.shortType);
-                    return `<div class="sc-pill ${cls}" data-act="nav" data-p="sales/${e.saleId}" onclick="event.stopPropagation()" title="${esc(e.custName)} · ${esc(e.shortType)} · ${esc(e.brand)} ${esc(e.model)}">
+                    return `<div class="sc-pill ${cls}" data-act="nav" data-p="sales/${e.saleId}" title="${esc(e.custName)} · ${esc(e.shortType)} · ${esc(e.brand)} ${esc(e.model)}">
                         <b>${esc(e.custName)}</b>
                         <span>${esc(sub)}</span>
                     </div>`;
@@ -245,7 +245,7 @@ function calendar() {
                     </tr>
                 </thead>
                 <tbody>
-                    ${agEvs.map(e => {
+                    ${mpPaginate(agEvs, 'calendar', 10).items.map(e => {
                         const cls = clsOf(e);
                         const isDone = e.status === 'Completed';
                         return `<tr data-act="nav" data-p="sales/${e.saleId}">
@@ -255,16 +255,17 @@ function calendar() {
                             <td data-label="Status">
                                 <span class="sm-srv-badge ${cls === 'ac' ? 'ok' : cls}" style="${cls === 'ac' ? 'background:var(--acs);color:var(--ac)' : ''}"><b>${isDone ? '✓ ' : ''}${esc(statusLabel(e))}</b></span>
                             </td>
-                            <td data-label="Action" style="text-align:right" onclick="event.stopPropagation()">
+                            <td data-label="Action" style="text-align:right">
                                 ${isDone
-                                    ? `<button type="button" class="sc-view-btn" style="height:34px;padding:0 13px;font-size:13px" data-act="nav" data-p="sales/${e.saleId}">View sale ↗</button>`
+                                    ? `<button type="button" class="sc-view-btn" style="height:34px;padding:0 13px;font-size:13px" data-act="nav" data-p="sales/${e.saleId}">View sale${mpArrUpRight}</button>`
                                     : `<a class="mpd-wa-btn" href="${waUrl(e)}" target="_blank" rel="noopener">${scWaIcon()} Message</a>`}
                             </td>
                         </tr>`;
                     }).join('') || `<tr><td colspan="5" class="empty" style="padding:32px 16px">No events scheduled in ${esc(monthName)}.</td></tr>`}
                 </tbody>
             </table>
-        </div>`;
+        </div>
+        ${mpPager(mpPaginate(agEvs, 'calendar', 10))}`;
     }
 
     const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
@@ -349,7 +350,7 @@ function calendar() {
                     </div>
                     <b class="scm-feat-name">${esc(e.custName)}</b>
                     <span class="scm-feat-sub">${esc(e.shortType)} &bull; ${esc(e.brand)} ${esc(e.model)}</span>
-                    <div class="scm-feat-acts" onclick="event.stopPropagation()">
+                    <div class="scm-feat-acts">
                         <a class="scm-wa-btn" href="${waUrl(e)}" target="_blank" rel="noopener">${scWaIcon()} Message</a>
                         <button type="button" class="scm-view-btn" data-act="nav" data-p="sales/${e.saleId}">View sale ›</button>
                     </div>
@@ -372,7 +373,7 @@ function calendar() {
                     </div>
                     <b class="scm-feat-name">${esc(e.custName)}</b>
                     <span class="scm-feat-sub">${esc(e.shortType)} &bull; ${esc(e.brand)} ${esc(e.model)}</span>
-                    <div class="scm-feat-acts" onclick="event.stopPropagation()">
+                    <div class="scm-feat-acts">
                         <a class="scm-wa-btn" href="${waUrl(e)}" target="_blank" rel="noopener">${scWaIcon()} Message</a>
                         <button type="button" class="scm-view-btn" data-act="nav" data-p="sales/${e.saleId}">View sale ›</button>
                     </div>
@@ -513,7 +514,7 @@ function calendar() {
                             <small>${esc(e.shortType)} &bull; ${esc(e.brand)}</small>
                             <div class="sc-up-acts">
                                 <a class="mpd-wa-btn" href="${waUrl(e)}" target="_blank" rel="noopener">${scWaIcon()} Message</a>
-                                <button type="button" class="sc-view-btn" data-act="nav" data-p="sales/${e.saleId}">View sale ↗</button>
+                                <button type="button" class="sc-view-btn" data-act="nav" data-p="sales/${e.saleId}">View sale${mpArrUpRight}</button>
                             </div>
                         </div>
                     </div>`;

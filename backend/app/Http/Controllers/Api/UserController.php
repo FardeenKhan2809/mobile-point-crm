@@ -3,17 +3,19 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityFeed;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class UserController extends Controller
 {
     public function index(): JsonResponse
     {
-        return response()->json(User::orderBy('id')->get()->map->toFrontendArray()->values());
+        return response()->json(User::orderByDesc('created_at')->orderByDesc('id')->get()->map->toFrontendArray()->values());
     }
 
     public function store(Request $request): JsonResponse
@@ -30,8 +32,8 @@ class UserController extends Controller
 
         $presets = DatabaseSeeder::presets();
         $preset = $data['preset'] ?? 'support';
-        $code = 'U' . (User::count() + 1);
-        while (User::where('code', $code)->exists()) {
+        $code = 'U' . (User::withTrashed()->count() + 1);
+        while (User::withTrashed()->where('code', $code)->exists()) {
             $code = 'U' . random_int(10, 9999);
         }
 
@@ -44,6 +46,15 @@ class UserController extends Controller
             'status' => $data['status'] ?? 'Active',
             'preset' => $preset,
             'permissions' => $data['permissions'] ?? $presets[$preset],
+        ]);
+
+        ActivityFeed::create([
+            'id' => 'EV-' . Str::upper(Str::random(6)),
+            'title' => "User created: {$user->name}",
+            'time_label' => 'Just now',
+            'category' => 'users',
+            'target_path' => "users/{$user->code}",
+            'user_id' => $request->user()?->id,
         ]);
 
         return response()->json($user->toFrontendArray(), 201);
@@ -75,6 +86,16 @@ class UserController extends Controller
         }
 
         $user->update($updates);
+
+        ActivityFeed::create([
+            'id' => 'EV-' . Str::upper(Str::random(6)),
+            'title' => "User updated: {$user->name}",
+            'time_label' => 'Just now',
+            'category' => 'users',
+            'target_path' => 'users/' . ($user->code ?: ('U' . $user->id)),
+            'user_id' => $request->user()?->id,
+        ]);
+
         return response()->json($user->fresh()->toFrontendArray());
     }
 
@@ -84,7 +105,18 @@ class UserController extends Controller
         if ($user->id === $request->user()?->id) {
             return response()->json(['message' => 'You cannot delete your own active account.'], 422);
         }
+        $name = $user->name;
         $user->delete();
+
+        ActivityFeed::create([
+            'id' => 'EV-' . Str::upper(Str::random(6)),
+            'title' => "User deleted: {$name}",
+            'time_label' => 'Just now',
+            'category' => 'users',
+            'target_path' => 'users',
+            'user_id' => $request->user()?->id,
+        ]);
+
         return response()->json(['deleted' => true, 'id' => $id]);
     }
 

@@ -47,13 +47,27 @@ class SettingsController extends Controller
             'lead_days' => array_key_exists('leadDays', $data) ? (int) $data['leadDays'] : $store->lead_days,
         ]);
 
+        ActivityFeed::create([
+            'id' => 'EV-' . Str::upper(Str::random(6)),
+            'title' => "Store settings updated: {$store->store_name}",
+            'time_label' => 'Just now',
+            'category' => 'settings',
+            'target_path' => 'settings',
+            'user_id' => $request->user()?->id,
+        ]);
+
         return response()->json($store->fresh()->toFrontendArray());
     }
 
-    public function feed(): JsonResponse
+    public function feed(Request $request): JsonResponse
     {
+        $user = $request->user();
+        $query = ActivityFeed::orderByDesc('created_at')->limit(100);
+        if ($user && $user->preset !== 'admin') {
+            $query->where('user_id', $user->id);
+        }
         return response()->json(
-            ActivityFeed::orderByDesc('created_at')->limit(100)->get()->map->toFrontendArray()->values()
+            $query->get()->map->toFrontendArray()->values()
         );
     }
 

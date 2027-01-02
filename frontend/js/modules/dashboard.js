@@ -243,7 +243,7 @@ function dashDrawer(saleId, srvType) {
             ${s.invId
                 ? `<button type="button" class="mpd-btn mpd-btn-out mpdr-inv-btn" data-act="nav" data-p="invoices/${esc(s.invId)}">${fileSvg}<span>Invoice ${esc(s.invId)}</span></button>`
                 : `<button type="button" class="mpd-btn mpd-btn-out mpdr-inv-btn" data-act="dash-drawer-close">Close</button>`}
-            <button type="button" class="mpd-btn mpd-btn-pri mpdr-open-btn" data-act="dash-open-sale" data-id="${esc(s.id)}">Open full sale <span aria-hidden="true">↗</span></button>
+            <button type="button" class="mpd-btn mpd-btn-pri mpdr-open-btn" data-act="dash-open-sale" data-id="${esc(s.id)}">Open full sale${mpArrUpRight}</button>
         </div>
     </aside>`;
     document.body.appendChild(root);
@@ -448,7 +448,7 @@ function overview() {
                         </div>
                         <b class="mpd-mob-scard-name">${esc(name)}</b>
                         <span class="mpd-mob-scard-sub">${esc(u.sale.brand)} · ${esc(loc)}</span>
-                        <button type="button" class="mpd-mob-wa-btn" data-act="wa-remind" data-id="${u.sale.id}" data-type="${u.num}" onclick="event.stopPropagation()">${mpdWaIcon()} Send reminder</button>
+                        <button type="button" class="mpd-mob-wa-btn" data-act="wa-remind" data-id="${u.sale.id}" data-type="${u.num}">${mpdWaIcon()} Send reminder</button>
                     </div>
                     <img class="mpd-mob-illus" src="assets/ac-service.webp" alt="AC service">
                 </div>`;
@@ -527,7 +527,7 @@ function overview() {
         <section class="mpd-card">
             <div class="mpd-card-hd">
                 <h2>Upcoming services</h2>
-                <button class="mpd-link" data-act="dash-kpi" data-target="calendar" data-filter="all">View calendar ↗</button>
+                <button class="mpd-link" data-act="dash-kpi" data-target="calendar" data-filter="all">View calendar${mpArrUpRight}</button>
             </div>
             <div class="mpd-filters" role="tablist" aria-label="Filter upcoming services">
                 ${filterTabs.map(f => {
@@ -573,7 +573,7 @@ function overview() {
                                         ${urg ? `<span class="mpd-urgent ${urg.cls}">${esc(urg.label)}</span>` : ''}
                                     </div>
                                 </td>
-                                <td class="mpd-act-cell" data-label="Action" onclick="event.stopPropagation()">
+                                <td class="mpd-act-cell" data-label="Action">
                                     <button class="mpd-wa-btn" data-act="wa-remind" data-id="${u.sale.id}" data-type="${u.num}">${mpdWaIcon()} Remind</button>
                                 </td>
                             </tr>`;

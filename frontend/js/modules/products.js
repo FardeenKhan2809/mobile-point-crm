@@ -333,7 +333,7 @@ function productsListPage() {
                     </tr>
                 </thead>
                 <tbody>
-                    ${filtered.map(m => {
+                    ${mpPaginate(filtered, 'products', 10).items.map(m => {
                         const target = m.pid ? `products/${m.pid}` : `sales/${m.lastSaleId}`;
                         const capLabel = String(m.capacity || '—').toLowerCase();
                         const starLabel = String(m.star || '—').toLowerCase();
@@ -359,7 +359,8 @@ function productsListPage() {
                     }).join('') || `<tr><td colspan="7" class="empty" style="padding:36px 16px">No sold AC models matching these filters.</td></tr>`}
                 </tbody>
             </table>
-        </div>`;
+        </div>
+        ${mpPager(mpPaginate(filtered, 'products', 10))}`;
     }
 
     return `<div class="pg acp-page acp-list-page">

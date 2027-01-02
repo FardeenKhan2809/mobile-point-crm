@@ -9,7 +9,7 @@ function stgParseBranches(raw) {
 
 function stgRenderBranchRows(branches) {
     const editSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`;
-    const moreSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>`;
+    const trashSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
     if (!branches.length) {
         return `<div class="stg-br-empty">No branches added yet. Click <b>+ Add branch</b> to add one.</div>`;
     }
@@ -22,8 +22,8 @@ function stgRenderBranchRows(branches) {
                 ${i === 0 ? `<span class="stg-br-main">Main branch</span>` : ''}
             </div>
             <div class="stg-br-acts">
-                <button type="button" class="stg-ico-btn" data-act="stg-br-edit" data-idx="${i}" aria-label="Edit ${esc(b)}">${editSvg}</button>
-                <button type="button" class="stg-ico-btn" data-act="stg-br-more" data-idx="${i}" aria-label="More options for ${esc(b)}">${moreSvg}</button>
+                <button type="button" class="stg-ico-btn" data-act="stg-br-edit" data-idx="${i}" aria-label="Edit ${esc(b)}" title="Rename branch">${editSvg}</button>
+                <button type="button" class="stg-ico-btn stg-ico-danger" data-act="stg-br-del" data-idx="${i}" aria-label="Delete ${esc(b)}" title="Delete branch">${trashSvg}</button>
             </div>
         </div>
     `;
@@ -141,7 +141,7 @@ function settings() {
                             <h2>Branch locations</h2>
                             <span class="stg-cnt" id="stg-br-cnt">${branches.length}</span>
                         </div>
-                        <button type="button" class="stg-add-lnk" data-act="stg-br-add">+ Add branch</button>
+                        <button type="button" class="stg-add-lnk" data-act="stg-br-add">${mpPlusIco}Add branch</button>
                     </div>
                     <div class="stg-br-list" id="stg-br-list">
                         ${stgRenderBranchRows(branches)}
@@ -191,6 +191,32 @@ function settings() {
                 </section>
             </div>
         </div>
+
+        <section class="stg-card stg-theme-card">
+            <div class="stg-card-hd">
+                <span class="stg-sec-ico">${gearSvg}</span>
+                <h2>Theme colour</h2>
+            </div>
+            <div class="stg-theme-grid">
+                ${[
+                    ['indigo', 'Indigo'],
+                    ['blue', 'Blue'],
+                    ['emerald', 'Emerald'],
+                    ['teal', 'Teal'],
+                    ['violet', 'Violet'],
+                    ['rose', 'Rose'],
+                    ['amber', 'Amber'],
+                    ['slate', 'Slate']
+                ].map(([id, label]) => {
+                    const active = (localStorage.getItem('mp-accent') || 'indigo') === id;
+                    return `<button type="button" class="stg-swatch${active ? ' on' : ''}" data-act="stg-accent" data-v="${id}">
+                        <span class="stg-swatch-dot ${id}"></span>
+                        <span>${label}</span>
+                    </button>`;
+                }).join('')}
+            </div>
+        </section>
+
         <div class="stg-mob-ft">
             <button type="button" class="mpd-btn mpd-btn-out" data-act="settings-cancel">Cancel</button>
             <button type="button" class="mpd-btn mpd-btn-pri" data-act="settings-save">${checkSvg} Save changes</button>
@@ -240,7 +266,7 @@ function userPermissionsPage(id) {
 
     return `<div class="pg upm-page">
     <div class="upm-mob-bar">
-        <button type="button" class="upm-mob-back" data-act="nav" data-p="users" aria-label="Back to user permissions">${backSvg}</button>
+        <button type="button" class="upm-mob-back" data-act="nav" data-p="users" aria-label="Back to users">${backSvg}</button>
         <h1>Manage access</h1>
     </div>
 
@@ -258,7 +284,7 @@ function userPermissionsPage(id) {
     </div>
 
     <nav class="upm-bc">
-        <button type="button" class="upm-bc-lnk" data-act="nav" data-p="users">User permissions</button>
+        <button type="button" class="upm-bc-lnk" data-act="nav" data-p="users">Users</button>
         <span class="upm-bc-sep">/</span>
         <span>Manage access</span>
     </nav>
@@ -461,53 +487,459 @@ async function handleUserPermSave() {
     go('users');
 }
 
-function userNewM() {
-    const userPlusSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-3.5 3.1-6 7-6s7 2.5 7 6M19 8v6M16 11h6"/></svg>`;
+function usrModIcons() {
+    return {
+        overview: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
+        products: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="9" rx="2"/><path d="M6 10h12M7 18c0-1 1-1.5 1-2.5M12 19c0-1 1-1.5 1-2.5M17 18c0-1 1-1.5 1-2.5"/></svg>`,
+        customers: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+        sales: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 16v-4M12 16V8M18 16v-7"/></svg>`,
+        invoices: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>`,
+        calendar: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`,
+        automations: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg>`,
+        reports: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10Z"/></svg>`,
+        users: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`,
+        settings: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>`
+    };
+}
+
+function userFormPage(id) {
+    const isEdit = !!id;
+    const u = isEdit ? (S.users || []).find(x => x.id === id) : null;
+    if (isEdit && !u) return nf('users', 'User');
+    DIRTY = false;
+
+    const stripPrefix = v => String(v || '').replace(/^\+?91[\s-]*/, '').trim();
+    const activePreset = isEdit && u.preset && PRESETS[u.preset] ? u.preset : '';
+    const isActive = isEdit ? (u.status !== 'Inactive') : true;
+    const perms = isEdit ? (u.permissions || {}) : {};
+    const modIcons = usrModIcons();
+
+    const userSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>`;
     const mailSvg = `<svg class="um-lead-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`;
     const phoneSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
+    const lockSvg = `<svg class="um-lead-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+    const eyeSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
     const shieldSvg = `<svg class="um-lead-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`;
+    const searchSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`;
+    const checkSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
+    const plusSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`;
+    const backSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+    const chevDownSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
+    const shieldCardSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`;
+    const initials = isEdit ? (u.name || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase() : '';
+    const enabledCount = MODULE_DEFS.filter(m => perms[m.id] && perms[m.id].enabled).length;
 
-    modal(`<div class="um-hd">
-        <div class="um-hd-left">
-            <span class="um-hd-ico">${userPlusSvg}</span>
-            <h1>Add staff user</h1>
-        </div>
-        <button type="button" class="um-x" data-act="close" aria-label="Close">×</button>
+    return `<div class="pg uform-page${isEdit ? ' is-edit' : ' is-add'}">
+    <div class="u-mob-bar">
+        <button type="button" class="u-mob-back" data-act="nav" data-p="${isEdit ? 'users/' + esc(u.id) : 'users'}" aria-label="Back">${backSvg}</button>
+        <h1>${isEdit ? 'Edit staff user' : 'Add staff user'}</h1>
     </div>
-    <form id="new-user-form" class="um-form" data-act="save-new-user" novalidate>
-        <label class="nsf-field"><span>Full name <span class="nsf-req">*</span></span>
-            <input name="name" required placeholder="Enter full name">
-        </label>
-        <label class="nsf-field"><span>Email address <span class="nsf-req">*</span></span>
-            <div class="um-ico-input">
-                ${mailSvg}
-                <input name="email" type="email" required placeholder="name@mobilepoint.in">
+
+    <div class="uform-hd">
+        <div>
+            <nav class="uform-bc">
+                <button type="button" data-act="nav" data-p="users">Users</button>
+                <span>/</span>
+            </nav>
+            <h1>${isEdit ? 'Edit staff user' : 'Add staff user'}</h1>
+        </div>
+        <div class="uform-hd-acts">
+            <button type="button" class="mpd-btn mpd-btn-out" data-act="nav" data-p="${isEdit ? 'users/' + esc(u.id) : 'users'}">Cancel</button>
+            <button type="button" class="mpd-btn mpd-btn-pri" data-act="user-form-save">${isEdit ? checkSvg + ' Save changes' : plusSvg + ' Create user'}</button>
+        </div>
+    </div>
+
+    <form id="user-editor-form" novalidate onsubmit="return false">
+        <input type="hidden" name="user_id" value="${isEdit ? esc(u.id) : ''}">
+        <div class="uform-grid">
+            <div class="uform-left-col">
+                <section class="uform-card uform-details-card${isEdit ? ' mob-collapsed' : ''}">
+                    ${isEdit ? `<button type="button" class="uform-mob-user-acc" data-uform-acc="1" aria-expanded="false">
+                        <span class="ud-av">${esc(initials)}</span>
+                        <span class="uform-mob-uinfo">
+                            <b>${esc(u.name)}</b>
+                            <small>${esc(u.email)}</small>
+                        </span>
+                        <span class="uform-mob-acc-chev">${chevDownSvg}</span>
+                    </button>` : ''}
+                    <div class="uform-card-hd uform-details-hd">
+                        <div class="uform-card-t"><span class="u-ico-box">${userSvg}</span><h2>Staff details</h2></div>
+                    </div>
+                    <div class="uform-body uform-details-body">
+                        <label class="nsf-field"><span>Full name <span class="nsf-req">*</span></span>
+                            <input name="name" required placeholder="Enter full name" value="${isEdit ? esc(u.name) : ''}">
+                        </label>
+                        <label class="nsf-field"><span>Email address <span class="nsf-req">*</span></span>
+                            <div class="um-ico-input">
+                                ${mailSvg}
+                                <input name="email" type="email" required placeholder="name@mobilepoint.in" value="${isEdit ? esc(u.email) : ''}">
+                            </div>
+                        </label>
+                        <label class="nsf-field"><span>Phone <span class="ncf-opt">(optional)</span></span>
+                            <div class="ncf-phone-group">
+                                <span class="ncf-phone-pre" style="color:var(--tx)">${phoneSvg}<span style="margin-left:6px">+91</span></span>
+                                <input name="phone" type="tel" placeholder="Enter 10-digit number" value="${isEdit ? esc(stripPrefix(u.phone)) : ''}">
+                            </div>
+                        </label>
+                        <label class="nsf-field"><span>Password ${isEdit ? '<span class="ncf-opt">(optional)</span>' : '<span class="nsf-req">*</span>'}</span>
+                            <div class="uform-pwd-wrap">
+                                ${lockSvg}
+                                <input name="password" id="uform-password" type="password" ${isEdit ? '' : 'required'} autocomplete="new-password" placeholder="${isEdit ? 'Leave blank to keep current' : 'Minimum 6 characters'}">
+                                <button type="button" class="uform-pwd-eye" data-act="uform-pwd-toggle" aria-label="Toggle password visibility">${eyeSvg}</button>
+                            </div>
+                        </label>
+                        <label class="nsf-field uform-role-desk"><span>Role preset <span class="nsf-req">*</span></span>
+                            <div class="um-ico-input">
+                                ${shieldSvg}
+                                <select name="preset" id="uform-role-sel">
+                                    <option value="">Select a role</option>
+                                    ${Object.entries(PRESETS).map(([k, def]) => `<option value="${k}"${activePreset === k ? ' selected' : ''}>${esc(def.label)}</option>`).join('')}
+                                </select>
+                            </div>
+                        </label>
+                        <p class="uform-hint uform-role-desk-hint" id="uform-role-hint">${isEdit ? 'You can adjust individual permissions.' : 'Choose a role to fill in permissions.'}</p>
+                        <div class="uform-status-row">
+                            <span>Active user</span>
+                            <label class="upm-switch" aria-label="Active user">
+                                <input type="checkbox" name="active" ${isActive ? 'checked' : ''}>
+                                <span class="upm-switch-track"></span>
+                            </label>
+                        </div>
+                    </div>
+                </section>
             </div>
-        </label>
-        <label class="nsf-field"><span>Phone <span class="ncf-opt">(optional)</span></span>
-            <div class="ncf-phone-group">
-                <span class="ncf-phone-pre" style="color:var(--tx)">${phoneSvg}<span style="margin-left:6px">+91</span></span>
-                <input name="phone" type="tel" placeholder="Enter 10-digit number">
+
+            <section class="uform-card uform-perm-card">
+                <div class="uform-card-hd">
+                    <div class="uform-card-t"><span class="u-ico-box">${shieldCardSvg}</span><h2>Module permissions</h2><span class="uform-mob-cnt" id="uform-mob-cnt">${enabledCount}</span></div>
+                    <div class="upm-search">
+                        ${searchSvg}
+                        <input type="search" id="uform-mod-search" placeholder="Search modules" autocomplete="off">
+                    </div>
+                </div>
+                <p class="uform-mob-perm-hint">${isEdit ? 'Tap a module to expand permissions.' : 'Choose a role to fill in permissions.'}</p>
+                <div class="upm-tbl-wrap">
+                    <table class="upm-tbl uform-perm-tbl">
+                        <thead>
+                            <tr>
+                                <th>Module</th>
+                                <th class="c">Enabled</th>
+                                <th class="c">View</th>
+                                <th class="c">Edit</th>
+                                <th class="c">Delete</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${MODULE_DEFS.map((m, idx) => {
+                                const mp = perms[m.id] || { enabled: false, view: false, edit: false, delete: false };
+                                const q = `${m.title} ${m.desc} ${m.id}`.toLowerCase();
+                                const startOpen = isEdit && idx < 3;
+                                return `<tr data-uform-mod="${esc(q)}" class="uform-mod-row${startOpen ? ' mob-open' : ''}">
+                                    <td class="upm-td-mod">
+                                        <div class="upm-mod-cell">
+                                            <span class="upm-mod-ico">${modIcons[m.id] || shieldSvg}</span>
+                                            <div class="upm-mod-title">${esc(m.title)}</div>
+                                        </div>
+                                    </td>
+                                    <td class="c upm-td-en">
+                                        <label class="upm-switch" aria-label="Enable ${esc(m.title)}">
+                                            <input type="checkbox" name="mod_${m.id}_enabled" ${mp.enabled ? 'checked' : ''}>
+                                            <span class="upm-switch-track"></span>
+                                        </label>
+                                        <button type="button" class="uform-mod-chev" data-uform-mod-toggle="1" aria-label="Expand ${esc(m.title)}">${chevDownSvg}</button>
+                                    </td>
+                                    <td class="c upm-td-chk uform-td-perm">
+                                        <label class="upm-chk" aria-label="View ${esc(m.title)}">
+                                            <input type="checkbox" name="mod_${m.id}_view" ${mp.view ? 'checked' : ''}>
+                                            <span class="upm-chk-box"></span>
+                                            <span class="uform-mob-chk-lbl">View</span>
+                                        </label>
+                                    </td>
+                                    <td class="c upm-td-chk uform-td-perm${m.hasEdit ? '' : ' is-na'}">${m.hasEdit
+                                        ? `<label class="upm-chk" aria-label="Edit ${esc(m.title)}"><input type="checkbox" name="mod_${m.id}_edit" ${mp.edit ? 'checked' : ''}><span class="upm-chk-box"></span><span class="uform-mob-chk-lbl">Edit</span></label>`
+                                        : ''}</td>
+                                    <td class="c upm-td-chk uform-td-perm${m.hasDelete ? '' : ' is-na'}">${m.hasDelete
+                                        ? `<label class="upm-chk" aria-label="Delete ${esc(m.title)}"><input type="checkbox" name="mod_${m.id}_delete" ${mp.delete ? 'checked' : ''}><span class="upm-chk-box"></span><span class="uform-mob-chk-lbl">Delete</span></label>`
+                                        : ''}</td>
+                                </tr>`;
+                            }).join('')}
+                            <tr id="uform-empty-row" style="display:none">
+                                <td colspan="5" class="empty">No modules matching your search.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+        <div class="u-mob-ft">
+            <button type="button" class="mpd-btn mpd-btn-out" data-act="nav" data-p="${isEdit ? 'users/' + esc(u.id) : 'users'}">Cancel</button>
+            <button type="button" class="mpd-btn mpd-btn-pri" data-act="user-form-save">${isEdit ? checkSvg + ' Save changes' : plusSvg + ' Create user'}</button>
+        </div>
+    </form>
+</div>`;
+}
+
+function userDetailPage(id) {
+    const u = (S.users || []).find(x => x.id === id);
+    if (!u) return nf('users', 'User');
+    const p = u.permissions || {};
+    const initials = (u.name || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+    const roleLabel = (u.preset && PRESETS[u.preset]) ? PRESETS[u.preset].label : 'Custom role';
+    const isActive = u.status !== 'Inactive';
+    const modCount = MODULE_DEFS.filter(m => p[m.id] && p[m.id].enabled).length;
+    const isFull = modCount === MODULE_DEFS.length;
+    const levelText = isFull ? 'Full access' : (modCount === 0 ? 'No access' : 'Partial access');
+    const levelCls = isFull ? '' : (modCount === 0 ? ' none' : ' partial');
+    const modIcons = usrModIcons();
+
+    const editSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`;
+    const userSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>`;
+    const mailSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`;
+    const phoneSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
+    const clockSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+    const shieldSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`;
+    const shieldCheckSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`;
+    const searchSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`;
+    const checkSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
+    const backSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+    const chevRightSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`;
+
+    const grantList = m => {
+        const mp = p[m.id] || { enabled: false, view: false, edit: false, delete: false };
+        if (!mp.enabled) return 'No access';
+        const parts = [];
+        if (mp.view) parts.push('View');
+        if (m.hasEdit && mp.edit) parts.push('Edit');
+        if (m.hasDelete && mp.delete) parts.push('Delete');
+        return parts.length ? parts.join(', ') : 'Enabled';
+    };
+
+    return `<div class="pg ud-page">
+    <div class="u-mob-bar">
+        <button type="button" class="u-mob-back" data-act="nav" data-p="users" aria-label="Back">${backSvg}</button>
+        <h1>User details</h1>
+    </div>
+
+    <div class="ud-top-wrap">
+        <nav class="ud-bc">
+            <button type="button" data-act="nav" data-p="users">Users</button>
+            <span>/</span>
+            <span>User details</span>
+        </nav>
+        <div class="ud-hd">
+            <div class="ud-hd-left">
+                <span class="ud-av">${esc(initials)}</span>
+                <div>
+                    <div class="ud-title-row">
+                        <h1>${esc(u.name)}</h1>
+                        <span class="cul-status ${isActive ? 'on' : 'off'}"><i></i>${isActive ? 'Active' : 'Inactive'}</span>
+                    </div>
+                    <p class="ud-role-sub">${esc(roleLabel)}</p>
+                </div>
             </div>
-        </label>
-        <label class="nsf-field"><span>Role preset <span class="nsf-req">*</span></span>
-            <div class="um-ico-input">
-                ${shieldSvg}
-                <select name="preset" id="um-role-sel">
-                    <option value="">Select a role</option>
-                    ${Object.entries(PRESETS).map(([k, def]) => `<option value="${k}">${esc(def.label)}</option>`).join('')}
-                </select>
-            </div>
-        </label>
-        <p class="um-role-hint" id="um-role-hint">Choose a role to preview module access.</p>
-        <div class="um-ft">
-            <span class="nsf-req-note"><span class="nsf-req">*</span> Required fields</span>
-            <div class="um-ft-acts">
-                <button type="button" class="mpd-btn mpd-btn-out" data-act="close">Cancel</button>
-                <button type="submit" class="mpd-btn mpd-btn-pri">${userPlusSvg} Create user</button>
+            <div style="display:flex;align-items:center;gap:8px">
+                ${(canAccess('users', 'delete') && (!currentUser || currentUser.id !== u.id)) ? `<button type="button" class="mpd-btn mpd-btn-out ud-edit-desk" style="color:#dc2626;border-color:#fecaca" data-act="usr-delete" data-id="${esc(u.id)}">Delete</button>` : ''}
+                ${canAccess('users', 'edit') ? `<button type="button" class="mpd-btn mpd-btn-pri ud-edit-desk" data-act="nav" data-p="users/edit/${esc(u.id)}">${editSvg} Edit user</button>` : ''}
             </div>
         </div>
-    </form>`);
+    </div>
+
+    <div class="ud-grid">
+        <section class="ud-card">
+            <div class="ud-card-hd">
+                <div class="ud-card-t"><span class="u-ico-box">${userSvg}</span><h2>Staff details</h2></div>
+            </div>
+            <div class="ud-left-body">
+                <div class="ud-info-row">
+                    <span class="ud-info-ico">${mailSvg}</span>
+                    <div>
+                        <span class="ud-info-lbl">Email address</span>
+                        <b class="ud-info-val">${esc(u.email || '—')}</b>
+                    </div>
+                </div>
+                <div class="ud-info-row">
+                    <span class="ud-info-ico">${phoneSvg}</span>
+                    <div>
+                        <span class="ud-info-lbl">Phone</span>
+                        <b class="ud-info-val">${esc(u.phone || '—')}</b>
+                    </div>
+                </div>
+                <div class="ud-info-row">
+                    <span class="ud-info-ico">${clockSvg}</span>
+                    <div>
+                        <span class="ud-info-lbl">Last login</span>
+                        <b class="ud-info-val">${esc(u.lastLogin || 'Never')}</b>
+                    </div>
+                </div>
+
+                <div class="ud-div"></div>
+
+                <div class="ud-mob-access-row">
+                    <span class="u-ico-box sm">${shieldSvg}</span>
+                    <span class="ud-mob-access-lbl">Module access</span>
+                    <b>${modCount} of ${MODULE_DEFS.length}</b>
+                    <span class="ud-level-pill${levelCls}">${esc(levelText)}</span>
+                </div>
+
+                <div class="ud-desk-sum">
+                    <div class="ud-sum-title">${shieldSvg}<h3>Access summary</h3></div>
+                    <div class="ud-sum-rows">
+                        <div class="ud-sum-row">
+                            <span>Role preset</span>
+                            <b>${esc(roleLabel)}</b>
+                        </div>
+                        <div class="ud-sum-row">
+                            <span>Module access</span>
+                            <b>${modCount} of ${MODULE_DEFS.length}</b>
+                        </div>
+                        <div class="ud-sum-row">
+                            <span>Access level</span>
+                            <span class="ud-level-pill${levelCls}">${esc(levelText)}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="ud-card ud-perm-card" id="ud-perm-card">
+            <div class="ud-card-hd">
+                <div class="ud-card-t"><span class="u-ico-box">${shieldCheckSvg}</span><h2>Module permissions</h2></div>
+                <div class="upm-search">
+                    ${searchSvg}
+                    <input type="search" id="ud-mod-search" placeholder="Search modules" autocomplete="off">
+                </div>
+            </div>
+            <div class="upm-tbl-wrap">
+                <table class="ud-perm-tbl">
+                    <thead>
+                        <tr>
+                            <th>Module</th>
+                            <th class="c">View</th>
+                            <th class="c">Edit</th>
+                            <th class="c">Delete</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${MODULE_DEFS.map((m, idx) => {
+                            const mp = p[m.id] || { enabled: false, view: false, edit: false, delete: false };
+                            const q = `${m.title} ${m.desc} ${m.id}`.toLowerCase();
+                            return `<tr data-ud-mod="${esc(q)}"${idx >= 5 ? ' class="ud-mob-extra"' : ''}>
+                                <td>
+                                    <div class="upm-mod-cell">
+                                        <span class="upm-mod-ico">${modIcons[m.id] || shieldSvg}</span>
+                                        <div>
+                                            <div class="upm-mod-title">${esc(m.title)}</div>
+                                            <div class="ud-mob-grants">${esc(grantList(m))}</div>
+                                        </div>
+                                    </div>
+                                    ${mp.enabled ? `<span class="ud-mob-chk">${checkSvg}</span>` : ''}
+                                </td>
+                                <td class="c">${mp.enabled && mp.view ? `<span class="ud-check">${checkSvg}</span>` : ''}</td>
+                                <td class="c">${mp.enabled && m.hasEdit && mp.edit ? `<span class="ud-check">${checkSvg}</span>` : ''}</td>
+                                <td class="c">${mp.enabled && m.hasDelete && mp.delete ? `<span class="ud-check">${checkSvg}</span>` : ''}</td>
+                            </tr>`;
+                        }).join('')}
+                        <tr id="ud-empty-row" style="display:none">
+                            <td colspan="4" class="empty">No modules matching your search.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            ${MODULE_DEFS.length > 5 ? `<button type="button" class="ud-mob-more-btn" data-ud-expand="1"><span>View all ${MODULE_DEFS.length} modules</span>${chevRightSvg}</button>` : ''}
+            <div class="ud-legend">
+                <span class="ud-legend-item">${checkSvg}<span>Granted</span></span>
+                <span>Blank cells indicate unavailable actions</span>
+            </div>
+        </section>
+    </div>
+
+    ${(canAccess('users', 'edit') || (canAccess('users', 'delete') && (!currentUser || currentUser.id !== u.id))) ? `<div class="u-mob-ft">
+        ${(canAccess('users', 'delete') && (!currentUser || currentUser.id !== u.id)) ? `<button type="button" class="mpd-btn mpd-btn-out" style="color:#dc2626;border-color:#fecaca" data-act="usr-delete" data-id="${esc(u.id)}">Delete</button>` : ''}
+        ${canAccess('users', 'edit') ? `<button type="button" class="mpd-btn mpd-btn-pri u-mob-ft-full" data-act="nav" data-p="users/edit/${esc(u.id)}">${editSvg} Edit user</button>` : ''}
+    </div>` : ''}
+</div>`;
+}
+
+async function handleUserFormSave() {
+    const f = $('#user-editor-form');
+    if (!f) return;
+    const fd = new FormData(f);
+    const uid = (fd.get('user_id') || '').trim();
+    const isEdit = !!uid;
+    const name = (fd.get('name') || '').trim();
+    const email = (fd.get('email') || '').trim();
+    const rawPhone = (fd.get('phone') || '').trim();
+    const digits = rawPhone.replace(/\D/g, '');
+    const phone = !rawPhone ? '' : rawPhone.startsWith('+') ? rawPhone : (digits.length === 10 ? '+91 ' + digits.slice(0, 5) + ' ' + digits.slice(5) : '+91 ' + rawPhone);
+    const password = (fd.get('password') || '').trim();
+    const preset = (fd.get('preset') || '').trim();
+    const status = fd.get('active') !== null ? 'Active' : 'Inactive';
+
+    if (!name || !email) return toast('Name and email are required', 'er');
+    if (!isEdit && !password) return toast('Password is required for a new user', 'er');
+    if (password && password.length < 6) return toast('Password must be at least 6 characters', 'er');
+    if (!preset || !PRESETS[preset]) return toast('Please select a role preset', 'er');
+
+    const permissions = {};
+    MODULE_DEFS.forEach(m => {
+        permissions[m.id] = {
+            enabled: fd.get(`mod_${m.id}_enabled`) !== null,
+            view: fd.get(`mod_${m.id}_view`) !== null,
+            edit: m.hasEdit && fd.get(`mod_${m.id}_edit`) !== null,
+            delete: m.hasDelete && fd.get(`mod_${m.id}_delete`) !== null
+        };
+    });
+
+    const payload = { name, email, phone, preset, status, permissions };
+    if (password) payload.password = password;
+
+    const saveBtn = document.querySelector('[data-act="user-form-save"]');
+    if (window.API && window.API.isReady) {
+        if (typeof setBtnLoading === 'function') setBtnLoading(saveBtn, true, isEdit ? 'Saving...' : 'Creating...');
+        try {
+            if (isEdit) {
+                const updated = await window.API.users.update(uid, payload);
+                const idx = S.users.findIndex(x => x.id === uid);
+                if (idx >= 0) S.users[idx] = updated;
+                if (currentUser && currentUser.id === uid) currentUser = updated;
+                toast('User updated', 'ok');
+                go('users/' + updated.id);
+            } else {
+                const created = await window.API.users.create(payload);
+                S.users.push(created);
+                toast('Staff user created', 'ok');
+                go('users/' + created.id);
+            }
+        } catch (err) {
+            toast(err.message || 'Failed to save user', 'er');
+        } finally {
+            if (typeof setBtnLoading === 'function') setBtnLoading(saveBtn, false);
+        }
+        return;
+    }
+
+    if (isEdit) {
+        const u = S.users.find(x => x.id === uid);
+        if (u) {
+            Object.assign(u, { name, email, phone, preset, status, permissions });
+            save();
+            toast('User updated', 'ok');
+            go('users/' + u.id);
+        }
+    } else {
+        const newU = {
+            id: 'U' + (S.users.length + 1),
+            name, email, phone, status, lastLogin: 'Never', preset, permissions
+        };
+        S.users.push(newU);
+        save();
+        toast('Staff user created', 'ok');
+        go('users/' + newU.id);
+    }
+}
+
+function userNewM() {
+    return go('users/new');
 }
 
 let USR_TAB = 'all';
@@ -531,9 +963,15 @@ function usrOpenMenu(btn, uid) {
     menu.id = 'sm-row-menu';
     menu.className = 'sm-menu';
     menu.dataset.id = 'usr-' + uid;
+    const eyeSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    const canEditUsers = canAccess('users', 'edit');
+    const canDelUsers = canAccess('users', 'delete') && (!currentUser || currentUser.id !== u.id);
+    const trashSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
     menu.innerHTML = `
-        <button type="button" data-act="nav" data-p="users/${esc(u.id)}">${editSvg} Edit permissions</button>
-        <button type="button" data-act="usr-toggle-status" data-id="${esc(u.id)}">${shieldSvg} ${isActive ? 'Deactivate user' : 'Activate user'}</button>
+        <button type="button" data-act="nav" data-p="users/${esc(u.id)}">${eyeSvg} View details</button>
+        ${canEditUsers ? `<button type="button" data-act="nav" data-p="users/edit/${esc(u.id)}">${editSvg} Edit user</button>
+        <button type="button" data-act="usr-toggle-status" data-id="${esc(u.id)}">${shieldSvg} ${isActive ? 'Deactivate user' : 'Activate user'}</button>` : ''}
+        ${canDelUsers ? `<div class="sm-menu-div"></div><button type="button" class="danger" data-act="usr-delete" data-id="${esc(u.id)}">${trashSvg} Delete user</button>` : ''}
     `;
     document.body.appendChild(menu);
     const r = btn.getBoundingClientRect();
@@ -593,10 +1031,10 @@ function usersListPage() {
     <div class="usr-mob-bar">
         <button type="button" class="usr-mob-back" data-act="nav" data-p="overview" aria-label="Back">${backSvg}</button>
         <div class="usr-mob-hd-txt">
-            <h1>User permissions</h1>
+            <h1>Users</h1>
             <p>${allUsers.length} staff &middot; ${fullCount} full access &middot; ${partialCount} partial</p>
         </div>
-        <button type="button" class="usr-mob-add" data-act="user-new">+ Add user</button>
+        ${canAccess('users', 'edit') ? `<button type="button" class="usr-mob-add" data-act="user-new">${mpPlusIco}Add user</button>` : ''}
     </div>
 
     <div class="usr-mob-search-row">
@@ -626,7 +1064,7 @@ function usersListPage() {
                 <div class="usr-mob-cbody">
                     <div class="usr-mob-ctop">
                         <b class="usr-mob-cname">${esc(u.name)}</b>
-                        <div class="usr-mob-cright" onclick="event.stopPropagation()">
+                        <div class="usr-mob-cright">
                             <span class="usr-mob-status ${isActive ? 'act' : 'inact'}">${esc(u.status || 'Active')}</span>
                             <button type="button" class="usr-mob-more" data-act="usr-more" data-id="${esc(u.id)}" aria-label="More actions">${moreSvg}</button>
                         </div>
@@ -646,11 +1084,11 @@ function usersListPage() {
         <div class="ntp-hd-left">
             <span class="ntp-hd-ico">${userShieldSvg}</span>
             <div>
-                <h1>User permissions</h1>
+                <h1>Users</h1>
                 <p>${allUsers.length} staff ${allUsers.length === 1 ? 'member' : 'members'} &bull; ${fullCount} full access &bull; ${partialCount} partial access</p>
             </div>
         </div>
-        <button type="button" class="mpd-btn mpd-btn-pri" data-act="user-new">${userPlusSvg} Add user</button>
+        ${canAccess('users', 'edit') ? `<button type="button" class="mpd-btn mpd-btn-pri" data-act="user-new">${userPlusSvg} Add user</button>` : ''}
     </div>
 
     <div class="acp-card">
@@ -688,7 +1126,7 @@ function usersListPage() {
                     </tr>
                 </thead>
                 <tbody>
-                    ${rows.map((u, idx) => `<tr data-act="nav" data-p="users/${esc(u.id)}">
+                    ${mpPaginate(rows, 'users', 10).items.map((u, idx) => `<tr data-act="nav" data-p="users/${esc(u.id)}">
                         <td data-label="Staff member">
                             <div class="cul-name-cell">
                                 <span class="cul-av ${avClasses[idx % avClasses.length]}">${esc(ini(u.name))}</span>
@@ -702,9 +1140,9 @@ function usersListPage() {
                         <td data-label="Module access">${userPermSummary(u)}</td>
                         <td data-label="Last login" style="color:var(--mu);white-space:nowrap">${esc(u.lastLogin || 'Never')}</td>
                         <td data-label="Status">${B(u.status)}</td>
-                        <td data-label="Actions" style="text-align:right" onclick="event.stopPropagation()">
+                        <td data-label="Actions" style="text-align:right">
                             <span style="display:inline-flex;align-items:center;gap:4px">
-                                <button type="button" class="pd-act-link" style="display:inline-flex;align-items:center;gap:5px" data-act="nav" data-p="users/${esc(u.id)}">${editSvg} Edit</button>
+                                ${canAccess('users', 'edit') ? `<button type="button" class="pd-act-link" style="display:inline-flex;align-items:center;gap:5px" data-act="nav" data-p="users/edit/${esc(u.id)}">${editSvg} Edit</button>` : ''}
                                 <button type="button" class="sm-more-btn" data-act="usr-more" data-id="${esc(u.id)}" aria-label="More actions">${moreSvg}</button>
                             </span>
                         </td>
@@ -712,6 +1150,7 @@ function usersListPage() {
                 </tbody>
             </table>
         </div>
+        ${mpPager(mpPaginate(rows, 'users', 10))}
     </div>
 </div>`;
 }
@@ -740,6 +1179,31 @@ if (!window._usrMobBound) {
             if (tr) tr.classList.toggle('upm-mob-collapsed');
             return;
         }
+        const uAcc = e.target.closest('[data-uform-acc]');
+        if (uAcc) {
+            const card = uAcc.closest('.uform-details-card');
+            if (card) {
+                const collapsed = card.classList.toggle('mob-collapsed');
+                uAcc.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            }
+            return;
+        }
+        const uModTgl = e.target.closest('[data-uform-mod-toggle]');
+        if (uModTgl) {
+            const tr = uModTgl.closest('tr');
+            if (tr) tr.classList.toggle('mob-open');
+            return;
+        }
+        const udExp = e.target.closest('[data-ud-expand]');
+        if (udExp) {
+            const card = document.getElementById('ud-perm-card');
+            if (card) {
+                const isExp = card.classList.toggle('mob-expanded');
+                const sp = udExp.querySelector('span');
+                if (sp) sp.textContent = isExp ? 'Show fewer modules' : `View all ${MODULE_DEFS.length} modules`;
+            }
+            return;
+        }
         const fBtn = e.target.closest('[data-usr-filter-open]');
         if (fBtn) {
             e.stopPropagation();
@@ -757,8 +1221,9 @@ if (!window._usrMobBound) {
             pop.innerHTML = opts.map(o => `<button type="button" data-usr-access-pick="${o.v}" class="${USR_ACCESS === o.v ? 'on' : ''}">${esc(o.label)}</button>`).join('');
             document.body.appendChild(pop);
             const r = fBtn.getBoundingClientRect();
-            const pw = 190;
-            pop.style.left = Math.max(12, Math.min(r.right - pw, innerWidth - pw - 12)) + 'px';
+            const pw = 196;
+            pop.style.width = pw + 'px';
+            pop.style.left = Math.max(12, Math.min(r.right - pw, document.documentElement.clientWidth - pw - 12)) + 'px';
             pop.style.top = (r.bottom + 8) + 'px';
             return;
         }
@@ -772,6 +1237,15 @@ if (!window._usrMobBound) {
         }
         const pop = document.getElementById('usr-mob-filter-pop');
         if (pop && !e.target.closest('#usr-mob-filter-pop')) pop.remove();
+    });
+    document.addEventListener('change', e => {
+        if (e.target && e.target.closest('#user-editor-form') && /^mod_.*_enabled$/.test(e.target.name || '')) {
+            const cntEl = document.getElementById('uform-mob-cnt');
+            if (cntEl) {
+                const cnt = document.querySelectorAll('#user-editor-form input[name^="mod_"][name$="_enabled"]:checked').length;
+                cntEl.textContent = String(cnt);
+            }
+        }
     });
     document.addEventListener('input', e => {
         if (e.target && e.target.id === 'usr-mob-search-input') {

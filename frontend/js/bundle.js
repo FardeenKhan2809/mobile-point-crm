@@ -1,7 +1,7 @@
 "use strict";
 
 function mpLogo(s = 32) {
-    return `<img src="assets/main-logo.png" alt="Mobile Point" width="${s}" height="${s}" style="width:${s}px;height:${s}px;flex:none;border-radius:10px;object-fit:cover;display:block">`;
+    return `<img src="assets/store.webp" alt="Mobile Point" width="${s}" height="${s}" style="width:${s}px;height:${s}px;flex:none;border-radius:10px;object-fit:cover;display:block">`;
 }
 
 const IC = {
@@ -64,14 +64,184 @@ const BK = {
     'Due soon': 'wa', '1st Service Due': 'wa', '2nd Service Due': 'wa', Pending: 'wa', 'Pending Install': 'wa',
     Overdue: 'er', Failed: 'er', Inactive: 'er', Cancelled: 'er'
 };
+const mpArrUpRight = `<svg class="mp-ico-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>`;
+const mpPlusIco = `<svg class="mp-ico-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
+
+const MP_PAGES = {};
+const MP_PAGE_SIZE = 10;
+
+function mpPaginate(rows, key, size = MP_PAGE_SIZE) {
+    const arr = Array.isArray(rows) ? rows : [];
+    const total = arr.length;
+    const totalPages = Math.max(1, Math.ceil(total / size));
+    let page = MP_PAGES[key] || 1;
+    if (page > totalPages) page = totalPages;
+    if (page < 1) page = 1;
+    MP_PAGES[key] = page;
+    const start = (page - 1) * size;
+    return {
+        items: arr.slice(start, start + size),
+        page,
+        totalPages,
+        total,
+        start: total ? start + 1 : 0,
+        end: Math.min(start + size, total),
+        key
+    };
+}
+
+function mpPager(meta) {
+    if (!meta || meta.total <= 0 || meta.totalPages <= 1) return '';
+    return `<div class="mp-pager">
+        <span class="mp-pager-info">Showing ${meta.start}–${meta.end} of ${meta.total}</span>
+        <div class="mp-pager-btns">
+            <button type="button" class="mp-pg-btn" data-act="mp-page" data-pk="${esc(meta.key)}" data-pv="${meta.page - 1}"${meta.page <= 1 ? ' disabled' : ''}>Prev</button>
+            <span class="mp-pg-cur">Page ${meta.page} of ${meta.totalPages}</span>
+            <button type="button" class="mp-pg-btn" data-act="mp-page" data-pk="${esc(meta.key)}" data-pv="${meta.page + 1}"${meta.page >= meta.totalPages ? ' disabled' : ''}>Next</button>
+        </div>
+    </div>`;
+}
+
 const B = s => `<span class="b ${BK[s] || ''}">${esc(s)}</span>`;
 
 function toast(m, t) {
+    const host = $('#ts');
+    if (!host) return;
+    const msg = String(m ?? '');
+    const lower = msg.toLowerCase();
+    let kind = '';
+    if (t === 'ok' || t === 'success') kind = 'ok';
+    else if (t === 'er' || t === 'err' || t === 'error') kind = 'er';
+    else if (t === 'wa' || t === 'warn' || t === 'warning') kind = 'wa';
+    else if (t === 'info') kind = 'info';
+    else if (/(failed|error|unable|please |required|invalid|missing|already exists|not found|denied|forbidden)/.test(lower)) kind = 'er';
+    else if (/(paused|discarded|warning|pending|unsaved)/.test(lower)) kind = 'wa';
+    else if (/(created|updated|saved|recorded|added|sent|delivered|exported|synced|verified|welcome|completed|success|activated|deleted|removed|copied|set as main)/.test(lower)) kind = 'ok';
+    else kind = 'info';
+
+    const icons = {
+        ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+        er: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>',
+        wa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4M12 17h.01"/></svg>',
+        info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>',
+    };
+    const titles = { ok: 'Success', er: 'Error', wa: 'Heads up', info: 'Notice' };
+    const dur = (kind === 'er' || kind === 'wa') ? 4800 : 3600;
+
+    while (host.children.length >= 4) host.firstElementChild.remove();
+
     const e = document.createElement('div');
-    e.className = 't ' + (t || '');
-    e.textContent = m;
-    $('#ts').append(e);
-    setTimeout(() => e.remove(), 3200);
+    e.className = `t ${kind}`;
+    e.setAttribute('role', kind === 'er' ? 'alert' : 'status');
+    e.style.setProperty('--t-dur', dur + 'ms');
+    e.innerHTML = `<span class="t-ico" aria-hidden="true">${icons[kind]}</span>` +
+        `<div class="t-msg">${esc(msg)}</div>` +
+        `<button type="button" class="t-close" aria-label="Dismiss"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>`;
+
+    const dismiss = () => {
+        if (e.classList.contains('out')) return;
+        e.classList.add('out');
+        setTimeout(() => e.remove(), 220);
+    };
+    const closeBtn = e.querySelector('.t-close');
+    if (closeBtn) closeBtn.addEventListener('click', dismiss);
+
+    let timer = setTimeout(dismiss, dur);
+    e.addEventListener('mouseenter', () => { clearTimeout(timer); e.classList.add('paused'); });
+    e.addEventListener('mouseleave', () => { e.classList.remove('paused'); timer = setTimeout(dismiss, 1600); });
+
+    host.append(e);
+}
+
+function setBtnLoading(btn, loading, label) {
+    if (!btn) return;
+    if (loading) {
+        if (!btn.dataset.mpOrigHtml) btn.dataset.mpOrigHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.classList.add('is-loading');
+        btn.setAttribute('aria-busy', 'true');
+        btn.innerHTML = `<span class="mp-spin" aria-hidden="true"></span><span>${esc(label || 'Saving...')}</span>`;
+    } else {
+        if (btn.dataset.mpOrigHtml !== undefined) {
+            btn.innerHTML = btn.dataset.mpOrigHtml;
+            delete btn.dataset.mpOrigHtml;
+        }
+        btn.disabled = false;
+        btn.classList.remove('is-loading');
+        btn.removeAttribute('aria-busy');
+    }
+}
+
+function skeletonRows(count = 6, cols = 5) {
+    const widths = ['62%', '44%', '52%', '36%', '28%', '48%'];
+    return Array.from({ length: count }, (_, r) => `
+        <div class="sk-tr" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">
+            ${Array.from({ length: cols }, (__, c) => `<div class="mp-skel sk-line" style="width:${widths[(r + c) % widths.length]}"></div>`).join('')}
+        </div>`).join('');
+}
+
+function skeletonPage(route) {
+    const p = String(route || 'overview').split('/')[0];
+    const head = `<div class="ph"><div><div class="mp-skel sk-title"></div><div class="mp-skel sk-sub"></div></div><div class="mp-skel sk-btn"></div></div>`;
+
+    if (p === 'overview') {
+        return `<div class="pg sk-pg" aria-busy="true" aria-label="Loading dashboard">
+            ${head}
+            <div class="sk-kpis">
+                ${Array.from({ length: 4 }, () => `<div class="panel sk-kpi"><div class="mp-skel sk-line" style="width:42%"></div><div class="mp-skel sk-val"></div><div class="mp-skel sk-line" style="width:58%"></div></div>`).join('')}
+            </div>
+            <div class="sk-grid2">
+                <div class="panel pad"><div class="mp-skel sk-line" style="width:34%;margin-bottom:16px"></div><div class="mp-skel sk-chart"></div></div>
+                <div class="panel pad"><div class="mp-skel sk-line" style="width:38%;margin-bottom:16px"></div><div class="mp-skel sk-chart"></div></div>
+            </div>
+            <div class="panel sk-table">
+                <div class="mp-skel sk-line" style="width:28%;margin:16px 18px 8px"></div>
+                ${skeletonRows(4, 4)}
+            </div>
+        </div>`;
+    }
+
+    if (p === 'calendar') {
+        return `<div class="pg sk-pg" aria-busy="true" aria-label="Loading calendar">
+            ${head}
+            <div class="panel pad">
+                <div class="sk-bar"><div class="mp-skel sk-pill"></div><div class="mp-skel sk-pill"></div><div class="mp-skel sk-pill"></div></div>
+                <div class="sk-cal">
+                    ${Array.from({ length: 28 }, () => `<div class="mp-skel sk-cell"></div>`).join('')}
+                </div>
+            </div>
+        </div>`;
+    }
+
+    if (p === 'reports') {
+        return `<div class="pg sk-pg" aria-busy="true" aria-label="Loading reports">
+            ${head}
+            <div class="sk-bar"><div class="mp-skel sk-pill"></div><div class="mp-skel sk-pill"></div></div>
+            <div class="sk-grid2">
+                ${Array.from({ length: 4 }, () => `<div class="panel pad"><div class="mp-skel sk-line" style="width:40%;margin-bottom:16px"></div><div class="mp-skel sk-chart"></div></div>`).join('')}
+            </div>
+        </div>`;
+    }
+
+    if (p === 'settings') {
+        return `<div class="pg sk-pg" aria-busy="true" aria-label="Loading settings">
+            ${head}
+            <div class="panel pad sk-form">
+                ${Array.from({ length: 5 }, () => `<div class="sk-field"><div class="mp-skel sk-line" style="width:22%"></div><div class="mp-skel sk-input"></div></div>`).join('')}
+            </div>
+        </div>`;
+    }
+
+    return `<div class="pg sk-pg" aria-busy="true" aria-label="Loading page">
+        ${head}
+        <div class="sk-bar"><div class="mp-skel sk-search"></div><div class="mp-skel sk-pill"></div><div class="mp-skel sk-pill"></div></div>
+        <div class="panel sk-table">
+            <div class="sk-thead" style="grid-template-columns:repeat(5,minmax(0,1fr))">
+                ${Array.from({ length: 5 }, () => `<div class="mp-skel sk-line" style="width:50%"></div>`).join('')}
+            </div>
+            ${skeletonRows(6, 5)}
+        </div>
+    </div>`;
 }
 
 function modal(h) {
@@ -176,7 +346,7 @@ const MODULE_DEFS = [
     { id: 'calendar', title: 'Service Calendar', desc: '1st and 2nd AC service milestones (upcoming, past, and present all)', icon: 'cal', hasManage: true },
     { id: 'automations', title: 'WhatsApp Automations', desc: 'Welcome messages, purchase greetings, service reminders, broadcasts', icon: 'zap', hasManage: true },
     { id: 'reports', title: 'Reports', desc: 'Sales volumes, brand breakdown, and service compliance analytics', icon: 'chart', hasExport: true },
-    { id: 'users', title: 'User Permissions', desc: 'Staff user accounts, role presets, and module-level access control', icon: 'team', hasManage: true },
+    { id: 'users', title: 'Users', desc: 'Staff user accounts, role presets, and module-level access control', icon: 'team', hasManage: true },
     { id: 'settings', title: 'Settings', desc: 'Shop details, branch branches, reminder intervals, and configuration', icon: 'gear', hasManage: true }
 ];
 
@@ -707,6 +877,28 @@ const AUTH_KEY = 'mp_auth_user';
 let currentUser = null;
 try { localStorage.removeItem(AUTH_KEY); } catch (e) { }
 
+function canAccess(mod, action = 'view') {
+    if (typeof currentUser === 'undefined' || !currentUser) return false;
+    if (currentUser.status && currentUser.status !== 'Active') return false;
+    if (currentUser.preset === 'admin') return true;
+    const p = currentUser.permissions && currentUser.permissions[mod];
+    if (!p || !p.enabled) return false;
+    if (action === 'enabled') return true;
+    return !!p[action];
+}
+
+function canViewRoute(route) {
+    const key = String(route || 'overview').split('/')[0];
+    if (key === 'notifications' || key === 'activity') return canAccess('overview', 'view');
+    const mod = MODULE_DEFS.some(m => m.id === key) ? key : 'overview';
+    return canAccess(mod, 'view');
+}
+
+function firstAllowedRoute() {
+    const hit = NAV.find(n => canViewRoute(n[0]));
+    return hit ? hit[0] : 'overview';
+}
+
 const save = () => { };
 const SS = () => S.set;
 const cust = id => S.customers.find(c => c.id === id) || { name: 'Unknown Customer', phone: '', altPhone: '', address: '', landmark: '', locality: '', pincode: '' };
@@ -724,7 +916,7 @@ const NAV = [
     ['calendar', 'Service Calendar', 'cal', 'Services & Care'],
     ['automations', 'Engagements', 'zap', 'Services & Care'],
     ['reports', 'Reports', 'chart', 'Admin'],
-    ['users', 'User Permissions', 'team', 'Admin'],
+    ['users', 'Users', 'team', 'Admin'],
     ['settings', 'Settings', 'gear', 'Admin']
 ];
 
@@ -735,7 +927,7 @@ let SALE_PENDING_FILES = [];
 
 const P = {
     users: {
-        t: 'User Permissions',
+        t: 'Users',
         s: 'Manage staff user accounts, operational roles, and module privileges.',
         add: ['Add user', 'user-new'],
         chips: ['All', 'Full Access', 'Partial Access', 'Active', 'Inactive'],
@@ -905,6 +1097,8 @@ P.users.open = id => go('users/' + id);
 
     const API = {
         get isReady() { return apiReady; },
+        get isBooting() { return booting; },
+        isRouteLoading,
         getCsrf: () => request('/csrf-token'),
         login: (email, password, remember = true) =>
             request('/auth/login', { method: 'POST', body: { email, password, remember } }),
@@ -1008,8 +1202,120 @@ P.users.open = id => go('users/' + id);
         showOfflineView,
         hideLoginView,
         hydrateState,
+        loadModule,
+        ensureRouteData,
+        dashboard: {
+            summary: () => request('/dashboard/summary'),
+        },
         boot,
     };
+
+    const loadedModules = new Set();
+    const inFlightModules = new Map();
+    let booting = true;
+
+    function isRouteLoading(page) {
+        if (booting) return true;
+        const key = String(page || 'overview').split('/')[0];
+        const mods = ROUTE_MODULES[key] || [];
+        return mods.some(m => canViewModule(m) && !loadedModules.has(m));
+    }
+
+    function canViewModule(mod) {
+        if (typeof currentUser === 'undefined' || !currentUser) return false;
+        if (currentUser.status && currentUser.status !== 'Active') return false;
+        if (currentUser.preset === 'admin') return true;
+        const p = currentUser.permissions && currentUser.permissions[mod];
+        return !!(p && p.enabled && p.view);
+    }
+
+    function ensureStateArrays() {
+        if (typeof S === 'undefined') return;
+        const arrKeys = ['customers', 'products', 'sales', 'invoices', 'automations', 'templates', 'campaigns', 'msgs', 'feed', 'read', 'users'];
+        arrKeys.forEach(k => { if (!Array.isArray(S[k])) S[k] = []; });
+        if (!S.whatsapp || typeof S.whatsapp !== 'object') S.whatsapp = {};
+    }
+
+    function loadModule(mod, force = false) {
+        if (!apiReady || !canViewModule(mod)) return Promise.resolve(false);
+        if (!force && loadedModules.has(mod)) return Promise.resolve(true);
+        if (!force && inFlightModules.has(mod)) return inFlightModules.get(mod);
+
+        let task;
+        switch (mod) {
+            case 'customers':
+                task = API.customers.list().then(rows => { if (typeof S !== 'undefined') S.customers = Array.isArray(rows) ? rows : (rows?.data || []); });
+                break;
+            case 'products':
+                task = API.products.list().then(rows => { if (typeof S !== 'undefined') S.products = Array.isArray(rows) ? rows : (rows?.data || []); });
+                break;
+            case 'sales':
+                task = API.sales.list().then(rows => { if (typeof S !== 'undefined') S.sales = Array.isArray(rows) ? rows : (rows?.data || []); });
+                break;
+            case 'invoices':
+                task = API.invoices.list().then(rows => { if (typeof S !== 'undefined') S.invoices = Array.isArray(rows) ? rows : (rows?.data || []); });
+                break;
+            case 'users':
+                task = API.users.list().then(rows => { if (typeof S !== 'undefined') S.users = Array.isArray(rows) ? rows : (rows?.data || []); });
+                break;
+            case 'automations':
+                task = Promise.allSettled([
+                    API.whatsapp.settings(),
+                    API.whatsapp.automations(),
+                    API.whatsapp.templates(),
+                    API.whatsapp.campaigns(),
+                    API.whatsapp.messages(),
+                ]).then(([waSet, autos, tpls, camps, msgs]) => {
+                    if (typeof S === 'undefined') return;
+                    if (waSet.status === 'fulfilled' && waSet.value) S.whatsapp = waSet.value;
+                    if (autos.status === 'fulfilled' && Array.isArray(autos.value)) S.automations = autos.value;
+                    if (tpls.status === 'fulfilled' && Array.isArray(tpls.value)) S.templates = tpls.value;
+                    if (camps.status === 'fulfilled' && Array.isArray(camps.value)) S.campaigns = camps.value;
+                    if (msgs.status === 'fulfilled' && Array.isArray(msgs.value)) S.msgs = msgs.value;
+                });
+                break;
+            default:
+                return Promise.resolve(false);
+        }
+
+        const p = task
+            .then(() => {
+                loadedModules.add(mod);
+                return true;
+            })
+            .catch(() => false)
+            .finally(() => {
+                inFlightModules.delete(mod);
+            });
+
+        inFlightModules.set(mod, p);
+        return p;
+    }
+
+    const ROUTE_MODULES = {
+        overview: ['sales', 'customers', 'products', 'invoices'],
+        calendar: ['sales', 'customers'],
+        reports: ['sales', 'customers', 'products'],
+        customers: ['customers', 'sales'],
+        products: ['products', 'sales'],
+        sales: ['sales', 'customers', 'products', 'invoices'],
+        invoices: ['invoices', 'sales', 'customers'],
+        automations: ['automations', 'customers', 'sales'],
+        users: ['users'],
+        notifications: ['sales', 'customers'],
+    };
+
+    function ensureRouteData(page, rerenderOnUpdate = true) {
+        const key = String(page || 'overview').split('/')[0];
+        const mods = ROUTE_MODULES[key] || [];
+        const pending = mods.filter(m => canViewModule(m) && !loadedModules.has(m));
+        if (!pending.length) return Promise.resolve(false);
+
+        return Promise.allSettled(pending.map(m => loadModule(m))).then(() => {
+            if (rerenderOnUpdate && typeof render === 'function') render(true);
+            return true;
+        });
+    }
 
     function applyState(payload) {
         if (!payload) return;
@@ -1020,6 +1326,7 @@ P.users.open = id => go('users/' + id);
         if (payload.state && typeof S !== 'undefined') {
             Object.assign(S, payload.state);
         }
+        ensureStateArrays();
         if (payload.state && payload.state.set && payload.state.set.theme) {
             document.documentElement.setAttribute('data-theme', payload.state.set.theme);
         }
@@ -1039,7 +1346,7 @@ P.users.open = id => go('users/' + id);
         lv.innerHTML = `
             <div style="width:100%;max-width:400px;background:var(--card,#fff);border:1px solid var(--bd,#e5e7eb);border-radius:16px;padding:28px;box-shadow:0 20px 45px rgba(15,23,42,.08)">
                 <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
-                    <img src="assets/main-logo.png" alt="Mobile Point" width="40" height="40" style="border-radius:10px">
+                    <img src="assets/store.webp" alt="Mobile Point" width="40" height="40" style="border-radius:10px">
                     <div>
                         <div style="font-size:18px;font-weight:700;color:var(--tx,#0f172a)">Mobile Point AC Care</div>
                         <div style="font-size:12px;color:var(--mu,#64748b)">Sign in to manage sales &amp; services</div>
@@ -1049,23 +1356,18 @@ P.users.open = id => go('users/' + id);
                 <form id="mp-login-form" style="display:flex;flex-direction:column;gap:14px">
                     <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--tx,#0f172a)">
                         Email Address
-                        <input type="email" name="email" required value="rajesh@mobilepoint.in" autocomplete="email"
+                        <input type="email" name="email" required autocomplete="email"
                             style="height:40px;padding:0 12px;border:1px solid var(--bd,#d1d5db);border-radius:8px;font-size:14px;background:var(--bg,#fff);color:var(--tx,#0f172a)">
                     </label>
                     <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--tx,#0f172a)">
                         Password
-                        <input type="password" name="password" required value="password123" autocomplete="current-password"
+                        <input type="password" name="password" required autocomplete="current-password"
                             style="height:40px;padding:0 12px;border:1px solid var(--bd,#d1d5db);border-radius:8px;font-size:14px;background:var(--bg,#fff);color:var(--tx,#0f172a)">
                     </label>
                     <button type="submit" id="mp-login-btn" class="btn pri" style="height:42px;justify-content:center;font-weight:600;margin-top:4px">
                         Sign In
                     </button>
                 </form>
-                <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--bd,#e5e7eb);font-size:11.5px;color:var(--mu,#64748b);line-height:1.5">
-                    Demo accounts (password: <b>password123</b>)<br>
-                    Admin: <code>rajesh@mobilepoint.in</code> · Manager: <code>hetal@mobilepoint.in</code><br>
-                    Cashier: <code>suresh@mobilepoint.in</code> · Support: <code>pooja@mobilepoint.in</code>
-                </div>
             </div>
         `;
 
@@ -1074,27 +1376,26 @@ P.users.open = id => go('users/' + id);
             e.preventDefault();
             const btn = document.getElementById('mp-login-btn');
             const errEl = document.getElementById('login-err');
-            btn.disabled = true;
-            btn.textContent = 'Signing in...';
+            if (typeof setBtnLoading === 'function') setBtnLoading(btn, true, 'Signing in...');
+            else { btn.disabled = true; btn.textContent = 'Signing in...'; }
             if (errEl) errEl.style.display = 'none';
 
             try {
                 const email = form.email.value.trim();
                 const password = form.password.value;
                 await API.login(email, password, true);
-                const bootData = await API.bootstrap();
-                applyState(bootData);
+                await hydrateState();
                 hideLoginView();
                 if (typeof render === 'function') render();
-                if (typeof toast === 'function') toast('Welcome back, ' + (currentUser?.name || 'User'));
+                if (typeof toast === 'function') toast('Welcome back, ' + (currentUser?.name || 'User'), 'ok');
             } catch (err) {
                 if (errEl) {
                     errEl.textContent = err.message || 'Sign in failed';
                     errEl.style.cssText = 'display:block;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;padding:10px 12px;border-radius:8px;font-size:13px;margin-bottom:14px';
                 }
             } finally {
-                btn.disabled = false;
-                btn.textContent = 'Sign In';
+                if (typeof setBtnLoading === 'function') setBtnLoading(btn, false);
+                else { btn.disabled = false; btn.textContent = 'Sign In'; }
             }
         });
     }
@@ -1144,21 +1445,41 @@ P.users.open = id => go('users/' + id);
     }
 
     async function hydrateState() {
+        loadedModules.clear();
+        inFlightModules.clear();
         const bootData = await API.bootstrap();
         applyState(bootData);
+
+        const activePage = (typeof location !== 'undefined' && location.hash)
+            ? location.hash.replace(/^#/, '')
+            : 'overview';
+        await ensureRouteData(activePage, false);
+
+        // Background-load remaining permitted modules so subsequent tab switches feel instant
+        setTimeout(() => {
+            ['customers', 'products', 'sales', 'invoices', 'automations', 'users'].forEach(m => {
+                if (canViewModule(m) && !loadedModules.has(m)) loadModule(m);
+            });
+        }, 0);
+
         return bootData;
     }
 
     async function boot() {
+        booting = true;
         if (!/^https?:$/i.test(window.location.protocol)) {
+            booting = false;
             showOfflineView("Please open Mobile Point AC Care from its application URL to sign in and view live records.");
             return;
         }
+        if (typeof render === 'function') render();
         try {
             await hydrateState();
+            booting = false;
             hideLoginView();
             if (typeof render === 'function') render();
         } catch (err) {
+            booting = false;
             if (err && err.status === 401) {
                 showLoginView();
             } else {
@@ -1178,8 +1499,20 @@ P.users.open = id => go('users/' + id);
 
 
 let DB_SRV_FILTER = 'all';
+let DB_RANGE = 'all';
 
-const MPD_BRAND_COLORS = ['#4F46E5', '#8B5CF6', '#06B6D4', '#10B981', '#F59E0B', '#EC4899'];
+function mpdGetDateRange(key) {
+    const today = D(0);
+    if (key === 'today') return { start: today, end: today, label: 'Today' };
+    if (key === '7d') return { start: cdd(today, -6), end: today, label: 'Last 7 days' };
+    if (key === '30d') return { start: cdd(today, -29), end: today, label: 'Last 30 days' };
+    if (key === 'month') return { start: today.slice(0, 7) + '-01', end: today, label: 'This month' };
+    if (key === '90d') return { start: cdd(today, -89), end: today, label: 'Last 90 days' };
+    if (key === 'year') return { start: today.slice(0, 4) + '-01-01', end: today, label: 'This year' };
+    return { start: '', end: '', label: 'All time' };
+}
+
+const MPD_BRAND_COLORS = ['#7C3AED', '#229BFF', '#00C292', '#F59E0B', '#FF5C93', '#6366F1'];
 
 function mpdDaysDiff(dateStr) {
     if (!dateStr) return 9999;
@@ -1228,31 +1561,31 @@ function mpdDonut(items, total) {
     if (!total || !items.length) return '<div class="empty">No sales data yet</div>';
     const r = 68;
     const C = 2 * Math.PI * r;
-    const gap = items.length > 1 ? 3 : 0;
+    const gap = items.length > 1 ? 4.5 : 0;
     let off = 0;
 
     const segs = items.map((x, idx) => {
         const len = Math.max(0, (x.v / total) * C - gap);
         const pct = Math.round((x.v / total) * 100);
-        const s = `<circle class="mpd-donut-seg" data-di="${idx}" cx="100" cy="100" r="${r}" fill="none" stroke="${x.c}" stroke-width="26" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 100 100)" data-ctip-title="${esc(x.l)}" data-ctip-label="Share" data-ctip-val="${x.v} ${x.v === 1 ? 'unit' : 'units'} (${pct}%)" data-ctip-color="${x.c}" data-dval="${x.v}" data-dlbl="${esc(x.l)}"/>`;
+        const s = `<circle class="mpd-donut-seg" data-di="${idx}" cx="100" cy="100" r="${r}" fill="none" stroke="${x.c}" stroke-width="30" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 100 100)" data-ctip-title="${esc(x.l)}" data-ctip-label="Share" data-ctip-val="${x.v} ${x.v === 1 ? 'unit' : 'units'} · ${pct}%" data-ctip-color="${x.c}" data-dval="${x.v}" data-dlbl="${esc(x.l)}"/>`;
         off += (x.v / total) * C;
         return s;
     }).join('');
 
     return `<div class="mpd-donut-wrap" data-total="${total}">
         <svg class="mpd-donut-svg" viewBox="0 0 200 200" role="img" aria-label="Sales by brand">
-            <circle cx="100" cy="100" r="${r}" fill="none" stroke="var(--bg)" stroke-width="26"/>
+            <circle cx="100" cy="100" r="${r}" fill="none" stroke="var(--bg)" stroke-width="30"/>
             ${segs}
-            <text class="mpd-dc-main" x="100" y="102" text-anchor="middle">${total} ${total === 1 ? 'unit' : 'units'}</text>
-            <text class="mpd-dc-sub" x="100" y="120" text-anchor="middle" style="font-size:11.5px;font-weight:600;fill:var(--mu)"></text>
+            <text class="mpd-dc-num" x="100" y="96" text-anchor="middle">${total}</text>
+            <text class="mpd-dc-unit" x="100" y="118" text-anchor="middle">${total === 1 ? 'unit' : 'units'}</text>
         </svg>
         <ul class="mpd-donut-leg">
             ${items.map((x, idx) => {
                 const pct = Math.round((x.v / total) * 100);
-                return `<li data-di="${idx}" data-ctip-title="${esc(x.l)}" data-ctip-label="Share" data-ctip-val="${x.v} ${x.v === 1 ? 'unit' : 'units'} (${pct}%)" data-ctip-color="${x.c}" data-dval="${x.v}" data-dlbl="${esc(x.l)}">
+                return `<li data-di="${idx}" data-ctip-title="${esc(x.l)}" data-ctip-label="Share" data-ctip-val="${x.v} ${x.v === 1 ? 'unit' : 'units'} · ${pct}%" data-ctip-color="${x.c}" data-dval="${x.v}" data-dlbl="${esc(x.l)}">
                     <span class="mpd-donut-dot" style="background:${x.c}"></span>
                     <span class="mpd-donut-name">${esc(x.l)}</span>
-                    <span class="mpd-donut-val">${x.v} ${x.v === 1 ? 'unit' : 'units'} (${pct}%)</span>
+                    <span class="mpd-donut-val">${x.v} ${x.v === 1 ? 'unit' : 'units'} · ${pct}%</span>
                 </li>`;
             }).join('')}
         </ul>
@@ -1408,7 +1741,7 @@ function dashDrawer(saleId, srvType) {
             ${s.invId
                 ? `<button type="button" class="mpd-btn mpd-btn-out mpdr-inv-btn" data-act="nav" data-p="invoices/${esc(s.invId)}">${fileSvg}<span>Invoice ${esc(s.invId)}</span></button>`
                 : `<button type="button" class="mpd-btn mpd-btn-out mpdr-inv-btn" data-act="dash-drawer-close">Close</button>`}
-            <button type="button" class="mpd-btn mpd-btn-pri mpdr-open-btn" data-act="dash-open-sale" data-id="${esc(s.id)}">Open full sale <span aria-hidden="true">↗</span></button>
+            <button type="button" class="mpd-btn mpd-btn-pri mpdr-open-btn" data-act="dash-open-sale" data-id="${esc(s.id)}">Open full sale${mpArrUpRight}</button>
         </div>
     </aside>`;
     document.body.appendChild(root);
@@ -1422,12 +1755,36 @@ function closeDashDrawer() {
 function overview() {
     const todayObj = new Date();
     const todayDate = `${todayObj.toLocaleDateString('en-IN', { weekday: 'short' })}, ${todayObj.getDate()} ${todayObj.toLocaleDateString('en-IN', { month: 'short' })} ${todayObj.getFullYear()}`;
-    const totalSales = S.sales.length;
-    const pendingInstall = S.sales.filter(s => !s.installDate || s.installDate > D(0)).length;
+    const range = mpdGetDateRange(DB_RANGE);
+    const inRange = (dt) => {
+        if (!dt) return false;
+        if (range.start && dt < range.start) return false;
+        if (range.end && dt > range.end) return false;
+        return true;
+    };
 
+    const filteredSales = DB_RANGE === 'all' ? S.sales : S.sales.filter(s => inRange(s.date));
+    const totalSales = filteredSales.length;
+    const filteredCustIds = new Set(filteredSales.map(s => s.cid).filter(Boolean));
+    const totalCustomers = DB_RANGE === 'all' ? S.customers.length : filteredCustIds.size;
+
+    const currentYm = D(0).slice(0, 7);
+    const remindDays = S.set.remindDays || 14;
+    const srvInScope = (dt) => DB_RANGE === 'all' ? (dt && dt.startsWith(currentYm)) : inRange(dt);
+
+    let srvScopeTotal = 0;
+    let srvScopeDone = 0;
     const allPendingServices = [];
     S.sales.forEach(s => {
         const c = cust(s.cid) || {};
+        if (srvInScope(s.srv1Date)) {
+            srvScopeTotal++;
+            if (s.srv1Status === 'Completed') srvScopeDone++;
+        }
+        if (srvInScope(s.srv2Date)) {
+            srvScopeTotal++;
+            if (s.srv2Status === 'Completed') srvScopeDone++;
+        }
         if (s.srv1Status !== 'Completed') {
             allPendingServices.push({ sale: s, cust: c, num: '1', type: '1st Free Service', date: s.srv1Date, diff: mpdDaysDiff(s.srv1Date), status: s.srv1Status });
         }
@@ -1435,6 +1792,17 @@ function overview() {
             allPendingServices.push({ sale: s, cust: c, num: '2', type: '2nd Free Service', date: s.srv2Date, diff: mpdDaysDiff(s.srv2Date), status: s.srv2Status });
         }
     });
+    const srvScopePending = srvScopeTotal - srvScopeDone;
+    const srvKpiLabel = DB_RANGE === 'all' ? 'Services this month' : `Services (${range.label})`;
+    const srvKpiSub = srvScopeTotal > 0 ? `${srvScopeDone} done · ${srvScopePending} pending` : '';
+
+    const waRemindersDue = allPendingServices.filter(u => {
+        if (!u.date) return false;
+        const rDate = cdd(u.date, -remindDays);
+        return DB_RANGE === 'all' ? mpdDaysDiff(rDate) <= 30 : inRange(rDate);
+    }).length;
+    const waDueNow = allPendingServices.filter(u => u.date && mpdDaysDiff(cdd(u.date, -remindDays)) <= 0).length;
+    const waKpiSub = waDueNow > 0 ? `${waDueNow} ready to send` : '';
     allPendingServices.sort((a, b) => a.date > b.date ? 1 : -1);
 
     const overdueCount = allPendingServices.filter(u => u.diff < 0).length;
@@ -1452,10 +1820,12 @@ function overview() {
     const srvDone = S.sales.reduce((acc, s) => acc + (s.srv1Status === 'Completed' ? 1 : 0) + (s.srv2Status === 'Completed' ? 1 : 0), 0);
     const srvTotal = totalSales * 2;
 
-    const latestSales = [...S.sales].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 5);
+    const latestSales = [...filteredSales].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 5);
 
     const brandCounts = {};
-    S.sales.forEach(s => { brandCounts[s.brand] = (brandCounts[s.brand] || 0) + 1; });
+    filteredSales.forEach(s => { brandCounts[s.brand] = (brandCounts[s.brand] || 0) + 1; });
+    const unitsBrandCount = Object.keys(brandCounts).length;
+    const unitsKpiSub = unitsBrandCount > 0 ? `${unitsBrandCount} ${unitsBrandCount === 1 ? 'brand' : 'brands'}` : '';
     const donutItems = Object.entries(brandCounts)
         .sort((a, b) => b[1] - a[1])
         .map(([brand, count], idx) => ({ l: brand, v: count, c: MPD_BRAND_COLORS[idx % MPD_BRAND_COLORS.length] }));
@@ -1471,7 +1841,7 @@ function overview() {
         last6Months.push({ ym, label });
         monthBuckets[ym] = 0;
     }
-    S.sales.forEach(s => {
+    filteredSales.forEach(s => {
         const ym = (s.date || '').slice(0, 7);
         if (monthBuckets[ym] !== undefined) monthBuckets[ym]++;
     });
@@ -1488,53 +1858,166 @@ function overview() {
         { id: '30d', label: 'Next 30 days', count: due30Total }
     ];
 
+    const mobSrvCards = allPendingServices.slice(0, 6);
+    const userIni = (typeof currentUser !== 'undefined' && currentUser && currentUser.name) ? ini(currentUser.name) : 'MP';
+    const userTitle = (typeof currentUser !== 'undefined' && currentUser && currentUser.name) ? currentUser.name : 'Profile';
+
     return `<div class="pg mpd-page">
+    <div class="mpd-mob-hero" style="background-image:url('assets/skyline.svg')">
+        <div class="mpd-mob-top">
+            <div class="mpd-mob-brand">
+                <span class="mpd-mob-logo"><img src="assets/store.webp" alt="Mobile Point" width="38" height="38"></span>
+                <div class="mpd-mob-btxt">
+                    <b>Mobile Point AC Care</b>
+                    <button type="button" class="mpd-mob-range-trig" data-act="dash-range-toggle-mob">
+                        <span>${esc(range.label)}</span>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="mpd-mob-tacts">
+                <button type="button" class="mpd-mob-bell" data-act="bell" aria-label="Notifications">
+                    ${ic('bell')}
+                    ${overdueCount > 0 || waDueNow > 0 ? '<span class="mpd-mob-dot"></span>' : ''}
+                </button>
+                <button type="button" class="mpd-mob-av" data-mob-user-menu="1" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(userTitle)}" title="${esc(userTitle)}">${esc(userIni)}</button>
+            </div>
+        </div>
+        <button type="button" class="mpd-mob-search" data-act="focus-search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span>Search customers, ACs or serials</span>
+            <svg class="mpd-mob-scan" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M15 8v8M17 8v8"/></svg>
+        </button>
+    </div>
+
+    <div class="mpd-mob-qa">
+        <button type="button" class="mpd-qa-item" data-act="nav" data-p="sales/new">
+            <span class="mpd-qa-img"><img src="assets/new-sale.webp" alt="New sale"></span>
+            <b>New sale</b>
+        </button>
+        <button type="button" class="mpd-qa-item" data-act="nav" data-p="customers/new">
+            <span class="mpd-qa-img"><img src="assets/add-customer.webp" alt="Add customer"></span>
+            <b>Add customer</b>
+        </button>
+        <button type="button" class="mpd-qa-item" data-act="nav" data-p="products">
+            <span class="mpd-qa-img"><img src="assets/stock.webp" alt="Stock"></span>
+            <b>Stock</b>
+        </button>
+        <button type="button" class="mpd-qa-item" data-act="nav" data-p="invoices">
+            <span class="mpd-qa-img"><img src="assets/invoices.webp" alt="Invoices"></span>
+            <b>Invoices</b>
+        </button>
+    </div>
+
+    <div class="mpd-mob-kpis">
+        <button type="button" class="mpd-mk" data-act="dash-kpi" data-target="customers">
+            <b>${totalCustomers}</b>
+            <span>Customers</span>
+        </button>
+        <button type="button" class="mpd-mk" data-act="dash-kpi" data-target="sales" data-filter="All">
+            <b>${totalSales}</b>
+            <span>Units sold</span>
+        </button>
+        <button type="button" class="mpd-mk" data-act="dash-kpi" data-target="calendar" data-filter="pending">
+            <b>${srvScopeTotal}</b>
+            <span>${DB_RANGE === 'all' ? 'Services this month' : esc(range.label)}</span>
+        </button>
+        <button type="button" class="mpd-mk" data-act="dash-kpi" data-target="automations">
+            <b>${waRemindersDue}</b>
+            <span>Reminders</span>
+        </button>
+    </div>
+
+    <div class="mpd-mob-srv">
+        <div class="mpd-mob-sec-hd">
+            <h2>Upcoming services</h2>
+            <button type="button" class="mpd-mob-link" data-act="dash-kpi" data-target="calendar" data-filter="all">View all ${allPendingServices.length} ›</button>
+        </div>
+        ${mobSrvCards.length ? `<div class="mpd-mob-car" onscroll="const d=this.nextElementSibling;if(!d)return;const w=this.firstElementChild?this.firstElementChild.offsetWidth+12:1;const i=Math.round(this.scrollLeft/w);[...d.children].forEach((el,idx)=>el.classList.toggle('on',idx===i));">
+            ${mobSrvCards.map(u => {
+                const urg = mpdDueUrgency(u.diff);
+                const name = u.cust.name || u.sale.custName;
+                const loc = u.cust.locality || u.sale.custLocality || 'Vadodara';
+                return `<div class="mpd-mob-scard" data-act="dash-drawer" data-id="${u.sale.id}" data-type="${u.num}">
+                    <div class="mpd-mob-scard-l">
+                        <div class="mpd-mob-scard-meta">
+                            ${urg ? `<span class="mpd-urgent ${urg.cls}">${esc(urg.label)}</span>` : ''}
+                            <span class="mpd-mob-scard-dt">${fd(u.date)}</span>
+                        </div>
+                        <b class="mpd-mob-scard-name">${esc(name)}</b>
+                        <span class="mpd-mob-scard-sub">${esc(u.sale.brand)} · ${esc(loc)}</span>
+                        <button type="button" class="mpd-mob-wa-btn" data-act="wa-remind" data-id="${u.sale.id}" data-type="${u.num}">${mpdWaIcon()} Send reminder</button>
+                    </div>
+                    <img class="mpd-mob-illus" src="assets/ac-service.webp" alt="AC service">
+                </div>`;
+            }).join('')}
+        </div>
+        ${mobSrvCards.length > 1 ? `<div class="mpd-mob-dots">${mobSrvCards.slice(0, 6).map((_, i) => `<span${i === 0 ? ' class="on"' : ''}></span>`).join('')}</div>` : ''}` : `<div class="empty">No upcoming services</div>`}
+    </div>
+
     <div class="mpd-hd">
         <div class="mpd-hd-title">
             <h1>Dashboard</h1>
             <p class="mpd-hd-date">${esc(todayDate)}</p>
         </div>
         <div class="mpd-hd-acts">
+            <div class="mpd-range-wrap" id="mpd-range-wrap">
+                <button type="button" class="mpd-range-btn" data-act="dash-range-toggle" aria-haspopup="listbox" aria-expanded="false">
+                    ${ic('cal')}
+                    <span>${esc(range.label)}</span>
+                    <svg class="mpd-range-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="mpd-range-menu" id="mpd-range-menu" role="listbox" aria-label="Date range">
+                    ${[
+                        ['all', 'All time'],
+                        ['today', 'Today'],
+                        ['7d', 'Last 7 days'],
+                        ['30d', 'Last 30 days'],
+                        ['month', 'This month'],
+                        ['90d', 'Last 90 days'],
+                        ['year', 'This year']
+                    ].map(([val, lbl]) => `<button type="button" class="mpd-range-opt${DB_RANGE === val ? ' on' : ''}" role="option" aria-selected="${DB_RANGE === val}" data-act="dash-range-set" data-v="${val}">
+                        <span>${lbl}</span>
+                        ${DB_RANGE === val ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>` : ''}
+                    </button>`).join('')}
+                </div>
+            </div>
             <button class="mpd-btn mpd-btn-out" data-act="nav" data-p="customers/new">${ic('plus')} Add customer</button>
             <button class="mpd-btn mpd-btn-pri" data-act="nav" data-p="sales/new">${ic('plus')} Record AC sale</button>
         </div>
     </div>
 
     <div class="mpd-kpis">
+        <button class="mpd-kpi" data-act="dash-kpi" data-target="customers">
+            <div class="mpd-kpi-meta">
+                <span class="mpd-kpi-lbl">Total customers</span>
+                <b class="mpd-kpi-val">${totalCustomers}</b>
+            </div>
+            <div class="mpd-kpi-ico indigo">${ic('users')}</div>
+        </button>
+
         <button class="mpd-kpi" data-act="dash-kpi" data-target="sales" data-filter="All">
             <div class="mpd-kpi-meta">
-                <span class="mpd-kpi-lbl">AC units sold</span>
+                <span class="mpd-kpi-lbl">Units sold</span>
                 <b class="mpd-kpi-val">${totalSales}</b>
-                <span class="mpd-kpi-sub">${esc(rangeLabel)}</span>
             </div>
             <div class="mpd-kpi-ico indigo">${ic('cart')}</div>
         </button>
 
-        <button class="mpd-kpi" data-act="dash-kpi" data-target="sales" data-filter="Pending Install">
-            <div class="mpd-kpi-meta">
-                <span class="mpd-kpi-lbl">Pending installation</span>
-                <b class="mpd-kpi-val">${pendingInstall}</b>
-                <span class="mpd-kpi-sub">Awaiting technician</span>
-            </div>
-            <div class="mpd-kpi-ico amber">${ic('wrench')}</div>
-        </button>
-
         <button class="mpd-kpi" data-act="dash-kpi" data-target="calendar" data-filter="pending">
             <div class="mpd-kpi-meta">
-                <span class="mpd-kpi-lbl">Services due</span>
-                <b class="mpd-kpi-val">${due30Total}</b>
-                <span class="mpd-kpi-sub">${overdueCount > 0 ? overdueCount + ' overdue · ' : ''}Next 30 days</span>
+                <span class="mpd-kpi-lbl">${esc(srvKpiLabel)}</span>
+                <b class="mpd-kpi-val">${srvScopeTotal}</b>
             </div>
-            <div class="mpd-kpi-ico ${overdueCount > 0 ? 'red' : 'indigo'}">${ic('bell')}</div>
+            <div class="mpd-kpi-ico amber">${ic('cal')}</div>
         </button>
 
-        <button class="mpd-kpi" data-act="dash-kpi" data-target="calendar" data-filter="completed">
+        <button class="mpd-kpi" data-act="dash-kpi" data-target="automations">
             <div class="mpd-kpi-meta">
-                <span class="mpd-kpi-lbl">Free services completed</span>
-                <b class="mpd-kpi-val">${srvDone}/${srvTotal}</b>
-                <span class="mpd-kpi-sub">Across ${totalSales} ${totalSales === 1 ? 'unit' : 'units'}</span>
+                <span class="mpd-kpi-lbl">WhatsApp reminders</span>
+                <b class="mpd-kpi-val">${waRemindersDue}</b>
             </div>
-            <div class="mpd-kpi-ico green">${ic('check')}</div>
+            <div class="mpd-kpi-ico green">${mpdWaIcon().replace('width="15" height="15"', 'width="20" height="20"')}</div>
         </button>
     </div>
 
@@ -1542,7 +2025,7 @@ function overview() {
         <section class="mpd-card">
             <div class="mpd-card-hd">
                 <h2>Upcoming services</h2>
-                <button class="mpd-link" data-act="dash-kpi" data-target="calendar" data-filter="all">View calendar ↗</button>
+                <button class="mpd-link" data-act="dash-kpi" data-target="calendar" data-filter="all">View calendar${mpArrUpRight}</button>
             </div>
             <div class="mpd-filters" role="tablist" aria-label="Filter upcoming services">
                 ${filterTabs.map(f => {
@@ -1588,7 +2071,7 @@ function overview() {
                                         ${urg ? `<span class="mpd-urgent ${urg.cls}">${esc(urg.label)}</span>` : ''}
                                     </div>
                                 </td>
-                                <td class="mpd-act-cell" data-label="Action" onclick="event.stopPropagation()">
+                                <td class="mpd-act-cell" data-label="Action">
                                     <button class="mpd-wa-btn" data-act="wa-remind" data-id="${u.sale.id}" data-type="${u.num}">${mpdWaIcon()} Remind</button>
                                 </td>
                             </tr>`;
@@ -1604,13 +2087,15 @@ function overview() {
                 <button class="mpd-link" data-act="dash-kpi" data-target="sales" data-filter="All">View all</button>
             </div>
             <div class="mpd-sale-list">
-                ${latestSales.map(s => `<div class="mpd-sale-row" data-act="dash-drawer" data-id="${s.id}" data-type="0">
+                ${latestSales.map((s, idx) => `<div class="mpd-sale-row" data-act="dash-drawer" data-id="${s.id}" data-type="0">
                     <div class="mpd-ac-ico">${mpdAcIcon()}</div>
+                    <span class="mpd-mob-sav mpd-av-${idx % 5}">${esc(ini(s.custName))}</span>
                     <div class="mpd-sale-info">
                         <b class="mpd-cell-pri">${esc(s.custName)}</b>
                         <span class="mpd-cell-sub">${esc(s.brand)}</span>
                     </div>
                     <span class="mpd-sale-date">${fd(s.date)}</span>
+                    <span class="mpd-mob-chev" aria-hidden="true">›</span>
                 </div>`).join('') || '<div class="empty">No sales recorded yet</div>'}
             </div>
         </section>
@@ -1632,6 +2117,61 @@ function overview() {
         </section>
     </div>
 </div>`;
+}
+
+if (!window._mobUserMenuBound) {
+    window._mobUserMenuBound = true;
+    document.addEventListener('click', e => {
+        const trig = e.target.closest('[data-mob-user-menu]');
+        const existing = document.getElementById('mob-user-menu');
+        if (trig) {
+            e.stopPropagation();
+            if (existing) {
+                existing.remove();
+                trig.setAttribute('aria-expanded', 'false');
+                return;
+            }
+            const u = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : null;
+            const uName = (u && u.name) ? u.name : 'Staff User';
+            const uEmail = (u && u.email) ? u.email : '';
+            const uIni = ini(uName);
+            const profilePath = (u && u.id) ? `users/${esc(u.id)}` : 'users';
+            const userSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5"/></svg>`;
+            const gearSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>`;
+            const logoutSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`;
+
+            const menu = document.createElement('div');
+            menu.id = 'mob-user-menu';
+            menu.className = 'mob-user-menu';
+            menu.setAttribute('role', 'menu');
+            menu.innerHTML = `
+                <div class="mum-hd">
+                    <span class="mum-av">${esc(uIni)}</span>
+                    <div class="mum-info">
+                        <b>${esc(uName)}</b>
+                        ${uEmail ? `<small>${esc(uEmail)}</small>` : ''}
+                    </div>
+                </div>
+                <div class="mum-sep"></div>
+                <button type="button" class="mum-item" role="menuitem" data-act="nav" data-p="${profilePath}">${userSvg}<span>Your profile</span></button>
+                <button type="button" class="mum-item" role="menuitem" data-act="nav" data-p="settings">${gearSvg}<span>Settings</span></button>
+                <div class="mum-sep"></div>
+                <button type="button" class="mum-item mum-danger" role="menuitem" data-act="logout">${logoutSvg}<span>Log out</span></button>
+            `;
+            document.body.appendChild(menu);
+            const r = trig.getBoundingClientRect();
+            const mw = Math.min(238, innerWidth - 24);
+            menu.style.width = mw + 'px';
+            menu.style.left = Math.max(12, Math.min(r.right - mw, innerWidth - mw - 12)) + 'px';
+            menu.style.top = (r.bottom + 8) + 'px';
+            trig.setAttribute('aria-expanded', 'true');
+            return;
+        }
+        if (existing) {
+            existing.remove();
+            document.querySelectorAll('[data-mob-user-menu]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+        }
+    });
 }
 
 
@@ -1662,6 +2202,8 @@ function customersListPage() {
 
     if (CUL_SORT === 'asc') rows = [...rows].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
     else if (CUL_SORT === 'desc') rows = [...rows].sort((a, b) => (b.name || '').localeCompare(a.name || ''));
+    const culMeta = mpPaginate(rows, 'customers', 10);
+    rows = culMeta.items;
 
     const waSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.01 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29z"/></svg>`;
     const phoneSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
@@ -1674,7 +2216,19 @@ function customersListPage() {
         { id: 'inactive', label: 'Inactive', cnt: inactiveCount }
     ];
 
-    return `<div class="pg acp-page">
+    const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+
+    return `<div class="pg acp-page cul-list-page">
+    <div class="cul-mob-bar">
+        <div class="cul-mob-bar-l">
+            <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="overview" aria-label="Back">${backSvg}</button>
+            <h1>Customers</h1>
+        </div>
+        ${canAccess('customers', 'edit') ? `<button type="button" class="mpd-btn mpd-btn-pri cul-mob-add" data-act="nav" data-p="customers/new">${ic('plus')} Add customer</button>` : ''}
+    </div>
+
+    <div class="cul-mob-sub">${allCusts.length} ${allCusts.length === 1 ? 'customer' : 'customers'} &bull; ${totalAcUnits} AC ${totalAcUnits === 1 ? 'unit' : 'units'}</div>
+
     <div class="ntp-hd">
         <div class="ntp-hd-left">
             <span class="ntp-hd-ico">${ic('users')}</span>
@@ -1683,7 +2237,7 @@ function customersListPage() {
                 <p>${allCusts.length} ${allCusts.length === 1 ? 'customer' : 'customers'} &bull; ${totalAcUnits} AC ${totalAcUnits === 1 ? 'unit' : 'units'}</p>
             </div>
         </div>
-        <button type="button" class="mpd-btn mpd-btn-pri" data-act="nav" data-p="customers/new">${ic('plus')} Add customer</button>
+        ${canAccess('customers', 'edit') ? `<button type="button" class="mpd-btn mpd-btn-pri" data-act="nav" data-p="customers/new">${ic('plus')} Add customer</button>` : ''}
     </div>
 
     <div class="acp-card">
@@ -1704,6 +2258,37 @@ function customersListPage() {
                     ${localities.map(l => `<option value="${esc(l)}"${CUL_LOC === l ? ' selected' : ''}>${esc(l)}</option>`).join('')}
                 </select>
             </div>
+        </div>
+
+        <div class="cul-mob-list">
+            ${rows.map((c, idx) => {
+                const unitCount = (S.sales || []).filter(s => s.cid === c.id).length;
+                const isActive = c.active !== false;
+                const locLine = [c.locality, c.pincode].filter(Boolean).join(' • ');
+                return `<button type="button" class="cul-mob-card" data-act="nav" data-p="customers/${c.id}">
+                    <div class="cul-mob-top">
+                        <span class="cul-av cul-av-${idx % 6}">${esc(ini(c.name))}</span>
+                        <div class="cul-mob-main">
+                            <div class="cul-mob-r1">
+                                <b>${esc(c.name)}</b>
+                                <span class="cul-status ${isActive ? 'on' : 'off'}"><i></i>${isActive ? 'Active' : 'Inactive'}</span>
+                                <span class="cul-mob-chev" aria-hidden="true">${chevRight}</span>
+                            </div>
+                            <div class="cul-mob-r2">
+                                <div class="cul-phones">
+                                    <span class="cul-phone-line wa">${waSvg}<span>${esc(c.phone || '—')}</span></span>
+                                    ${c.altPhone ? `<span class="cul-phone-line alt">${phoneSvg}<span>${esc(c.altPhone)}</span></span>` : ''}
+                                </div>
+                                <span class="cul-mob-units">${unitCount} AC ${unitCount === 1 ? 'unit' : 'units'}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="cul-mob-addr">
+                        ${c.address ? `<span>${esc(c.address)}</span>` : ''}
+                        ${locLine ? `<b>${esc(locLine)}</b>` : ''}
+                    </div>
+                </button>`;
+            }).join('') || `<div class="empty" style="padding:36px 16px">No customers matching these filters.</div>`}
         </div>
 
         <div class="cul-tbl-wrap">
@@ -1752,6 +2337,7 @@ function customersListPage() {
                 </tbody>
             </table>
         </div>
+        ${mpPager(culMeta)}
     </div>
 </div>`;
 }
@@ -1788,7 +2374,14 @@ function custPage(id) {
 
     const locLine = [c.locality, 'Vadodara', c.pincode].filter(Boolean).join(', ');
 
+    const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+
     return `<div class="pg cd-page">
+    <div class="cd-mob-bar">
+        <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="customers" aria-label="Back">${backSvg}</button>
+        <h1>Customer details</h1>
+    </div>
+
     <div class="nsf-top">
         <nav class="nsf-bc">
             <button type="button" data-act="nav" data-p="customers">Customers</button>
@@ -1803,10 +2396,15 @@ function custPage(id) {
             </div>
             <div class="cd-hd-acts">
                 <a class="cd-wa-hd" href="https://wa.me/${cleanPhone}?text=${encodeURIComponent('Hello ' + c.name + ', greeting from ' + S.set.store)}" target="_blank" rel="noopener">${waSvg}<span>WhatsApp</span></a>
-                <button type="button" class="mpd-btn mpd-btn-out" data-act="nav" data-p="customers/edit/${id}">${editSvg} Edit customer</button>
-                <button type="button" class="mpd-btn mpd-btn-pri" data-act="nav" data-p="sales/new">${ic('plus')} New sale</button>
+                ${canAccess('customers', 'edit') ? `<button type="button" class="mpd-btn mpd-btn-out" data-act="nav" data-p="customers/edit/${id}">${editSvg} Edit customer</button>` : ''}
+                ${canAccess('sales', 'edit') ? `<button type="button" class="mpd-btn mpd-btn-pri" data-act="nav" data-p="sales/new">${ic('plus')} New sale</button>` : ''}
             </div>
         </div>
+    </div>
+
+    <div class="cd-mob-ft">
+        ${canAccess('customers', 'edit') ? `<button type="button" class="mpd-btn mpd-btn-out" data-act="nav" data-p="customers/edit/${id}">${editSvg} Edit customer</button>` : ''}
+        ${canAccess('sales', 'edit') ? `<button type="button" class="mpd-btn mpd-btn-pri" data-act="nav" data-p="sales/new">${ic('plus')} New sale</button>` : ''}
     </div>
 
     <div class="cd-grid">
@@ -1841,7 +2439,7 @@ function custPage(id) {
                             <span class="cd-info-lbl">Landmark</span>
                             <span style="display:block;font-size:14px;font-weight:600;color:var(--tx);margin-top:2px">${esc(c.landmark)}</span>
                         </div>` : ''}
-                        <a class="cd-maps-link" href="${mapsUrl}" target="_blank" rel="noopener">Open in Maps <span aria-hidden="true">↗</span></a>
+                        <a class="cd-maps-link" href="${mapsUrl}" target="_blank" rel="noopener">Open in Maps${mpArrUpRight}</a>
                     </div>
                 </div>
             </div>
@@ -1851,7 +2449,7 @@ function custPage(id) {
             <section class="cd-card">
                 <div class="cd-card-hd">
                     <div class="cd-card-t">${acSvg}<h2>Purchased AC units</h2><span class="cd-cnt-pill">${ss.length}</span></div>
-                    ${ss.length === 1 ? `<button type="button" class="pd-act-link" data-act="nav" data-p="sales/${ss[0].id}">View sale ↗</button>` : ''}
+                    ${ss.length === 1 ? `<button type="button" class="pd-act-link" data-act="nav" data-p="sales/${ss[0].id}">View sale${mpArrUpRight}</button>` : ''}
                 </div>
                 ${ss.map(s => {
                     const m1 = srvMeta(s.srv1Status, s.srv1Date);
@@ -1867,7 +2465,7 @@ function custPage(id) {
                                     <span>Purchased ${esc(fdt(s.date))}</span>
                                 </div>
                             </div>
-                            ${ss.length > 1 ? `<button type="button" class="pd-act-link" data-act="nav" data-p="sales/${s.id}">View sale ↗</button>` : ''}
+                            ${ss.length > 1 ? `<button type="button" class="pd-act-link" data-act="nav" data-p="sales/${s.id}">View sale${mpArrUpRight}</button>` : ''}
                         </div>
                         <div class="cd-srv-grid">
                             <div class="cd-srv-box ${m1.cls}">
@@ -1928,7 +2526,14 @@ function custFormPage(id) {
     const phoneSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
     const userPlusSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-3.5 3.1-6 7-6s7 2.5 7 6M19 8v6M16 11h6"/></svg>`;
 
-    return `<div class="pg nsf-page">
+    const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+
+    return `<div class="pg nsf-page ncf-page">
+    <div class="ncf-mob-bar">
+        <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="customers" aria-label="Back">${backSvg}</button>
+        <h1>${c ? 'Edit customer' : 'Add customer'}</h1>
+    </div>
+
     <div class="nsf-top">
         <nav class="nsf-bc">
             <button type="button" data-act="nav" data-p="customers">Customers</button>
@@ -2043,24 +2648,28 @@ async function handleCustSave() {
     if (!locality) return toast('Please enter locality', 'er');
 
     const payload = { name, phone, altPhone, address, locality, landmark, pincode, active };
+    const saveBtn = document.querySelector('[data-act="cust-save"]');
 
     if (window.API && window.API.isReady) {
+        if (typeof setBtnLoading === 'function') setBtnLoading(saveBtn, true, custId ? 'Saving...' : 'Creating...');
         try {
             if (custId) {
                 const updated = await window.API.customers.update(custId, payload);
                 const idx = S.customers.findIndex(x => x.id === custId);
                 if (idx >= 0) S.customers[idx] = updated;
-                toast('Customer record updated');
+                toast('Customer record updated', 'ok');
             } else {
                 const created = await window.API.customers.create(payload);
                 S.customers.unshift(created);
                 S.feed.unshift({ id: 'EV' + Date.now(), t: 'New customer added: ' + created.name, time: 'Just now', k: 'customers', p: 'customers/' + created.id });
-                toast('Customer created successfully');
+                toast('Customer created successfully', 'ok');
             }
             DIRTY = false;
             go('customers');
         } catch (err) {
             toast(err.message || 'Failed to save customer', 'er');
+        } finally {
+            if (typeof setBtnLoading === 'function') setBtnLoading(saveBtn, false);
         }
         return;
     }
@@ -2081,78 +2690,323 @@ async function handleCustSave() {
 }
 
 
+let ACP_TAB = 'sold'; // 'sold' | 'catalog'
 let ACP_Q = '';
 let ACP_BRAND = 'all';
 let ACP_CAP = 'all';
 let ACP_STOCK = 'all';
 
+let ACP_CAT_Q = '';
+let ACP_CAT_BRAND = 'all';
+let ACP_CAT_CAP = 'all';
+let ACP_CAT_STAR = 'all';
+let ACP_CAT_TYPE = 'all';
+let ACP_CAT_ITEMS = null;
+let ACP_CAT_TOTAL = 0;
+let ACP_CAT_PAGE = 1;
+let ACP_CAT_LIMIT = 8;
+let ACP_CAT_LOADING = false;
+let ACP_CAT_TIMER = null;
+let ACP_MOB_FILTERS = false;
+
+function acpLoadCatalog(resetPage = false) {
+    if (resetPage) ACP_CAT_PAGE = 1;
+    if (!window.API || !window.API.catalog || typeof window.API.catalog.models !== 'function') {
+        ACP_CAT_ITEMS = [];
+        ACP_CAT_TOTAL = 0;
+        return;
+    }
+    ACP_CAT_LOADING = true;
+    if (typeof render === 'function' && (V.page || '').split('/')[0] === 'products' && ACP_TAB === 'catalog') {
+        render(true);
+    }
+    const params = { limit: ACP_CAT_LIMIT, page: ACP_CAT_PAGE };
+    if (ACP_CAT_Q.trim()) params.q = ACP_CAT_Q.trim();
+    if (ACP_CAT_BRAND !== 'all') params.brand = ACP_CAT_BRAND;
+    if (ACP_CAT_CAP !== 'all') params.capacity = ACP_CAT_CAP;
+    if (ACP_CAT_STAR !== 'all') params.star = ACP_CAT_STAR;
+    if (ACP_CAT_TYPE !== 'all') params.invType = ACP_CAT_TYPE;
+
+    window.API.catalog.models(params)
+        .then(res => {
+            ACP_CAT_ITEMS = Array.isArray(res?.models) ? res.models : [];
+            ACP_CAT_TOTAL = Number(res?.total || ACP_CAT_ITEMS.length);
+            if (res?.page) ACP_CAT_PAGE = Number(res.page);
+        })
+        .catch(() => {
+            ACP_CAT_ITEMS = [];
+            ACP_CAT_TOTAL = 0;
+        })
+        .finally(() => {
+            ACP_CAT_LOADING = false;
+            if (typeof render === 'function' && (V.page || '').split('/')[0] === 'products') {
+                render(true);
+            }
+        });
+}
+
+function acpPaginationHtml(page, total, limit) {
+    const last = Math.max(1, Math.ceil(total / limit));
+    const from = total ? (page - 1) * limit + 1 : 0;
+    const to = Math.min(total, page * limit);
+    const pages = [];
+    if (last <= 5) {
+        for (let i = 1; i <= last; i++) pages.push(i);
+    } else {
+        pages.push(1);
+        if (page > 3) pages.push('...');
+        const start = Math.max(2, page - 1);
+        const end = Math.min(last - 1, page + 1);
+        for (let i = start; i <= end; i++) pages.push(i);
+        if (page < last - 2) pages.push('...');
+        pages.push(last);
+    }
+    const prevSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+    const nextSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>`;
+    return `<div class="acp-pg-bar">
+        <span class="acp-pg-range">${from}–${to} of ${total.toLocaleString('en-IN')} models</span>
+        <div class="acp-pg-ctrl">
+            <button type="button" class="acp-pg-btn" data-act="acp-cat-page" data-page="${page - 1}"${page <= 1 ? ' disabled' : ''} aria-label="Previous page">${prevSvg}</button>
+            ${pages.map(p => p === '...'
+                ? `<span class="acp-pg-dots">…</span>`
+                : `<button type="button" class="acp-pg-btn${p === page ? ' on' : ''}" data-act="acp-cat-page" data-page="${p}"${p === page ? ' aria-current="page"' : ''}>${p}</button>`
+            ).join('')}
+            <button type="button" class="acp-pg-btn" data-act="acp-cat-page" data-page="${page + 1}"${page >= last ? ' disabled' : ''} aria-label="Next page">${nextSvg}</button>
+        </div>
+    </div>`;
+}
+
+function acpScheduleCatalogSearch() {
+    clearTimeout(ACP_CAT_TIMER);
+    ACP_CAT_TIMER = setTimeout(() => acpLoadCatalog(true), 260);
+}
+
+function acpBuildSoldModels() {
+    const prods = S.products || [];
+    const sales = S.sales || [];
+    const byKey = new Map();
+
+    sales.forEach(s => {
+        const brand = String(s.brand || '').trim();
+        const model = String(s.model || '').trim();
+        if (!brand && !model) return;
+        const key = `${brand.toLowerCase()}||${model.toLowerCase()}`;
+        const prod = prods.find(p => p.id === s.pid) ||
+            prods.find(p => String(p.brand || '').toLowerCase() === brand.toLowerCase() && String(p.model || '').toLowerCase() === model.toLowerCase());
+        const qty = Number(s.quantity) || 1;
+
+        if (!byKey.has(key)) {
+            byKey.set(key, {
+                key,
+                pid: prod ? prod.id : '',
+                lastSaleId: s.id || '',
+                lastSaleDate: s.date || '',
+                brand: prod?.brand || brand || '—',
+                model: prod?.model || model || '—',
+                name: prod?.name || `${brand} ${model}`.trim(),
+                capacity: prod?.capacity || s.capacity || '—',
+                star: prod?.star || s.star || '—',
+                invType: prod?.invType || s.invType || 'Inverter',
+                condenser: prod?.condenser || '100% Copper',
+                gas: prod?.gas || 'R32',
+                soldCount: qty,
+            });
+        } else {
+            const row = byKey.get(key);
+            row.soldCount += qty;
+            if (s.date && (!row.lastSaleDate || s.date > row.lastSaleDate)) {
+                row.lastSaleDate = s.date;
+                row.lastSaleId = s.id || row.lastSaleId;
+            }
+            if (!row.pid && prod) row.pid = prod.id;
+        }
+    });
+
+    return [...byKey.values()].sort((a, b) => b.soldCount - a.soldCount || a.brand.localeCompare(b.brand));
+}
+
 function productsListPage() {
     const allProds = S.products || [];
-    const sales = S.sales || [];
-    const brands = [...new Set(allProds.map(p => p.brand).filter(Boolean))].sort();
-    const caps = [...new Set(allProds.map(p => p.capacity).filter(Boolean))].sort();
-
-    const getSoldCount = p => sales
-        .filter(s => s.pid === p.id || (String(s.brand || '').toLowerCase() === String(p.brand || '').toLowerCase() && String(s.model || '').toLowerCase() === String(p.model || '').toLowerCase()))
-        .reduce((sum, s) => sum + (+s.quantity || 1), 0);
-
-    const totalSold = sales.reduce((sum, s) => sum + (+s.quantity || 1), 0);
-
-    const term = ACP_Q.toLowerCase().trim();
-    const filtered = allProds.filter(p => {
-        if (ACP_BRAND !== 'all' && p.brand !== ACP_BRAND) return false;
-        if (ACP_CAP !== 'all' && p.capacity !== ACP_CAP) return false;
-        if (term) {
-            const hay = [
-                p.brand,
-                p.model,
-                p.name,
-                p.capacity,
-                p.star,
-                p.invType,
-                p.condenser,
-                p.gas
-            ].join(' ').toLowerCase();
-            if (!hay.includes(term)) return false;
-        }
-        return true;
-    });
+    const soldModels = acpBuildSoldModels();
+    const totalSold = soldModels.reduce((sum, m) => sum + m.soldCount, 0);
 
     const acSvg = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="9" rx="2"/><path d="M5.5 10.5h13M7.5 17c.8.8.8 1.8 0 2.5M12 17c.8.8.8 1.8 0 2.5M16.5 17c.8.8.8 1.8 0 2.5"/></svg>`;
     const starSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>`;
     const chevRight = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`;
+    const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
 
-    return `<div class="pg acp-page">
-    <div class="ntp-hd">
-        <div class="ntp-hd-left">
-            <span class="ntp-hd-ico">${acSvg}</span>
-            <div>
-                <h1>AC Products</h1>
-                <p>${allProds.length} models &bull; ${totalSold} units sold &bull; 9,485+ BEE catalog models searchable in Sales</p>
+    const filterIco = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>`;
+    const slidersIco = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>`;
+    const subText = `${soldModels.length} ${soldModels.length === 1 ? 'model' : 'models'} sold • ${totalSold} ${totalSold === 1 ? 'unit' : 'units'} sold`;
+
+    const tabsHtml = `<div class="acp-utabs" role="tablist" aria-label="AC Products views">
+        <button type="button" role="tab" aria-selected="${ACP_TAB === 'sold'}" class="acp-utab${ACP_TAB === 'sold' ? ' on' : ''}" data-act="acp-tab" data-tab="sold">Models sold <span class="acp-utab-cnt">${soldModels.length}</span></button>
+        <button type="button" role="tab" aria-selected="${ACP_TAB === 'catalog'}" class="acp-utab${ACP_TAB === 'catalog' ? ' on' : ''}" data-act="acp-tab" data-tab="catalog"><span class="acp-lbl-desk">BEE catalog</span><span class="acp-lbl-mob">Catalog</span>${ACP_CAT_TOTAL > 0 ? ` <span class="acp-utab-cnt">${ACP_CAT_TOTAL.toLocaleString('en-IN')}</span>` : ''}</button>
+    </div>`;
+
+    let bodyHtml = '';
+
+    if (ACP_TAB === 'catalog') {
+        if (!Array.isArray(PF_CATALOG_BRANDS) && !PF_CATALOG_BRANDS_LOADING) {
+            setTimeout(() => pfLoadCatalogBrands(), 0);
+        }
+        if (ACP_CAT_ITEMS === null && !ACP_CAT_LOADING) {
+            setTimeout(() => acpLoadCatalog(true), 0);
+        }
+        const catBrands = [...new Set([
+            ...(Array.isArray(PF_CATALOG_BRANDS) ? PF_CATALOG_BRANDS : []),
+            ...allProds.map(p => p.brand).filter(Boolean)
+        ])].sort((a, b) => a.localeCompare(b));
+        const items = Array.isArray(ACP_CAT_ITEMS) ? ACP_CAT_ITEMS : [];
+        const sellBtn = item => {
+            const payload = encodeURIComponent(JSON.stringify({
+                brand: item.brand || '',
+                model: item.model || '',
+                capacity: item.capacity || '1.5 Ton',
+                star: item.star || '5 Star',
+                invType: item.invType || item.inv_type || 'Inverter',
+            }));
+            return `<button type="button" class="acp-sell-btn" data-act="acp-cat-sell" data-item="${payload}">Sell</button>`;
+        };
+
+        bodyHtml = `<div class="acp-toolbar acp-cat-toolbar${ACP_MOB_FILTERS ? ' filters-open' : ''}">
+            <div class="acp-search-row">
+                <div class="acp-search">
+                    ${ic('search')}
+                    <input id="acp-cat-search" type="text" placeholder="Search brand or model number" value="${esc(ACP_CAT_Q)}" aria-label="Search BEE catalog">
+                    <kbd class="acp-kbd" aria-hidden="true">/</kbd>
+                </div>
+                <button type="button" class="acp-mob-filter-btn${ACP_MOB_FILTERS ? ' on' : ''}" data-act="acp-mob-filters" aria-label="Toggle filters">${slidersIco}</button>
+            </div>
+            <div class="acp-filters">
+                <div class="acp-sel-wrap">
+                    <select id="acp-cat-brand" aria-label="Filter catalog by brand">
+                        <option value="all"${ACP_CAT_BRAND === 'all' ? ' selected' : ''}>Brand</option>
+                        ${catBrands.map(b => `<option value="${esc(b)}"${ACP_CAT_BRAND === b ? ' selected' : ''}>${esc(b)}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="acp-sel-wrap">
+                    <select id="acp-cat-cap" aria-label="Filter catalog by capacity">
+                        <option value="all"${ACP_CAT_CAP === 'all' ? ' selected' : ''}>Capacity</option>
+                        ${['0.8', '1.0', '1.5', '2.0', '2.5'].map(c => `<option value="${c}"${ACP_CAT_CAP === c ? ' selected' : ''}>${c} Ton</option>`).join('')}
+                    </select>
+                </div>
+                <div class="acp-sel-wrap">
+                    <select id="acp-cat-star" aria-label="Filter catalog by star rating">
+                        <option value="all"${ACP_CAT_STAR === 'all' ? ' selected' : ''}>Rating</option>
+                        ${['5 Star', '4 Star', '3 Star', '2 Star', '1 Star'].map(st => `<option value="${st}"${ACP_CAT_STAR === st ? ' selected' : ''}>${st}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="acp-sel-wrap">
+                    <select id="acp-cat-type" aria-label="Filter catalog by type">
+                        <option value="all"${ACP_CAT_TYPE === 'all' ? ' selected' : ''}>Type</option>
+                        ${['Inverter', 'Dual Inverter', 'Fixed Speed'].map(tp => `<option value="${tp}"${ACP_CAT_TYPE === tp ? ' selected' : ''}>${tp}</option>`).join('')}
+                    </select>
+                </div>
             </div>
         </div>
-        <button type="button" class="mpd-btn mpd-btn-pri" data-act="nav" data-p="products/new">${ic('plus')} Add AC model</button>
-    </div>
+        ${ACP_CAT_LOADING
+            ? `<div style="padding:8px 0">${typeof skeletonRows === 'function' ? skeletonRows(ACP_CAT_LIMIT, 6) : '<div class="empty">Loading catalog...</div>'}</div>`
+            : `<div class="acp-mob-list acp-cat-mob-list">
+                ${items.map((item, idx) => {
+                    const capLabel = String(item.capacity || '—').toLowerCase();
+                    const starLabel = String(item.star || '—').toLowerCase();
+                    const typeLabel = item.invType || item.inv_type || 'Inverter';
+                    return `<div class="acp-cat-mob-card" data-act="acp-cat-open" data-idx="${idx}" role="button" tabindex="0">
+                        <div class="acp-cat-mob-info">
+                            <span class="acp-cat-mob-brand">${esc(item.brand)}</span>
+                            <b class="acp-cat-mob-model">${esc(item.model)}</b>
+                            <span class="acp-mob-specs">${esc(capLabel)} &bull; <span class="acp-mob-star">${starSvg} ${esc(starLabel)}</span> &bull; ${esc(typeLabel)}</span>
+                        </div>
+                        ${sellBtn(item)}
+                    </div>`;
+                }).join('') || `<div class="empty" style="padding:36px 16px">No catalog models match these filters.</div>`}
+            </div>
+            <div class="acp-tbl-wrap">
+                <table class="acp-tbl acp-cat-tbl">
+                    <thead>
+                        <tr>
+                            <th>Model number</th>
+                            <th>Brand</th>
+                            <th>Capacity</th>
+                            <th>Rating</th>
+                            <th>Type</th>
+                            <th class="num">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${items.map((item, idx) => {
+                            const typeLabel = item.invType || item.inv_type || 'Inverter';
+                            return `<tr class="pd-sh-row" data-act="acp-cat-open" data-idx="${idx}">
+                                <td data-label="Model number"><b class="acp-pri">${esc(item.model)}</b></td>
+                                <td data-label="Brand">${esc(item.brand)}</td>
+                                <td data-label="Capacity">${esc(String(item.capacity || '—').toLowerCase())}</td>
+                                <td data-label="Rating"><span class="acp-rating">${starSvg}<span>${esc(String(item.star || '—').toLowerCase())}</span></span></td>
+                                <td data-label="Type">${esc(typeLabel)}</td>
+                                <td class="num" data-label="Action">${sellBtn(item)}</td>
+                            </tr>`;
+                        }).join('') || `<tr><td colspan="6" class="empty" style="padding:36px 16px">No catalog models match these filters.</td></tr>`}
+                    </tbody>
+                </table>
+            </div>
+            ${items.length ? acpPaginationHtml(ACP_CAT_PAGE, ACP_CAT_TOTAL, ACP_CAT_LIMIT) : ''}`}`;
+    } else {
+        const brands = [...new Set(soldModels.map(m => m.brand).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+        const caps = [...new Set(soldModels.map(m => m.capacity).filter(Boolean))].sort();
+        const term = ACP_Q.toLowerCase().trim();
+        const filtered = soldModels.filter(m => {
+            if (ACP_BRAND !== 'all' && m.brand !== ACP_BRAND) return false;
+            if (ACP_CAP !== 'all' && m.capacity !== ACP_CAP) return false;
+            if (term) {
+                const hay = [m.brand, m.model, m.name, m.capacity, m.star, m.invType, m.condenser, m.gas].join(' ').toLowerCase();
+                if (!hay.includes(term)) return false;
+            }
+            return true;
+        });
 
-    <div class="acp-card">
-        <div class="acp-toolbar">
-            <div class="acp-search">
-                ${ic('search')}
-                <input id="acp-search-input" type="text" placeholder="Search brand or model" value="${esc(ACP_Q)}" aria-label="Search AC products">
+        bodyHtml = `<div class="acp-toolbar acp-cat-toolbar">
+            <div class="acp-search-row">
+                <div class="acp-search">
+                    ${ic('search')}
+                    <input id="acp-search-input" type="text" placeholder="Search brand or model" value="${esc(ACP_Q)}" aria-label="Search sold AC models">
+                </div>
+                <button type="button" class="acp-mob-filter-btn${(ACP_BRAND !== 'all' || ACP_CAP !== 'all') ? ' on' : ''}" data-act="acp-mob-filters" aria-label="Filter models">${slidersIco}</button>
             </div>
-            <div class="acp-sel-wrap has-ico">
-                <span class="acp-sel-ico">${ic('search')}</span>
-                <select id="acp-brand-sel" aria-label="Filter by brand">
-                    <option value="all"${ACP_BRAND === 'all' ? ' selected' : ''}>All brands</option>
-                    ${brands.map(b => `<option value="${esc(b)}"${ACP_BRAND === b ? ' selected' : ''}>${esc(b)}</option>`).join('')}
-                </select>
+            <div class="acp-filters">
+                <div class="acp-sel-wrap has-ico">
+                    <span class="acp-sel-ico">${ic('search')}</span>
+                    <select id="acp-brand-sel" aria-label="Filter by brand">
+                        <option value="all"${ACP_BRAND === 'all' ? ' selected' : ''}>All brands</option>
+                        ${brands.map(b => `<option value="${esc(b)}"${ACP_BRAND === b ? ' selected' : ''}>${esc(b)}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="acp-sel-wrap">
+                    <select id="acp-cap-sel" aria-label="Filter by capacity">
+                        <option value="all"${ACP_CAP === 'all' ? ' selected' : ''}>Capacity</option>
+                        ${caps.map(c => `<option value="${esc(c)}"${ACP_CAP === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}
+                    </select>
+                </div>
             </div>
-            <div class="acp-sel-wrap">
-                <select id="acp-cap-sel" aria-label="Filter by capacity">
-                    <option value="all"${ACP_CAP === 'all' ? ' selected' : ''}>Capacity</option>
-                    ${caps.map(c => `<option value="${esc(c)}"${ACP_CAP === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}
-                </select>
-            </div>
+        </div>
+
+        <div class="acp-mob-list acp-sold-mob-list">
+            ${filtered.map(m => {
+                const target = m.pid ? `products/${m.pid}` : `sales/${m.lastSaleId}`;
+                const capLabel = String(m.capacity || '—').toLowerCase();
+                const starLabel = String(m.star || '—').toLowerCase();
+                return `<button type="button" class="acp-sold-mob-card" data-act="nav" data-p="${target}">
+                    <div class="acp-sold-mob-info">
+                        <span class="acp-cat-mob-brand">${esc(m.brand)}</span>
+                        <b class="acp-cat-mob-model">${esc(m.model)}</b>
+                        <span class="acp-mob-specs">${esc(capLabel)} &bull; <span class="acp-mob-star">${starSvg} ${esc(starLabel)}</span> &bull; ${esc(m.invType || 'Inverter')}</span>
+                        <span class="acp-mob-gas">${esc(m.condenser || '100% Copper')} &bull; ${esc(m.gas || 'R32')}</span>
+                    </div>
+                    <div class="acp-sold-mob-r">
+                        <span class="acp-mob-sold ok">${m.soldCount} sold</span>
+                        <span class="acp-mob-chev" aria-hidden="true">${chevRight}</span>
+                    </div>
+                </button>`;
+            }).join('') || `<div class="empty" style="padding:36px 16px">No sold AC models yet.</div>`}
         </div>
 
         <div class="acp-tbl-wrap">
@@ -2169,87 +3023,187 @@ function productsListPage() {
                     </tr>
                 </thead>
                 <tbody>
-                    ${filtered.map(p => {
-                        const soldCnt = getSoldCount(p);
-                        const capLabel = String(p.capacity || '—').toLowerCase();
-                        const starLabel = String(p.star || '—').toLowerCase();
-                        return `<tr data-act="nav" data-p="products/${p.id}">
+                    ${mpPaginate(filtered, 'products', 10).items.map(m => {
+                        const target = m.pid ? `products/${m.pid}` : `sales/${m.lastSaleId}`;
+                        const capLabel = String(m.capacity || '—').toLowerCase();
+                        const starLabel = String(m.star || '—').toLowerCase();
+                        return `<tr data-act="nav" data-p="${target}">
                             <td data-label="Brand & model">
                                 <div>
-                                    <b class="acp-pri">${esc(p.brand)}</b>
-                                    <span class="acp-sub">${esc(p.model)}</span>
+                                    <b class="acp-pri">${esc(m.brand)}</b>
+                                    <span class="acp-sub">${esc(m.model)}</span>
                                 </div>
                             </td>
                             <td data-label="Capacity">${esc(capLabel)}</td>
                             <td data-label="Rating"><span class="acp-rating">${starSvg}<span>${esc(starLabel)}</span></span></td>
-                            <td data-label="Type">${esc(p.invType || 'Inverter')}</td>
+                            <td data-label="Type">${esc(m.invType || 'Inverter')}</td>
                             <td data-label="Condenser & gas">
                                 <div>
-                                    <span>${esc(p.condenser || '100% Copper')}</span>
-                                    <span class="acp-sub">${esc(p.gas || 'R32')}</span>
+                                    <span>${esc(m.condenser || '100% Copper')}</span>
+                                    <span class="acp-sub">${esc(m.gas || 'R32')}</span>
                                 </div>
                             </td>
-                            <td class="num" data-label="Units sold"><span class="acp-stock-pill ${soldCnt > 0 ? 'ok' : 'out'}">${soldCnt}</span></td>
+                            <td class="num" data-label="Units sold"><span class="acp-stock-pill ok">${m.soldCount}</span></td>
                             <td class="chev-col"><span class="acp-chev" aria-hidden="true">${chevRight}</span></td>
                         </tr>`;
-                    }).join('') || `<tr><td colspan="7" class="empty" style="padding:36px 16px">No AC models matching these filters.</td></tr>`}
+                    }).join('') || `<tr><td colspan="7" class="empty" style="padding:36px 16px">No sold AC models matching these filters.</td></tr>`}
                 </tbody>
             </table>
         </div>
+        ${mpPager(mpPaginate(filtered, 'products', 10))}`;
+    }
+
+    return `<div class="pg acp-page acp-list-page">
+    <div class="acp-mob-bar">
+        <div class="acp-mob-bar-l">
+            <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="overview" aria-label="Back">${backSvg}</button>
+            <h1>AC Products</h1>
+        </div>
+        <button type="button" class="mpd-btn mpd-btn-pri acp-mob-add" data-act="nav" data-p="products/new">${ic('plus')} Add model</button>
     </div>
+
+    <div class="acp-mob-sub">
+        <b>${esc(subText)}</b>
+    </div>
+
+    <div class="ntp-hd">
+        <div class="ntp-hd-left">
+            <span class="ntp-hd-ico">${acSvg}</span>
+            <div>
+                <h1>AC Products</h1>
+                <p>${esc(subText)}</p>
+            </div>
+        </div>
+        <button type="button" class="mpd-btn mpd-btn-pri" data-act="nav" data-p="products/new">${ic('plus')} Add AC model</button>
+    </div>
+
+    <div class="acp-card">${tabsHtml}${bodyHtml}</div>
 </div>`;
+}
+
+function acpOpenFilterSheet() {
+    const isCat = ACP_TAB === 'catalog';
+    const allProds = S.products || [];
+    const soldModels = acpBuildSoldModels();
+    const brands = isCat
+        ? [...new Set([...(Array.isArray(PF_CATALOG_BRANDS) ? PF_CATALOG_BRANDS : []), ...allProds.map(p => p.brand).filter(Boolean)])].sort((a, b) => a.localeCompare(b))
+        : [...new Set(soldModels.map(m => m.brand).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    const caps = isCat
+        ? [['0.8', '0.8 Ton'], ['1.0', '1.0 Ton'], ['1.5', '1.5 Ton'], ['2.0', '2.0 Ton'], ['2.5', '2.5 Ton']]
+        : [...new Set(soldModels.map(m => m.capacity).filter(Boolean))].sort().map(c => [c, c]);
+    const curBrand = isCat ? ACP_CAT_BRAND : ACP_BRAND;
+    const curCap = isCat ? ACP_CAT_CAP : ACP_CAP;
+
+    modal(`<div class="acp-fs">
+        <div class="acp-fs-hd">
+            <h2>${isCat ? 'Filter catalog' : 'Filter models'}</h2>
+            <button type="button" class="acp-fs-reset" data-act="acp-fs-reset">Reset</button>
+        </div>
+        <div class="acp-fs-field">
+            <label>Brand</label>
+            <div class="acp-sel-wrap has-ico">
+                <span class="acp-sel-ico">${ic('search')}</span>
+                <select id="acp-fs-brand">
+                    <option value="all"${curBrand === 'all' ? ' selected' : ''}>All brands</option>
+                    ${brands.map(b => `<option value="${esc(b)}"${curBrand === b ? ' selected' : ''}>${esc(b)}</option>`).join('')}
+                </select>
+            </div>
+        </div>
+        <div class="acp-fs-field">
+            <label>Capacity</label>
+            <div class="acp-sel-wrap">
+                <select id="acp-fs-cap">
+                    <option value="all"${curCap === 'all' ? ' selected' : ''}>All capacities</option>
+                    ${caps.map(([v, l]) => `<option value="${esc(v)}"${curCap === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}
+                </select>
+            </div>
+        </div>
+        ${isCat ? `
+        <div class="acp-fs-field">
+            <label>Star rating</label>
+            <div class="acp-fs-pills" data-group="star">
+                ${[['all', 'All'], ['3 Star', '3 star'], ['4 Star', '4 star'], ['5 Star', '5 star']].map(([v, l]) =>
+                    `<button type="button" class="acp-fs-pill${ACP_CAT_STAR === v ? ' on' : ''}" data-act="acp-fs-pill" data-group="star" data-val="${v}">${l}</button>`
+                ).join('')}
+            </div>
+        </div>
+        <div class="acp-fs-field">
+            <label>Type</label>
+            <div class="acp-fs-pills" data-group="type">
+                ${[['all', 'All'], ['Inverter', 'Inverter'], ['Fixed Speed', 'Fixed speed']].map(([v, l]) =>
+                    `<button type="button" class="acp-fs-pill${ACP_CAT_TYPE === v ? ' on' : ''}" data-act="acp-fs-pill" data-group="type" data-val="${v}">${l}</button>`
+                ).join('')}
+            </div>
+        </div>` : ''}
+        <button type="button" class="btn pri acp-fs-apply" data-act="acp-fs-apply">Apply filters</button>
+    </div>`);
 }
 
 let PD_TAB = 'all';
 let PD_SN_Q = '';
 
+function pdServiceState(st, dt) {
+    if (st === 'Completed') return { cls: 'ok', label: 'Completed' };
+    if (!dt) return { cls: 'mu', label: '—' };
+    const diff = Math.round((new Date(dt + 'T00:00:00Z') - new Date(D(0) + 'T00:00:00Z')) / 864e5);
+    if (diff < 0) return { cls: 'er', label: 'Overdue' };
+    if (diff <= 30) return { cls: 'wa', label: 'Due soon' };
+    return { cls: 'ac', label: 'Upcoming' };
+}
+
+let PD_SPEC_OPEN = true;
+
 function prodPage(id) {
     const p = S.products.find(x => x.id === id);
     if (!p) return nf('products', 'AC Product');
 
-    const salesForProd = S.sales.filter(s => s.pid === id || (s.brand === p.brand && s.model === p.model));
-    const allUnits = (p.units || []).map(u => {
-        const matchedSale = salesForProd.find(s => s.sn === u.sn);
-        const isSold = u.st === 'Sold' || !!matchedSale;
-        return { sn: u.sn, isSold, sale: matchedSale || null };
+    const salesForProd = S.sales
+        .filter(s => s.pid === id || (String(s.brand || '').toLowerCase() === String(p.brand || '').toLowerCase() && String(s.model || '').toLowerCase() === String(p.model || '').toLowerCase()))
+        .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+
+    const totalSold = salesForProd.reduce((sum, s) => sum + (+s.quantity || 1), 0);
+    let servicesDue = 0;
+    let servicesDone = 0;
+    salesForProd.forEach(s => {
+        const s1 = pdServiceState(s.srv1Status, s.srv1Date);
+        const s2 = pdServiceState(s.srv2Status, s.srv2Date);
+        if (s1.cls === 'ok') servicesDone++;
+        else if (s1.cls === 'wa' || s1.cls === 'er') servicesDue++;
+        if (s2.cls === 'ok') servicesDone++;
+        else if (s2.cls === 'wa' || s2.cls === 'er') servicesDue++;
     });
 
-    allUnits.sort((a, b) => Number(a.isSold) - Number(b.isSold));
-
-    const inStockCount = allUnits.filter(u => !u.isSold).length;
-    const soldCount = allUnits.filter(u => u.isSold).length;
-
     const term = PD_SN_Q.toLowerCase().trim();
-    const visibleUnits = allUnits.filter(u => {
-        if (PD_TAB === 'in' && u.isSold) return false;
-        if (PD_TAB === 'sold' && !u.isSold) return false;
-        if (term) {
-            const hay = (u.sn + ' ' + (u.sale ? u.sale.custName : '')).toLowerCase();
-            if (!hay.includes(term)) return false;
-        }
-        return true;
+    const visibleSales = salesForProd.filter(s => {
+        if (!term) return true;
+        const hay = [s.sn, s.custName, s.custPhone, s.shopName, s.date].join(' ').toLowerCase();
+        return hay.includes(term);
     });
 
     const capLabel = String(p.capacity || '1.5 Ton').toLowerCase();
     const starLabel = String(p.star || '5 Star').toLowerCase();
     const warrantyClean = String(p.warranty || '1 year comprehensive · 10 years compressor').replace(/\s*\+\s*/g, ' · ');
 
+    const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+    const chevUpSvg = `<svg class="pd-spec-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>`;
     const slidersSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>`;
-    const barcodeSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5v14M7 5v14M11 5v14M15 5v14M19 5v14M22 5v14"/></svg>`;
+    const receiptSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16v18l-2.67-2L14.67 21 12 19l-2.67 2-2.66-2L4 21V3z"/><path d="M8 8h8M8 12h8M8 16h4"/></svg>`;
     const starSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>`;
     const shieldSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`;
     const editSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`;
     const copySvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+    const chevRight = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`;
 
-    const tabs = [
-        { id: 'all', label: 'All units', cnt: allUnits.length },
-        { id: 'in', label: 'In stock', cnt: inStockCount },
-        { id: 'sold', label: 'Sold', cnt: soldCount }
-    ];
+    const subStats = `${totalSold} ${totalSold === 1 ? 'unit' : 'units'} sold • ${servicesDue} ${servicesDue === 1 ? 'service' : 'services'} due • ${servicesDone} completed`;
 
-    return `<div class="pg pd-page">
+    return `<div class="pg pd-page pd-detail-has-sticky">
+    <div class="pd-mob-bar">
+        <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="products" aria-label="Back">${backSvg}</button>
+        <h1>Model details</h1>
+    </div>
+
     <div class="nsf-top">
-        <nav class="nsf-bc">
+        <nav class="nsf-bc pd-desk-bc">
             <button type="button" data-act="nav" data-p="products">AC Products</button>
             <span>/</span>
             <span>Model details</span>
@@ -2257,7 +3211,7 @@ function prodPage(id) {
         <div class="pd-hd">
             <div>
                 <h1>${esc(p.brand)} ${esc(p.model)}</h1>
-                <p class="pd-hd-sub">${esc(capLabel)} &bull; ${esc(starLabel)} &bull; ${esc(p.invType || 'Inverter')}</p>
+                <p class="pd-hd-sub">${esc(capLabel)} &bull; <span class="acp-rating">${starSvg}<span>${esc(starLabel)}</span></span> &bull; ${esc(p.invType || 'Inverter')}</p>
             </div>
             <div class="pd-hd-acts">
                 <button type="button" class="mpd-btn mpd-btn-out" data-act="nav" data-p="products/edit/${id}">${editSvg} Edit model</button>
@@ -2267,78 +3221,233 @@ function prodPage(id) {
     </div>
 
     <div class="pd-grid">
+        <section class="pd-card pd-spec-card${PD_SPEC_OPEN ? ' open' : ''}">
+            <button type="button" class="pd-spec-toggle" data-act="pd-toggle-spec" aria-expanded="${PD_SPEC_OPEN}">
+                <div class="pd-card-t">${slidersSvg}<h2>Specifications</h2></div>
+                ${chevUpSvg}
+            </button>
+            <div class="pd-spec-body">
+                <dl class="pd-specs-list">
+                    <div class="pd-spec-row"><dt>Brand</dt><dd>${esc(p.brand)}</dd></div>
+                    <div class="pd-spec-row"><dt>Model number</dt><dd>${esc(p.model)}</dd></div>
+                    <div class="pd-spec-row"><dt>Capacity</dt><dd>${esc(capLabel)}</dd></div>
+                    <div class="pd-spec-row"><dt>Energy rating</dt><dd><span class="acp-rating">${starSvg}<span>${esc(starLabel)}</span></span></dd></div>
+                    <div class="pd-spec-row"><dt>Type</dt><dd>${esc(p.invType || 'Inverter')}</dd></div>
+                    <div class="pd-spec-row"><dt>Condenser</dt><dd>${esc(p.condenser || '100% Copper')}</dd></div>
+                    <div class="pd-spec-row"><dt>Refrigerant</dt><dd>${esc(p.gas || 'R32')}</dd></div>
+                </dl>
+                <div class="pd-warranty-clean">
+                    ${shieldSvg}
+                    <span>${esc(warrantyClean)}</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="pd-card pd-sh-card">
+            <div class="pd-card-hd pd-sh-hd">
+                <div class="pd-sh-title">
+                    <span class="pd-sh-ico">${receiptSvg}</span>
+                    <div>
+                        <h2>Sales history</h2>
+                        <p class="pd-sh-sub">${esc(subStats)}</p>
+                    </div>
+                </div>
+                <div class="pd-sn-search">
+                    ${ic('search')}
+                    <input id="pd-sn-search-input" type="text" placeholder="Search customer or serial number" value="${esc(PD_SN_Q)}" aria-label="Search customer or serial number">
+                </div>
+            </div>
+
+            <div class="pd-sh-tbl-wrap">
+                <table class="pd-tbl pd-sh-tbl">
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Serial number</th>
+                            <th>Sale date</th>
+                            <th>1st service</th>
+                            <th>2nd service</th>
+                            <th class="num"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${visibleSales.map(s => {
+                            const s1 = pdServiceState(s.srv1Status, s.srv1Date);
+                            const s2 = pdServiceState(s.srv2Status, s.srv2Date);
+                            const branch = (s.shopName || '').replace(/^Mobile Point AC Care\s*-\s*/i, '') || S.set.store || '';
+                            return `<tr class="pd-sh-row" data-act="nav" data-p="sales/${esc(s.id)}">
+                                <td data-label="Customer">
+                                    <div class="pd-cust-cell">
+                                        <span class="pd-cust-av">${esc(ini(s.custName))}</span>
+                                        <div class="pd-cust-meta">
+                                            <b>${esc(s.custName)}</b>
+                                            <small>${esc(s.custPhone || '')}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td data-label="Serial number">
+                                    <span class="pd-sn-cell">
+                                        <b>${esc(s.sn || '—')}</b>
+                                        ${s.sn ? `<button type="button" class="pd-copy-btn" data-act="pd-copy-sn" data-sn="${esc(s.sn)}" title="Copy serial number" aria-label="Copy ${esc(s.sn)}">${copySvg}</button>` : ''}
+                                    </span>
+                                </td>
+                                <td data-label="Sale date">
+                                    <div class="pd-date-cell">
+                                        <b>${esc(fdt(s.date))}</b>
+                                        ${branch ? `<small>${esc(branch)}</small>` : ''}
+                                    </div>
+                                </td>
+                                <td data-label="1st service">
+                                    <div class="pd-srv-cell">
+                                        <b>${s.srv1Date ? esc(fdt(s.srv1Date)) : '—'}</b>
+                                        <span class="pd-srv-st ${s1.cls}"><i></i>${s1.label}</span>
+                                    </div>
+                                </td>
+                                <td data-label="2nd service">
+                                    <div class="pd-srv-cell">
+                                        <b>${s.srv2Date ? esc(fdt(s.srv2Date)) : '—'}</b>
+                                        <span class="pd-srv-st ${s2.cls}"><i></i>${s2.label}</span>
+                                    </div>
+                                </td>
+                                <td class="num" data-label="Action">
+                                    <button type="button" class="pd-view-link" data-act="nav" data-p="sales/${esc(s.id)}">View sale ${chevRight}</button>
+                                </td>
+                            </tr>`;
+                        }).join('') || `<tr><td colspan="6" class="empty" style="padding:36px 16px">${term ? 'No matching sales found.' : 'No sales recorded for this model yet.'}</td></tr>`}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pd-sh-mob-list">
+                ${visibleSales.map(s => {
+                    const s1 = pdServiceState(s.srv1Status, s.srv1Date);
+                    const s2 = pdServiceState(s.srv2Status, s.srv2Date);
+                    const branch = (s.shopName || '').replace(/^Mobile Point AC Care\s*-\s*/i, '') || S.set.store || '';
+                    return `<div class="pd-sh-mob-card-v2">
+                        <div class="pd-sh-mob-head">
+                            <div class="pd-cust-cell">
+                                <span class="pd-cust-av">${esc(ini(s.custName))}</span>
+                                <div class="pd-cust-meta">
+                                    <b>${esc(s.custName)}</b>
+                                    <small>${esc(s.custPhone || '')}</small>
+                                </div>
+                            </div>
+                            <button type="button" class="pd-view-link" data-act="nav" data-p="sales/${esc(s.id)}">View sale ${chevRight}</button>
+                        </div>
+                        <dl class="pd-sh-mob-kv">
+                            <div><dt>Serial number</dt><dd><span class="pd-sn-cell"><b>${esc(s.sn || '—')}</b>${s.sn ? `<button type="button" class="pd-copy-btn" data-act="pd-copy-sn" data-sn="${esc(s.sn)}" aria-label="Copy ${esc(s.sn)}">${copySvg}</button>` : ''}</span></dd></div>
+                            <div><dt>Sale date</dt><dd>${esc(fdt(s.date))}</dd></div>
+                            ${branch ? `<div><dt>Branch</dt><dd>${esc(branch)}</dd></div>` : ''}
+                        </dl>
+                        <div class="pd-sh-mob-srvs">
+                            <div class="pd-sh-mob-srv">
+                                <small>1st service</small>
+                                <b>${s.srv1Date ? esc(fdt(s.srv1Date)) : '—'}</b>
+                                <span class="pd-srv-st ${s1.cls}"><i></i>${s1.label}</span>
+                            </div>
+                            <div class="pd-sh-mob-srv">
+                                <small>2nd service</small>
+                                <b>${s.srv2Date ? esc(fdt(s.srv2Date)) : '—'}</b>
+                                <span class="pd-srv-st ${s2.cls}"><i></i>${s2.label}</span>
+                            </div>
+                        </div>
+                    </div>`;
+                }).join('') || `<div class="empty" style="padding:28px 16px">${term ? 'No matching sales found.' : 'No sales recorded for this model yet.'}</div>`}
+            </div>
+        </section>
+    </div>
+
+    <div class="pd-mob-sticky-bar">
+        <button type="button" class="mpd-btn mpd-btn-out" data-act="nav" data-p="products/edit/${id}">${editSvg} Edit model</button>
+        <button type="button" class="mpd-btn mpd-btn-pri" data-act="pd-record-sale" data-pid="${esc(p.id)}">${ic('plus')} Record sale</button>
+    </div>
+</div>`;
+}
+
+function catalogModelPage() {
+    const item = window.__VIEW_CATALOG_MODEL;
+    if (!item) return nf('products', 'Catalog model');
+
+    const brand = item.brand || '—';
+    const model = item.model || '—';
+    const capLabel = String(item.capacity || '1.5 Ton').toLowerCase();
+    const starLabel = String(item.star || '5 Star').toLowerCase();
+    const typeLabel = item.invType || item.inv_type || 'Inverter';
+    const condenser = item.condenser || '100% Copper';
+    const gas = item.gas || 'R32';
+    const warrantyClean = String(item.warranty || '1 year comprehensive · 10 years compressor').replace(/\s*\+\s*/g, ' · ');
+    const payload = encodeURIComponent(JSON.stringify({
+        brand: item.brand || '',
+        model: item.model || '',
+        capacity: item.capacity || '1.5 Ton',
+        star: item.star || '5 Star',
+        invType: typeLabel,
+    }));
+
+    const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+    const slidersSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>`;
+    const starSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>`;
+    const shieldSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`;
+    const infoSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>`;
+
+    return `<div class="pg pd-page pd-cat-detail pd-detail-has-sticky">
+    <div class="pd-mob-bar">
+        <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="products" aria-label="Back">${backSvg}</button>
+        <h1>Catalog model</h1>
+    </div>
+
+    <div class="nsf-top">
+        <nav class="nsf-bc pd-desk-bc">
+            <button type="button" data-act="nav" data-p="products">AC Products</button>
+            <span>/</span>
+            <span>BEE catalog</span>
+            <span>/</span>
+            <span>${esc(model)}</span>
+        </nav>
+        <div class="pd-hd">
+            <div>
+                <div class="pd-cat-title-row">
+                    <h1>${esc(brand)} ${esc(model)}</h1>
+                    <span class="pd-cat-badge">BEE Catalog</span>
+                </div>
+                <p class="pd-hd-sub">${esc(capLabel)} &bull; <span class="acp-rating">${starSvg}<span>${esc(starLabel)}</span></span> &bull; ${esc(typeLabel)}</p>
+            </div>
+            <div class="pd-hd-acts">
+                <button type="button" class="mpd-btn mpd-btn-pri" data-act="acp-cat-sell" data-item="${payload}">${ic('plus')} Sell this model</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="pd-cat-layout">
         <section class="pd-card">
             <div class="pd-card-hd">
                 <div class="pd-card-t">${slidersSvg}<h2>Specifications</h2></div>
             </div>
             <dl class="pd-specs-list">
-                <div class="pd-spec-row"><dt>Brand</dt><dd>${esc(p.brand)}</dd></div>
-                <div class="pd-spec-row"><dt>Model number</dt><dd>${esc(p.model)}</dd></div>
+                <div class="pd-spec-row"><dt>Brand</dt><dd>${esc(brand)}</dd></div>
+                <div class="pd-spec-row"><dt>Model number</dt><dd>${esc(model)}</dd></div>
                 <div class="pd-spec-row"><dt>Capacity</dt><dd>${esc(capLabel)}</dd></div>
                 <div class="pd-spec-row"><dt>Energy rating</dt><dd><span class="acp-rating">${starSvg}<span>${esc(starLabel)}</span></span></dd></div>
-                <div class="pd-spec-row"><dt>Type</dt><dd>${esc(p.invType || 'Inverter')}</dd></div>
-                <div class="pd-spec-row"><dt>Condenser</dt><dd>${esc(p.condenser || '100% Copper')}</dd></div>
-                <div class="pd-spec-row"><dt>Refrigerant</dt><dd>${esc(p.gas || 'R32')}</dd></div>
+                <div class="pd-spec-row"><dt>Type</dt><dd>${esc(typeLabel)}</dd></div>
+                <div class="pd-spec-row"><dt>Condenser</dt><dd>${esc(condenser)}</dd></div>
+                <div class="pd-spec-row"><dt>Refrigerant</dt><dd>${esc(gas)}</dd></div>
             </dl>
-            <div class="pd-warranty">
+            <div class="pd-warranty-clean">
                 ${shieldSvg}
-                <div>
-                    <b>Manufacturer warranty</b>
-                    <small>${esc(warrantyClean)}</small>
-                </div>
+                <span>${esc(warrantyClean)}</span>
             </div>
         </section>
 
-        <section class="pd-card">
-            <div class="pd-card-hd">
-                <div class="pd-card-t">${barcodeSvg}<h2>Unit inventory</h2></div>
-                <div class="pd-sn-search">
-                    ${ic('search')}
-                    <input id="pd-sn-search-input" type="text" placeholder="Search serial number" value="${esc(PD_SN_Q)}" aria-label="Search serial number">
-                </div>
-            </div>
-            <div class="pd-tabs" role="tablist">
-                ${tabs.map(t => `<button type="button" class="pd-tab${PD_TAB === t.id ? ' on' : ''}" data-act="pd-tab" data-v="${t.id}" role="tab" aria-selected="${PD_TAB === t.id}">
-                    <span>${t.label}</span>
-                    <span class="ntp-tab-cnt">${t.cnt}</span>
-                </button>`).join('')}
-            </div>
-            <div class="pd-tbl-wrap">
-                <table class="pd-tbl">
-                    <thead>
-                        <tr>
-                            <th>Serial number</th>
-                            <th>Status</th>
-                            <th>Customer</th>
-                            <th>Sale date</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${visibleUnits.map(u => `<tr>
-                            <td data-label="Serial number">
-                                <span class="pd-sn-cell">
-                                    <b>${esc(u.sn)}</b>
-                                    <button type="button" class="pd-copy-btn" data-act="pd-copy-sn" data-sn="${esc(u.sn)}" title="Copy serial number" aria-label="Copy ${esc(u.sn)}">${copySvg}</button>
-                                </span>
-                            </td>
-                            <td data-label="Status">
-                                ${u.isSold
-                                    ? '<span class="pd-status-pill sold"><i></i>Sold</span>'
-                                    : '<span class="pd-status-pill in"><i></i>In stock</span>'}
-                            </td>
-                            <td data-label="Customer">${u.sale ? `<b>${esc(u.sale.custName)}</b>` : '<span class="mu">—</span>'}</td>
-                            <td data-label="Sale date">${u.sale ? esc(fdt(u.sale.date)) : '<span class="mu">—</span>'}</td>
-                            <td data-label="Action">
-                                ${u.isSold && u.sale
-                                    ? `<button type="button" class="pd-act-link" data-act="nav" data-p="sales/${u.sale.id}">View sale ↗</button>`
-                                    : `<button type="button" class="pd-act-link" data-act="pd-record-sale" data-pid="${esc(p.id)}" data-sn="${esc(u.sn)}">Record sale ↗</button>`}
-                            </td>
-                        </tr>`).join('') || `<tr><td colspan="5" class="empty" style="padding:32px 16px">No serial units matching this filter.</td></tr>`}
-                    </tbody>
-                </table>
-            </div>
+        <section class="pd-card pd-cat-info-card">
+            <div class="pd-cat-info-ico">${infoSvg}</div>
+            <h3>Not sold yet</h3>
+            <p>This model comes from the BEE reference catalog and hasn't been sold by your store yet. Record a sale to start tracking serial numbers, warranty, and complimentary service reminders automatically.</p>
+            <button type="button" class="mpd-btn mpd-btn-pri" data-act="acp-cat-sell" data-item="${payload}">${ic('plus')} Record first sale</button>
         </section>
+    </div>
+
+    <div class="pd-mob-sticky-bar single">
+        <button type="button" class="mpd-btn mpd-btn-pri" data-act="acp-cat-sell" data-item="${payload}">${ic('plus')} Sell this model</button>
     </div>
 </div>`;
 }
@@ -2373,6 +3482,50 @@ function pfAddSerials(raw) {
     if (added > 0) pfRenderChips();
 }
 
+let PF_CATALOG_BRANDS = null;
+let PF_CATALOG_BRANDS_LOADING = false;
+
+function pfPopulateBrandSelect(curBrand) {
+    const sel = document.getElementById('pf-brand-select');
+    if (!sel) return;
+    const merged = [...new Set([
+        ...(Array.isArray(PF_CATALOG_BRANDS) ? PF_CATALOG_BRANDS : []),
+        ...(S.products || []).map(x => x.brand).filter(Boolean)
+    ])].sort((a, b) => a.localeCompare(b));
+    const selected = curBrand || sel.value || (merged.includes('Daikin') ? 'Daikin' : (merged[0] || ''));
+    if (!merged.length) {
+        sel.innerHTML = `<option value="">${PF_CATALOG_BRANDS_LOADING ? 'Loading brands...' : 'No brands yet — click + New brand'}</option>`;
+    } else {
+        sel.innerHTML = merged.map(b => `<option value="${esc(b)}"${b === selected ? ' selected' : ''}>${esc(b)}</option>`).join('');
+    }
+    const wrap = document.getElementById('pf-brand-sel-wrap');
+    if (wrap && typeof nsfInitCustomSelects === 'function') {
+        wrap.querySelectorAll('.mp-csel').forEach(el => el.remove());
+        sel.dataset.cselInit = '';
+        delete sel.dataset.cselInit;
+        sel.style.display = '';
+        nsfInitCustomSelects(wrap);
+    }
+}
+
+function pfLoadCatalogBrands(curBrand) {
+    if (Array.isArray(PF_CATALOG_BRANDS) || PF_CATALOG_BRANDS_LOADING) return;
+    if (!window.API || !window.API.catalog || typeof window.API.catalog.brands !== 'function') return;
+    PF_CATALOG_BRANDS_LOADING = true;
+    window.API.catalog.brands()
+        .then(res => {
+            const list = Array.isArray(res?.brands) ? res.brands : (Array.isArray(res) ? res : []);
+            PF_CATALOG_BRANDS = list.map(x => typeof x === 'string' ? x : x.brand).filter(Boolean);
+        })
+        .catch(() => {
+            PF_CATALOG_BRANDS = [];
+        })
+        .finally(() => {
+            PF_CATALOG_BRANDS_LOADING = false;
+            pfPopulateBrandSelect(curBrand);
+        });
+}
+
 function prodFormPage(id) {
     const e = id ? S.products.find(x => x.id === id) : null;
     if (id && !e) return nf('products', 'AC Product');
@@ -2382,10 +3535,13 @@ function prodFormPage(id) {
     PF_BRAND_CUSTOM = false;
 
     const knownBrands = [...new Set([
-        'Daikin', 'LG', 'Voltas', 'Hitachi', 'Blue Star', 'Lloyd', 'Carrier', 'Panasonic', 'Godrej', 'Samsung', 'O General', 'Mitsubishi Electric', 'Whirlpool', 'Haier',
+        ...(Array.isArray(PF_CATALOG_BRANDS) ? PF_CATALOG_BRANDS : []),
         ...(S.products || []).map(x => x.brand).filter(Boolean)
-    ])].sort();
-    const curBrand = e ? e.brand : (knownBrands.includes('Daikin') ? 'Daikin' : knownBrands[0]);
+    ])].sort((a, b) => a.localeCompare(b));
+    const curBrand = e ? e.brand : (knownBrands.includes('Daikin') ? 'Daikin' : (knownBrands[0] || ''));
+    if (!Array.isArray(PF_CATALOG_BRANDS)) {
+        setTimeout(() => pfLoadCatalogBrands(curBrand), 0);
+    }
     const capOpts = ['1.0 Ton', '1.5 Ton', '2.0 Ton', '0.8 Ton', '2.5 Ton'];
     const starOpts = ['5 Star', '4 Star', '3 Star', '2 Star', '1 Star'];
     const invOpts = ['Inverter', 'Dual Inverter', 'Triple Inverter', 'Fixed Speed'];
@@ -2404,7 +3560,14 @@ function prodFormPage(id) {
     const starSvg = `<svg class="pf-star-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>`;
     const searchLead = `<svg class="nsf-lead-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`;
 
-    return `<div class="pg nsf-page">
+    const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+
+    return `<div class="pg nsf-page pf-page">
+    <div class="pf-mob-bar">
+        <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="products" aria-label="Back">${backSvg}</button>
+        <h1>${e ? 'Edit AC model' : 'Add AC model'}</h1>
+    </div>
+
     <div class="nsf-top">
         <nav class="nsf-bc">
             <button type="button" data-act="nav" data-p="products">AC Products</button>
@@ -2437,7 +3600,9 @@ function prodFormPage(id) {
                     <div id="pf-brand-sel-wrap" class="nsf-search-sel">
                         ${searchLead}
                         <select name="brand_select" id="pf-brand-select" aria-label="Select brand">
-                            ${knownBrands.map(b => `<option value="${esc(b)}"${b === curBrand ? ' selected' : ''}>${esc(b)}</option>`).join('')}
+                            ${knownBrands.length
+                                ? knownBrands.map(b => `<option value="${esc(b)}"${b === curBrand ? ' selected' : ''}>${esc(b)}</option>`).join('')
+                                : `<option value="">${PF_CATALOG_BRANDS_LOADING || !Array.isArray(PF_CATALOG_BRANDS) ? 'Loading brands...' : 'No brands yet — click + New brand'}</option>`}
                         </select>
                     </div>
                     <input name="brand" id="pf-brand-input" value="${esc(curBrand)}" placeholder="Enter new brand name" style="display:none" required>
@@ -2574,22 +3739,27 @@ async function handleProdSave() {
         units: serials.map(sn => ({ sn, st: 'In stock' }))
     };
 
+    const saveBtn = document.querySelector('[data-act="prod-save"]');
+
     if (window.API && window.API.isReady) {
+        if (typeof setBtnLoading === 'function') setBtnLoading(saveBtn, true, prodId ? 'Saving...' : 'Creating...');
         try {
             if (prodId) {
                 const updated = await window.API.products.update(prodId, payload);
                 const idx = S.products.findIndex(x => x.id === prodId);
                 if (idx >= 0) S.products[idx] = updated;
-                toast('AC Model updated');
+                toast('AC Model updated', 'ok');
             } else {
                 const created = await window.API.products.create(payload);
                 S.products.unshift(created);
-                toast('AC Model created');
+                toast('AC Model created', 'ok');
             }
             DIRTY = false;
             go('products');
         } catch (err) {
             toast(err.message || 'Failed to save AC model', 'er');
+        } finally {
+            if (typeof setBtnLoading === 'function') setBtnLoading(saveBtn, false);
         }
         return;
     }
@@ -2621,6 +3791,7 @@ let SM_DATE = 'all';
 let SM_BRANCH = 'all';
 let SM_INST = 'all';
 let SM_SRV = 'all';
+let SM_SORT = 'newest';
 let SALE_CUST_MODE = 'existing';
 let SALE_PROD_MODE = 'existing';
 
@@ -2746,7 +3917,15 @@ function salesPage() {
         );
     }
 
-    list.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.id || '').localeCompare(a.id || ''));
+    if (SM_SORT === 'oldest') {
+        list.sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.id || '').localeCompare(b.id || ''));
+    } else {
+        list.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.id || '').localeCompare(a.id || ''));
+    }
+
+    const activeFilterCount = (SM_BRANCH !== 'all' ? 1 : 0) + (SM_INST !== 'all' ? 1 : 0) + (SM_SRV !== 'all' ? 1 : 0) + (SM_SORT !== 'newest' ? 1 : 0);
+    const smDateLbl = { all: 'All dates', '30d': 'Last 30 days', '90d': 'Last 90 days', year: 'This year' }[SM_DATE] || 'All dates';
+    const slidersSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>`;
 
     const bagSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`;
     const checkCircleSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>`;
@@ -2754,6 +3933,31 @@ function salesPage() {
     const moreSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>`;
 
     return `<div class="pg sm-page">
+    <div class="sm-mob-hero">
+        <div class="sm-mob-title-row">
+            <h1>Sales</h1>
+            <button type="button" class="mpd-btn mpd-btn-pri sm-mob-rec" data-act="nav" data-p="sales/new">${ic('plus')} Record sale</button>
+        </div>
+        <div class="mpd-range-wrap" id="sm-mob-date-wrap" style="align-self:flex-start">
+            <button type="button" class="sm-mob-date-btn" data-act="sm-mob-date" aria-haspopup="listbox" aria-expanded="false">
+                ${calSvg}
+                <span>${esc(smDateLbl)}</span>
+                <svg class="mpd-range-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="mpd-range-menu" role="listbox" aria-label="Filter by date range">
+                ${[
+                    ['all', 'All dates'],
+                    ['30d', 'Last 30 days'],
+                    ['90d', 'Last 90 days'],
+                    ['year', 'This year']
+                ].map(([val, lbl]) => `<button type="button" class="mpd-range-opt${SM_DATE === val ? ' on' : ''}" role="option" aria-selected="${SM_DATE === val}" data-act="sm-mob-date-set" data-v="${val}">
+                    <span>${lbl}</span>
+                    ${SM_DATE === val ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>` : ''}
+                </button>`).join('')}
+            </div>
+        </div>
+    </div>
+
     <div class="ntp-hd">
         <div class="ntp-hd-left">
             <span class="ntp-hd-ico">${bagSvg}</span>
@@ -2831,6 +4035,39 @@ function salesPage() {
             </div>
         </div>
 
+        <div class="sm-mob-search-row">
+            <div class="sm-search sm-mob-s">
+                ${ic('search')}
+                <input id="sm-mob-sq" placeholder="Search customer, model or serial" value="${esc(SQ)}" aria-label="Search sales">
+            </div>
+            <button type="button" class="sm-mob-fbtn${activeFilterCount ? ' has-f' : ''}" data-act="sm-mob-filters" aria-label="Filters">
+                ${slidersSvg}
+                ${activeFilterCount ? '<span class="sm-mob-fdot"></span>' : ''}
+            </button>
+        </div>
+
+        <div class="sm-mob-meta">
+            <b>${list.length} ${list.length === 1 ? 'sale' : 'sales'}</b>
+            <button type="button" class="sm-mob-sort" data-act="sm-sort-toggle">${SM_SORT === 'oldest' ? 'Oldest first ↑' : 'Newest first ↓'}</button>
+        </div>
+
+        <div class="sm-mob-list">
+            ${list.map(s => {
+                const isInstalled = s.installDate && s.installDate <= D(0);
+                return `<button type="button" class="sm-mob-card" data-act="nav" data-p="sales/${s.id}">
+                    <div class="sm-mob-card-b">
+                        <div class="sm-mob-card-top">
+                            <b>${esc(s.custName)}</b>
+                            <span class="sm-mob-pill ${isInstalled ? 'ok' : 'wa'}"><i></i>${isInstalled ? 'Installed' : 'Pending'}</span>
+                        </div>
+                        <span class="sm-mob-card-mod">${esc(s.brand)} ${esc(s.model)}</span>
+                        <span class="sm-mob-card-sub">${esc(s.id)} &middot; ${esc(fdt(s.date))}</span>
+                    </div>
+                    <span class="sm-mob-card-chev" aria-hidden="true">›</span>
+                </button>`;
+            }).join('') || `<div class="empty" style="padding:28px 14px">No sales matching these filters.</div>`}
+        </div>
+
         <div class="sm-tbl-wrap">
             <table class="sm-tbl">
                 <thead>
@@ -2846,7 +4083,7 @@ function salesPage() {
                     </tr>
                 </thead>
                 <tbody>
-                    ${list.map(s => {
+                    ${mpPaginate(list, 'sales', 10).items.map(s => {
                         const isInstalled = s.installDate && s.installDate <= D(0);
                         return `<tr data-act="nav" data-p="sales/${s.id}">
                             <td data-label="Sale">
@@ -2870,7 +4107,7 @@ function salesPage() {
                             </td>
                             <td data-label="1st service">${smSrvCell(s.srv1Status, s.srv1Date)}</td>
                             <td data-label="2nd service">${smSrvCell(s.srv2Status, s.srv2Date)}</td>
-                            <td data-label="Actions" onclick="event.stopPropagation()">
+                            <td data-label="Actions">
                                 <button type="button" class="sm-more-btn" data-act="sm-more" data-id="${esc(s.id)}" aria-label="More actions">${moreSvg}</button>
                             </td>
                         </tr>`;
@@ -2878,6 +4115,7 @@ function salesPage() {
                 </tbody>
             </table>
         </div>
+        ${mpPager(mpPaginate(list, 'sales', 10))}
     </div>
 </div>`;
 }
@@ -2900,7 +4138,14 @@ function saleFormPage(id) {
     }
 
     const c = s ? (cust(s.cid) || {}) : (S.customers[0] || {});
-    const p = s ? (S.products.find(x => x.id === s.pid) || S.products[0] || {}) : (S.products[0] || {});
+    const prefill = (!s && window.__PREFILL_MODEL) ? window.__PREFILL_MODEL : null;
+    if (prefill) {
+        SALE_PROD_MODE = 'new';
+        window.__PREFILL_MODEL = null;
+    }
+    const p = s
+        ? (S.products.find(x => x.id === s.pid) || S.products[0] || {})
+        : (prefill || S.products[0] || {});
 
     const purchaseDate = s ? s.date : D(0);
     const installDate = s ? (s.installDate || '') : D(1);
@@ -2914,6 +4159,8 @@ function saleFormPage(id) {
     const srv1 = s ? s.srv1Date : cdd(purchaseDate, S.set.srv1Days || 120);
     const srv2 = s ? s.srv2Date : cdd(purchaseDate, S.set.srv2Days || 330);
     const remindDays = S.set.remindDays || 14;
+    const srv1Remind = cdd(srv1, -remindDays);
+    const srv2Remind = cdd(srv2, -remindDays);
 
     const cPhone = s ? s.custPhone : (c.phone || '');
     const cAddr = s ? s.custAddress : (c.address || '');
@@ -2932,7 +4179,23 @@ function saleFormPage(id) {
     const waSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.01 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29z"/></svg>`;
     const searchLead = `<svg class="nsf-lead-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`;
 
-    return `<div class="pg nsf-page">
+    const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+    const camSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`;
+    const upSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>`;
+
+    return `<div class="pg nsf-page nsf-step-1" id="nsf-page">
+    <div class="nsf-mob-hdr">
+        <div class="nsf-mob-hdr-row">
+            <button type="button" class="sd-mob-icon-btn" data-act="nsf-step-back" aria-label="Back">${backSvg}</button>
+            <h1>${s ? 'Edit AC sale' : 'Record new AC sale'}</h1>
+            <span class="nsf-mob-step-lbl" id="nsf-mob-step-lbl">1 of 2</span>
+        </div>
+        <div class="nsf-mob-prog" aria-hidden="true">
+            <span class="nsf-mob-pseg on" id="nsf-p1"></span>
+            <span class="nsf-mob-pseg" id="nsf-p2"></span>
+        </div>
+    </div>
+
     <div class="nsf-top">
         <nav class="nsf-bc">
             <button type="button" data-act="nav" data-p="sales">Sales</button>
@@ -2949,7 +4212,7 @@ function saleFormPage(id) {
         <input type="hidden" name="sale_id" value="${s ? esc(s.id) : ''}">
 
         <div class="nsf-grid">
-            <section class="nsf-card">
+            <section class="nsf-card nsf-s1">
                 <div class="nsf-card-hd">
                     <div class="nsf-card-t">${custIcon}<h2>Customer</h2></div>
                     <button type="button" class="nsf-link-btn" data-act="nsf-toggle-cust">${ic('plus')} New customer</button>
@@ -2999,7 +4262,7 @@ function saleFormPage(id) {
                 </div>
             </section>
 
-            <section class="nsf-card">
+            <section class="nsf-card nsf-s1">
                 <div class="nsf-card-hd">
                     <div class="nsf-card-t">${acIcon}<h2>AC product</h2></div>
                     <button type="button" class="nsf-link-btn" data-act="nsf-toggle-prod">${ic('plus')} New model</button>
@@ -3052,7 +4315,7 @@ function saleFormPage(id) {
                 </div>
             </section>
 
-            <section class="nsf-card">
+            <section class="nsf-card nsf-s2">
                 <div class="nsf-card-hd">
                     <div class="nsf-card-t">${calIcon}<h2>Purchase &amp; installation</h2></div>
                 </div>
@@ -3077,49 +4340,59 @@ function saleFormPage(id) {
                 </label>
             </section>
 
-            <section class="nsf-card">
+            <section class="nsf-card nsf-s1">
                 <div class="nsf-card-hd">
-                    <div class="nsf-card-t">${clipIcon}<h2>Documents &amp; photos</h2></div>
+                    <div class="nsf-card-t">${clipIcon}<h2>Documents &amp; photos</h2><span class="nsf-doc-cnt${SALE_IMAGES.length ? '' : ' is-hidden'}" id="sale-doc-cnt">${SALE_IMAGES.length}</span></div>
                     <span class="nsf-opt-lbl">Optional</span>
                 </div>
-                <p class="nsf-desc">Add invoices, warranty cards, installation photos or serial plates.</p>
+                <p class="nsf-desc">Attach invoices, warranty cards, installation photos or serial plates.</p>
+
+                <div class="nsf-mob-doc-btns">
+                    <button type="button" class="nsf-mob-doc-btn" data-act="nsf-cam-trigger">${camSvg}<span>Take photo</span></button>
+                    <button type="button" class="nsf-mob-doc-btn" data-act="nsf-up-trigger">${upSvg}<span>Upload files</span></button>
+                    <input type="file" id="sale-cam-input" accept="image/*" capture="environment" class="nsf-file-hidden">
+                </div>
 
                 <div class="nsf-upz" id="sale-upz">
                     <span class="nsf-upz-ico">${cloudUpIcon}</span>
                     <b>Drag images here or <span>browse</span></b>
                     <small>JPG, PNG or WebP · Multiple files allowed</small>
-                    <input type="file" id="sale-file-input" multiple accept="image/*" style="display:none">
+                    <input type="file" id="sale-file-input" multiple accept="image/*" class="nsf-file-hidden">
                 </div>
 
-                <div id="sale-img-preview-grid" class="nsf-thumbs" style="display:${SALE_IMAGES.length ? 'grid' : 'none'}">
+                <div id="sale-img-preview-grid" class="nsf-doc-grid${SALE_IMAGES.length ? '' : ' is-hidden'}">
                     ${renderImageThumbnails()}
                 </div>
             </section>
         </div>
 
-        <section class="nsf-sched-card" style="margin-top:18px">
-            <div class="nsf-card-hd" style="margin-bottom:0">
+        <section class="nsf-sched-card nsf-s2" style="margin-top:18px">
+            <div class="nsf-sched-hd">
                 <div class="nsf-card-t">${calCheckIcon}<h2>Free service schedule</h2></div>
+                <span class="nsf-sched-sub">Based on purchase date &middot; <span id="sched-purchase-date">${fdt(purchaseDate)}</span></span>
             </div>
-            <div class="nsf-sched-row">
-                <div class="nsf-step">
+            <div class="nsf-sched-grid">
+                <div class="nsf-sched-col">
                     <span class="nsf-step-num">1</span>
-                    <div>
+                    <div class="nsf-step-body">
                         <small>First service</small>
                         <b id="srv1-preview-date">${fdt(srv1)}</b>
+                        <div class="nsf-step-rem">
+                            ${waSvg}
+                            <span>Reminder on <span id="srv1-remind-date">${fdt(srv1Remind)}</span></span>
+                        </div>
                     </div>
                 </div>
-                <span class="nsf-step-line" aria-hidden="true"></span>
-                <div class="nsf-step">
+                <div class="nsf-sched-col">
                     <span class="nsf-step-num">2</span>
-                    <div>
+                    <div class="nsf-step-body">
                         <small>Second service</small>
                         <b id="srv2-preview-date">${fdt(srv2)}</b>
+                        <div class="nsf-step-rem">
+                            ${waSvg}
+                            <span>Reminder on <span id="srv2-remind-date">${fdt(srv2Remind)}</span></span>
+                        </div>
                     </div>
-                </div>
-                <div class="nsf-sched-note">
-                    ${waSvg}
-                    <span>Reminders ${remindDays} days before each service</span>
                 </div>
             </div>
         </section>
@@ -3128,22 +4401,59 @@ function saleFormPage(id) {
             <button type="button" class="mpd-btn mpd-btn-out" data-act="nav" data-p="sales">Cancel</button>
             <button type="button" class="mpd-btn mpd-btn-pri" data-act="sale-save">${ic('check')} ${s ? 'Save changes' : 'Record sale & schedule services'}</button>
         </div>
+
+        <div class="nsf-mob-ft nsf-mob-ft-1">
+            <button type="button" class="mpd-btn mpd-btn-out" data-act="nav" data-p="sales">Cancel</button>
+            <button type="button" class="mpd-btn mpd-btn-pri" data-act="nsf-step-next">Continue →</button>
+        </div>
+        <div class="nsf-mob-ft nsf-mob-ft-2">
+            <button type="button" class="mpd-btn mpd-btn-pri" style="width:100%" data-act="sale-save">${ic('check')} ${s ? 'Save changes' : 'Record sale & schedule services'}</button>
+        </div>
     </form>
 </div>`;
 }
 
 function renderImageThumbnails() {
-    if (!SALE_IMAGES || SALE_IMAGES.length === 0) {
-        return '<p class="mu" style="grid-column:1/-1;padding:8px 0;font-size:13px">No images uploaded yet</p>';
+    const cntEl = document.getElementById('sale-doc-cnt');
+    if (cntEl) {
+        const len = (SALE_IMAGES || []).length;
+        cntEl.textContent = String(len);
+        cntEl.classList.toggle('is-hidden', len === 0);
     }
+    const grid = document.getElementById('sale-img-preview-grid');
+    if (grid) {
+        grid.classList.toggle('is-hidden', !SALE_IMAGES || SALE_IMAGES.length === 0);
+        grid.removeAttribute('style');
+    }
+    if (!SALE_IMAGES || SALE_IMAGES.length === 0) {
+        return '';
+    }
+    const eyeSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    const xSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>`;
+    const fmtSize = bytes => {
+        if (!bytes || isNaN(bytes)) return 'Attached image';
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1048576) return Math.round(bytes / 1024) + ' KB';
+        return (bytes / 1048576).toFixed(1) + ' MB';
+    };
     return SALE_IMAGES.map((item, idx) => {
         const src = (item && typeof item === 'object') ? item.url : item;
-        return `
-        <div style="position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;border:1px solid var(--bd);background:var(--bg)">
-            <img src="${esc(src)}" alt="Upload ${idx + 1}" style="width:100%;height:100%;object-fit:cover;display:block;cursor:pointer" data-act="img-lightbox" data-idx="${idx}">
-            <button type="button" style="position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,0.65);color:#fff;border:0;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1;cursor:pointer" data-act="img-del" data-idx="${idx}" title="Delete image">×</button>
-        </div>
-    `;
+        const pending = (typeof SALE_PENDING_FILES !== 'undefined' && SALE_PENDING_FILES[idx]) || null;
+        const rawName = (item && typeof item === 'object' && (item.name || item.filename))
+            || (pending && pending.name)
+            || `Document_${idx + 1}.jpg`;
+        const rawSize = (item && typeof item === 'object' && item.size) || (pending && pending.size) || 0;
+        return `<div class="nsf-doc-card">
+            <img class="nsf-doc-thumb" src="${esc(src)}" alt="${esc(rawName)}" data-act="img-lightbox" data-idx="${idx}">
+            <div class="nsf-doc-meta">
+                <b class="nsf-doc-name" title="${esc(rawName)}">${esc(rawName)}</b>
+                <span class="nsf-doc-size">${esc(fmtSize(rawSize))}</span>
+            </div>
+            <div class="nsf-doc-acts">
+                <button type="button" class="nsf-doc-ico" data-act="img-lightbox" data-idx="${idx}" aria-label="Preview ${esc(rawName)}" title="Preview">${eyeSvg}</button>
+                <button type="button" class="nsf-doc-ico" data-act="img-del" data-idx="${idx}" aria-label="Remove ${esc(rawName)}" title="Remove">${xSvg}</button>
+            </div>
+        </div>`;
     }).join('');
 }
 
@@ -3215,7 +4525,17 @@ function saleDetailPage(id) {
     const locStr = [s.custLocality || c.locality, 'Vadodara', s.custPincode || c.pincode].filter(Boolean).join(', ');
     const imgs = s.images || [];
 
+    const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+
     return `<div class="pg sd-page">
+    <div class="sd-mob-bar">
+        <div class="sd-mob-bar-l">
+            <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="sales" aria-label="Back to sales">${backSvg}</button>
+            <h1>Sale details</h1>
+        </div>
+        <button type="button" class="sd-mob-icon-btn" data-act="sm-more" data-id="${esc(s.id)}" aria-label="More actions">${moreSvg}</button>
+    </div>
+
     <div class="nsf-top">
         <nav class="nsf-bc">
             <button type="button" data-act="nav" data-p="sales">Sales</button>
@@ -3228,7 +4548,7 @@ function saleDetailPage(id) {
                     <h1>${esc(s.id)}</h1>
                     <span class="cul-status ${isInstalled ? 'on' : 'off'}"${!isInstalled ? ' style="background:#FFF3E0;color:#B45309"' : ''}><i></i>${isInstalled ? 'Installed' : 'Pending'}</span>
                 </div>
-                <p class="pd-hd-sub">${esc(fdt(s.date))} &bull; ${esc(s.shopName || S.set.store)}</p>
+                <p class="pd-hd-sub">${esc(fdt(s.date))} &bull; ${esc(smShortBranch(s.shopName || S.set.store))} Branch</p>
             </div>
             <div class="cd-hd-acts">
                 <a class="cd-wa-hd" href="https://wa.me/${cleanPhone}?text=${encodeURIComponent('Hello ' + s.custName + ', message from ' + S.set.store)}" target="_blank" rel="noopener">${waSvg}<span>WhatsApp</span></a>
@@ -3246,10 +4566,13 @@ function saleDetailPage(id) {
                         <span class="cd-av" style="width:40px;height:40px;font-size:14px">${esc(ini(s.custName))}</span>
                         <b>${esc(s.custName)}</b>
                     </div>
-                    <button type="button" class="pd-act-link" data-act="nav" data-p="customers/${s.cid}">View profile ↗</button>
+                    <button type="button" class="pd-act-link" data-act="nav" data-p="customers/${s.cid}">View profile${mpArrUpRight}</button>
                 </div>
                 <div class="sd-contact-list">
-                    <div class="sd-contact-row wa">${waSvg}<span>${esc(s.custPhone || '—')}</span></div>
+                    <div class="sd-contact-row wa sd-wa-row">
+                        <div class="sd-wa-txt">${waSvg}<span>${esc(s.custPhone || '—')}</span></div>
+                        ${cleanPhone ? `<a class="sd-mob-wa-sq" href="https://wa.me/${cleanPhone}?text=${encodeURIComponent('Hello ' + s.custName + ', message from ' + S.set.store)}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">${waSvg}</a>` : ''}
+                    </div>
                     ${s.custAltPhone ? `<div class="sd-contact-row alt">${phoneSvg}<span>${esc(s.custAltPhone)}<span class="sd-alt-tag">Alternate</span></span></div>` : ''}
                     <div class="sd-contact-row pin">${pinSvg}<span>${esc(baseAddr || '—')}${locStr ? `<br><span class="mu">${esc(locStr)}</span>` : ''}</span></div>
                 </div>
@@ -3268,7 +4591,7 @@ function saleDetailPage(id) {
         </div>
 
         <div class="sd-col">
-            <section class="sd-card">
+            <section class="sd-card" id="sd-srv-sec">
                 <div class="sd-card-hd">
                     <div class="sd-card-t">${calCheckSvg}<h2>Free service schedule</h2></div>
                     <span class="sd-progress-lbl">${doneCount} of 2 completed</span>
@@ -3325,17 +4648,21 @@ function saleDetailPage(id) {
                     <input type="file" id="sd-file-input" data-sale-id="${esc(s.id)}" multiple accept="image/*" style="display:none">
                 </div>
                 ${imgs.length > 0
-                    ? `<div class="sd-docs-grid">${imgs.map((img, idx) => `<div class="sd-doc-thumb">
-                        <img src="${img}" alt="Doc ${idx + 1}" data-act="img-lightbox-view" data-src="${encodeURIComponent(img)}">
-                        <button type="button" class="sd-doc-del" data-act="sd-doc-del" data-id="${esc(s.id)}" data-idx="${idx}" title="Remove file">×</button>
-                    </div>`).join('')}</div>`
+                    ? `<div class="sd-docs-grid">${imgs.map((img, idx) => {
+                        const src = (img && typeof img === 'object') ? (img.url || '') : String(img || '');
+                        return `<div class="sd-doc-thumb">
+                            <img src="${esc(src)}" alt="Doc ${idx + 1}" data-act="img-lightbox-view" data-src="${encodeURIComponent(src)}">
+                            <button type="button" class="sd-doc-del" data-act="sd-doc-del" data-id="${esc(s.id)}" data-idx="${idx}" title="Remove file" aria-label="Remove file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+                        </div>`;
+                    }).join('')}</div>`
                     : '<p class="sd-empty-line">No files yet. Add invoices, warranty cards or installation photos.</p>'}
+                <button type="button" class="sd-mob-upload-box" data-act="sd-upload-trigger">${uploadSvg}<span>Upload files</span></button>
             </section>
 
             <section class="sd-card">
                 <div class="sd-card-hd">
                     <div class="sd-card-t">${noteSvg}<h2>Internal notes</h2></div>
-                    <button type="button" class="pd-act-link" data-act="sd-note-toggle">${s.notes ? 'Edit note' : '+ Add note'}</button>
+                    <button type="button" class="pd-act-link" data-act="sd-note-toggle">${s.notes ? 'Edit note' : `${mpPlusIco}Add note`}</button>
                 </div>
                 <p class="sd-note-text" id="sd-note-view"${!s.notes ? ' style="color:var(--mu)"' : ''}>${s.notes ? esc(s.notes) : 'No internal notes added yet.'}</p>
                 <div class="sd-note-editor" id="sd-note-editor" style="display:none">
@@ -3347,6 +4674,11 @@ function saleDetailPage(id) {
                 </div>
             </section>
         </div>
+    </div>
+
+    <div class="sd-mob-ft">
+        <button type="button" class="mpd-btn mpd-btn-out" data-act="nav" data-p="invoices/${s.invId}">${ic('file')} View invoice</button>
+        <button type="button" class="mpd-btn mpd-btn-pri" data-act="nav" data-p="sales/edit/${s.id}">${editSvg} Edit sale</button>
     </div>
 </div>`;
 }
@@ -3388,7 +4720,10 @@ async function handleSaleSave() {
     const srv1Date = cdd(saleDate, S.set.srv1Days || 120);
     const srv2Date = cdd(saleDate, S.set.srv2Days || 330);
 
+    const saveBtn = document.querySelector('[data-act="sale-save"]');
+
     if (window.API && window.API.isReady) {
+        if (typeof setBtnLoading === 'function') setBtnLoading(saveBtn, true, saleId ? 'Saving...' : 'Recording sale...');
         try {
             let customer = S.customers.find(c => c.id === cid);
             const custPayload = {
@@ -3491,6 +4826,8 @@ async function handleSaleSave() {
             go('sales/' + savedSale.id);
         } catch (err) {
             toast(err.message || 'Failed to save sale', 'er');
+        } finally {
+            if (typeof setBtnLoading === 'function') setBtnLoading(saveBtn, false);
         }
         return;
     }
@@ -3939,7 +5276,20 @@ function invoicesListPage() {
         { id: 'last', label: 'Last month', cnt: lastMonthCnt }
     ];
 
-    return `<div class="pg sm-page">
+    const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+    const phoneMini = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
+    const pinMini = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`;
+    const chevR = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`;
+
+    return `<div class="pg sm-page inv-list-page">
+    <div class="inv-mob-bar">
+        <div class="inv-mob-bar-l">
+            <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="overview" aria-label="Back">${backSvg}</button>
+            <h1>Invoices</h1>
+        </div>
+        <button type="button" class="mpd-btn mpd-btn-pri inv-mob-exp" data-act="inv-export">${dlSvg} Export list</button>
+    </div>
+
     <div class="ntp-hd">
         <div class="ntp-hd-left">
             <span class="ntp-hd-ico">${receiptSvg}</span>
@@ -3982,6 +5332,35 @@ function invoicesListPage() {
             </div>
         </div>
 
+        <div class="inv-mob-list">
+            ${rows.map(inv => {
+                const c = cust(inv.cid) || {};
+                const s = (S.sales || []).find(x => x.id === inv.saleId) || {};
+                const branch = smShortBranch(inv.shopName || S.set.store);
+                return `<div class="inv-mob-card" data-act="nav" data-p="invoices/${inv.id}">
+                    <div class="inv-mob-r1">
+                        <span class="inv-mob-id"><b>${esc(inv.id)}</b><span class="inv-mob-sep">|</span><span class="inv-mob-dt">${esc(fdt(inv.date))}</span></span>
+                        <span class="inv-deliv-pill">${ticksSvg}<span>Delivered</span></span>
+                    </div>
+                    <div class="inv-mob-r2">
+                        <div class="inv-mob-info">
+                            <b>${esc(c.name || s.custName || '—')}</b>
+                            <span>${esc(inv.brand)} ${esc(inv.model)}${inv.sn ? ' &bull; ' + esc(inv.sn) : ''}</span>
+                        </div>
+                        <div class="inv-mob-r2-acts">
+                            <button type="button" class="inv-dl-btn" data-act="inv-act" data-op="print" data-id="${esc(inv.id)}" aria-label="Download ${esc(inv.id)}">${dlSvg}</button>
+                            <span class="inv-mob-chev" aria-hidden="true">${chevR}</span>
+                        </div>
+                    </div>
+                    <div class="inv-mob-r3">
+                        <span class="inv-mob-meta">${phoneMini}<span>${esc(c.phone || s.custPhone || '—')}</span></span>
+                        <span class="inv-mob-sep">|</span>
+                        <span class="inv-mob-meta pin">${pinMini}<span>${esc(branch)}</span></span>
+                    </div>
+                </div>`;
+            }).join('') || `<div class="empty" style="padding:36px 16px">No invoices matching these filters.</div>`}
+        </div>
+
         <div class="sm-tbl-wrap">
             <table class="sm-tbl inv-tbl">
                 <thead>
@@ -3997,7 +5376,7 @@ function invoicesListPage() {
                     </tr>
                 </thead>
                 <tbody>
-                    ${rows.map(inv => {
+                    ${mpPaginate(rows, 'invoices', 10).items.map(inv => {
                         const c = cust(inv.cid) || {};
                         const s = (S.sales || []).find(x => x.id === inv.saleId) || {};
                         return `<tr data-act="nav" data-p="invoices/${inv.id}">
@@ -4019,7 +5398,7 @@ function invoicesListPage() {
                             <td data-label="Delivery">
                                 <span class="inv-deliv-pill">${ticksSvg}<span>Delivered</span></span>
                             </td>
-                            <td data-label="Actions" onclick="event.stopPropagation()">
+                            <td data-label="Actions">
                                 <span class="inv-acts-cell">
                                     <button type="button" class="inv-dl-btn" data-act="inv-act" data-op="print" data-id="${esc(inv.id)}" title="Download PDF / Print" aria-label="Download ${esc(inv.id)}">${dlSvg}</button>
                                     <button type="button" class="sm-more-btn" data-act="inv-more" data-id="${esc(inv.id)}" aria-label="More actions">${moreSvg}</button>
@@ -4030,6 +5409,7 @@ function invoicesListPage() {
                 </tbody>
             </table>
         </div>
+        ${mpPager(mpPaginate(rows, 'invoices', 10))}
     </div>
 </div>`;
 }
@@ -4049,7 +5429,17 @@ function invPage(id) {
     const waSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.01 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29z"/></svg>`;
     const infoSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>`;
 
+    const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+
     return `<div class="pg invd-page">
+    <div class="invd-mob-bar">
+        <div class="invd-mob-bar-l">
+            <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="invoices" aria-label="Back">${backSvg}</button>
+            <h1>Document preview</h1>
+        </div>
+        <button type="button" class="sd-mob-icon-btn" onclick="window.print()" aria-label="Print">${printSvg}</button>
+    </div>
+
     <div class="nsf-top invd-top">
         <nav class="nsf-bc">
             <button type="button" data-act="nav" data-p="invoices">Invoices</button>
@@ -4167,7 +5557,7 @@ function invPage(id) {
                     <div class="invd-kv-row"><dt>Payment mode</dt><dd>${esc(inv.pay || 'UPI')}</dd></div>
                     <div class="invd-kv-row"><dt>Installation</dt><dd><span class="cul-status ${isInstalled ? 'on' : 'off'}"${!isInstalled ? ' style="background:#FFF3E0;color:#B45309"' : ''}><i></i>${isInstalled ? 'Installed' : 'Pending'}</span></dd></div>
                 </dl>
-                ${inv.saleId ? `<button type="button" class="invd-view-btn" data-act="nav" data-p="sales/${inv.saleId}">View sale <span aria-hidden="true">↗</span></button>` : ''}
+                ${inv.saleId ? `<button type="button" class="invd-view-btn" data-act="nav" data-p="sales/${inv.saleId}">View sale${mpArrUpRight}</button>` : ''}
             </div>
 
             <div class="invd-side-card">
@@ -4184,6 +5574,11 @@ function invPage(id) {
 
             <div class="invd-print-hint">${infoSvg}<span>Only the document on the left will print.</span></div>
         </aside>
+    </div>
+
+    <div class="invd-mob-ft">
+        ${cleanPhone ? `<a class="invd-mob-wa" href="https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener">${waSvg}<span>Share on WhatsApp</span></a>` : ''}
+        <button type="button" class="mpd-btn mpd-btn-pri" onclick="window.print()">${dlSvg} Download PDF</button>
     </div>
 </div>`;
 }
@@ -4329,7 +5724,7 @@ function calendar() {
                 ${evs.map(e => {
                     const cls = clsOf(e);
                     const sub = e.status === 'Completed' && e.cat === 'install' ? '✓ Installed' : (e.status === 'Completed' ? '✓ Done' : e.shortType);
-                    return `<div class="sc-pill ${cls}" data-act="nav" data-p="sales/${e.saleId}" onclick="event.stopPropagation()" title="${esc(e.custName)} · ${esc(e.shortType)} · ${esc(e.brand)} ${esc(e.model)}">
+                    return `<div class="sc-pill ${cls}" data-act="nav" data-p="sales/${e.saleId}" title="${esc(e.custName)} · ${esc(e.shortType)} · ${esc(e.brand)} ${esc(e.model)}">
                         <b>${esc(e.custName)}</b>
                         <span>${esc(sub)}</span>
                     </div>`;
@@ -4434,7 +5829,7 @@ function calendar() {
                     </tr>
                 </thead>
                 <tbody>
-                    ${agEvs.map(e => {
+                    ${mpPaginate(agEvs, 'calendar', 10).items.map(e => {
                         const cls = clsOf(e);
                         const isDone = e.status === 'Completed';
                         return `<tr data-act="nav" data-p="sales/${e.saleId}">
@@ -4444,19 +5839,187 @@ function calendar() {
                             <td data-label="Status">
                                 <span class="sm-srv-badge ${cls === 'ac' ? 'ok' : cls}" style="${cls === 'ac' ? 'background:var(--acs);color:var(--ac)' : ''}"><b>${isDone ? '✓ ' : ''}${esc(statusLabel(e))}</b></span>
                             </td>
-                            <td data-label="Action" style="text-align:right" onclick="event.stopPropagation()">
+                            <td data-label="Action" style="text-align:right">
                                 ${isDone
-                                    ? `<button type="button" class="sc-view-btn" style="height:34px;padding:0 13px;font-size:13px" data-act="nav" data-p="sales/${e.saleId}">View sale ↗</button>`
+                                    ? `<button type="button" class="sc-view-btn" style="height:34px;padding:0 13px;font-size:13px" data-act="nav" data-p="sales/${e.saleId}">View sale${mpArrUpRight}</button>`
                                     : `<a class="mpd-wa-btn" href="${waUrl(e)}" target="_blank" rel="noopener">${scWaIcon()} Message</a>`}
                             </td>
                         </tr>`;
                     }).join('') || `<tr><td colspan="5" class="empty" style="padding:32px 16px">No events scheduled in ${esc(monthName)}.</td></tr>`}
                 </tbody>
             </table>
-        </div>`;
+        </div>
+        ${mpPager(mpPaginate(agEvs, 'calendar', 10))}`;
+    }
+
+    const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+    const dotColorOf = (evs) => !evs.length ? '' : (evs.some(e => clsOf(e) === 'er') ? '#DC2626' : evs.some(e => clsOf(e) === 'wa') ? '#F59E0B' : evs.some(e => clsOf(e) === 'ok') ? '#16A34A' : '#4F46E5');
+    const mobUpRow = (e, showChev = false, pillTxt = '', pillCls = '') => `<div class="scm-row" data-act="nav" data-p="sales/${e.saleId}">
+        <span class="scm-dbox"><b>${+e.date.slice(8, 10)}</b><small>${L(e.date, { month: 'short' })}</small></span>
+        <div class="scm-row-b">
+            <b>${esc(e.custName)}</b>
+            <span>${esc(e.shortType)} &bull; ${esc(e.brand)}</span>
+        </div>
+        ${pillTxt ? `<span class="scm-pill ${pillCls}">${esc(pillTxt)}</span>` : ''}
+        ${showChev ? '<span class="scm-chev" aria-hidden="true">›</span>' : ''}
+    </div>`;
+
+    let mobBodyHtml = '';
+    let mobPeriodLbl = L(ms + '-01', { month: 'long', year: 'numeric' });
+    let showTodayBtn = true;
+
+    if (CV === 'month') {
+        const firstDay = ms + '-01';
+        const startOffset = dow(firstDay);
+        const gridStart = cdd(firstDay, -startOffset);
+        const daysInMonth = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate();
+        const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+        const mCells = [];
+        for (let i = 0; i < totalCells; i++) {
+            const d = cdd(gridStart, i);
+            const isOut = !d.startsWith(ms);
+            const isToday = d === t0;
+            const dc = dotColorOf(filteredEvents.filter(e => e.date === d));
+            mCells.push(`<button type="button" class="scm-mcell${isOut ? ' out' : ''}${isToday ? ' today' : ''}" data-act="cal-day" data-d="${d}">
+                <span class="scm-mnum">${+d.slice(8, 10)}</span>
+                ${dc ? `<i class="scm-mdot" style="background:${dc}"></i>` : '<i class="scm-mdot no-dot"></i>'}
+            </button>`);
+        }
+        mobBodyHtml = `
+            <div class="scm-card scm-mcard">
+                <div class="scm-mhd">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<span>${d}</span>`).join('')}</div>
+                <div class="scm-mgrid">${mCells.join('')}</div>
+            </div>
+            <div class="scm-card">
+                <h2 class="scm-ct">${esc(monthName)} overview</h2>
+                <div class="scm-ov">
+                    <div class="scm-ov-c"><b>${mTotal}</b><small>Total</small></div>
+                    <div class="scm-ov-c"><b class="wa">${mPending}</b><small>Pending</small></div>
+                    <div class="scm-ov-c"><b class="ok">${mDone}</b><small>Completed</small></div>
+                </div>
+            </div>
+            <div class="scm-card">
+                <h2 class="scm-ct">Up next</h2>
+                <div class="scm-list">${upNext.map(e => {
+                    const diff = scDaysDiff(e.date, t0);
+                    const lbl = diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : `In ${diff} days`;
+                    return mobUpRow(e, false, lbl, diff <= 1 ? 'wa' : 'mu');
+                }).join('') || '<div class="scm-empty-sm">Nothing upcoming</div>'}</div>
+            </div>`;
+    } else if (CV === 'week') {
+        const weekStart = cdd(CD, -dow(CD));
+        const weekDays = Array.from({ length: 7 }, (_, i) => cdd(weekStart, i));
+        const weekEvs = filteredEvents.filter(e => weekDays.includes(e.date));
+        const laterEvs = filteredEvents.filter(e => e.date > weekDays[6]).slice(0, 5);
+        mobPeriodLbl = `${L(weekDays[0], { day: 'numeric', month: 'short' })} – ${L(weekDays[6], { day: 'numeric', month: 'short' })}`;
+        mobBodyHtml = `
+            <div class="scm-card scm-wcard">
+                ${weekDays.map(d => {
+                    const isToday = d === t0;
+                    const dc = dotColorOf(filteredEvents.filter(e => e.date === d));
+                    return `<button type="button" class="scm-wday${isToday ? ' today' : ''}" data-act="cal-day" data-d="${d}">
+                        <small>${L(d, { weekday: 'short' })}</small>
+                        <span class="scm-mnum">${+d.slice(8, 10)}</span>
+                        ${dc ? `<i class="scm-mdot" style="background:${dc}"></i>` : '<i class="scm-mdot no-dot"></i>'}
+                    </button>`;
+                }).join('')}
+            </div>
+            <div class="scm-sec-t">This week &bull; ${weekEvs.length} ${weekEvs.length === 1 ? 'visit' : 'visits'}</div>
+            ${weekEvs.length ? weekEvs.map(e => {
+                const cls = clsOf(e);
+                return `<div class="scm-card scm-feat" data-act="nav" data-p="sales/${e.saleId}">
+                    <div class="scm-feat-top">
+                        <span class="scm-feat-dt">${L(e.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                        <span class="scm-pill ${cls}">${esc(statusLabel(e))}</span>
+                    </div>
+                    <b class="scm-feat-name">${esc(e.custName)}</b>
+                    <span class="scm-feat-sub">${esc(e.shortType)} &bull; ${esc(e.brand)} ${esc(e.model)}</span>
+                    <div class="scm-feat-acts">
+                        <a class="scm-wa-btn" href="${waUrl(e)}" target="_blank" rel="noopener">${scWaIcon()} Message</a>
+                        <button type="button" class="scm-view-btn" data-act="nav" data-p="sales/${e.saleId}">View sale ›</button>
+                    </div>
+                </div>`;
+            }).join('') : `<div class="scm-card scm-empty"><b>No visits this week</b></div>`}
+            ${laterEvs.length ? `<div class="scm-sec-t">Later visits</div><div class="scm-card scm-list-box">${laterEvs.map(e => mobUpRow(e, true)).join('')}</div>` : ''}`;
+    } else if (CV === 'day') {
+        const dayEvs = filteredEvents.filter(e => e.date === CD);
+        mobPeriodLbl = L(CD, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+        showTodayBtn = false;
+        const tomorrowStr = cdd(CD, 1);
+        const dayUp = filteredEvents.filter(e => e.date > CD && e.status !== 'Completed').slice(0, 4);
+        mobBodyHtml = `
+            ${dayEvs.length ? `<div class="scm-list">${dayEvs.map(e => {
+                const cls = clsOf(e);
+                return `<div class="scm-card scm-feat" data-act="nav" data-p="sales/${e.saleId}">
+                    <div class="scm-feat-top">
+                        <span class="scm-feat-dt">${L(e.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                        <span class="scm-pill ${cls}">${esc(statusLabel(e))}</span>
+                    </div>
+                    <b class="scm-feat-name">${esc(e.custName)}</b>
+                    <span class="scm-feat-sub">${esc(e.shortType)} &bull; ${esc(e.brand)} ${esc(e.model)}</span>
+                    <div class="scm-feat-acts">
+                        <a class="scm-wa-btn" href="${waUrl(e)}" target="_blank" rel="noopener">${scWaIcon()} Message</a>
+                        <button type="button" class="scm-view-btn" data-act="nav" data-p="sales/${e.saleId}">View sale ›</button>
+                    </div>
+                </div>`;
+            }).join('')}</div>` : `<div class="scm-card scm-empty">
+                <span class="scm-empty-ico">${ic('cal')}</span>
+                <b>No visits ${CD === t0 ? 'today' : 'on this day'}</b>
+                <button type="button" class="scm-tmr-btn" data-act="cal-day" data-d="${tomorrowStr}">Go to tomorrow →</button>
+            </div>`}
+            ${dayUp.length ? `<div class="scm-card"><h2 class="scm-ct">Up next</h2><div class="scm-list">${dayUp.map(e => {
+                const diff = scDaysDiff(e.date, t0);
+                const lbl = diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : `In ${diff} days`;
+                return mobUpRow(e, false, lbl, diff <= 1 ? 'wa' : 'mu');
+            }).join('')}</div></div>` : ''}`;
+    } else {
+        const agGroups = {};
+        filteredEvents.forEach(e => {
+            const gk = L(e.date.slice(0, 7) + '-01', { month: 'long', year: 'numeric' });
+            (agGroups[gk] = agGroups[gk] || []).push(e);
+        });
+        const gKeys = Object.keys(agGroups);
+        mobBodyHtml = gKeys.length ? gKeys.map(gk => `
+            <div class="scm-sec-t">${esc(gk)}</div>
+            <div class="scm-card scm-list-box">
+                ${agGroups[gk].map(e => {
+                    const cls = clsOf(e);
+                    const lbl = e.status === 'Completed' ? '✓ Completed' : statusLabel(e);
+                    return mobUpRow(e, true, lbl, cls);
+                }).join('')}
+            </div>`).join('') : `<div class="scm-card scm-empty"><b>No events scheduled</b></div>`;
     }
 
     return `<div class="pg sc-page">
+    <div class="sc-mob-bar">
+        <div class="sc-mob-bar-l">
+            <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="overview" aria-label="Back">${backSvg}</button>
+            <h1>Service calendar</h1>
+        </div>
+        <button type="button" class="mpd-btn mpd-btn-pri sc-mob-rec" data-act="nav" data-p="sales/new">${ic('plus')} Record sale</button>
+    </div>
+
+    <div class="sc-mob-wrap">
+        <div class="sc-mob-search-row">
+            <div class="sc-search sc-mob-search">
+                ${ic('search')}
+                <input id="cal-search-mob" type="text" placeholder="Search customer or AC model" value="${esc(CAL_Q)}" aria-label="Search calendar" oninput="CAL_Q=this.value;const pos=this.selectionStart;render(true);const n=document.getElementById('cal-search-mob');if(n){n.focus();n.setSelectionRange(pos,pos);}">
+            </div>
+        </div>
+        <div class="sc-seg sc-mob-seg" role="tablist">
+            ${[['month', 'Month'], ['week', 'Week'], ['day', 'Day'], ['agenda', 'Agenda']].map(([v, lbl]) =>
+                `<button type="button" class="${CV === v ? 'on' : ''}" data-act="cal" data-v="${v}" role="tab" aria-selected="${CV === v}">${lbl}</button>`
+            ).join('')}
+        </div>
+        ${CV !== 'agenda' ? `<div class="sc-mob-nav">
+            <button type="button" class="sc-nav-btn" data-act="cal" data-v="prev" aria-label="Previous">‹</button>
+            <span class="sc-mob-ptitle">${esc(mobPeriodLbl)}</span>
+            ${showTodayBtn ? `<button type="button" class="sc-today-btn" data-act="cal" data-v="today">Today</button>` : ''}
+            <button type="button" class="sc-nav-btn" data-act="cal" data-v="next" aria-label="Next">›</button>
+        </div>` : ''}
+        <div class="sc-mob-body">${mobBodyHtml}</div>
+    </div>
+
     <div class="ntp-hd">
         <div class="ntp-hd-left">
             <span class="ntp-hd-ico">${ic('cal')}</span>
@@ -4535,7 +6098,7 @@ function calendar() {
                             <small>${esc(e.shortType)} &bull; ${esc(e.brand)}</small>
                             <div class="sc-up-acts">
                                 <a class="mpd-wa-btn" href="${waUrl(e)}" target="_blank" rel="noopener">${scWaIcon()} Message</a>
-                                <button type="button" class="sc-view-btn" data-act="nav" data-p="sales/${e.saleId}">View sale ↗</button>
+                                <button type="button" class="sc-view-btn" data-act="nav" data-p="sales/${e.saleId}">View sale${mpArrUpRight}</button>
                             </div>
                         </div>
                     </div>`;
@@ -4620,6 +6183,40 @@ function notifs() {
         }
     });
     list.sort((a, b) => (a.diff ?? 9999) - (b.diff ?? 9999));
+    const catMap = {
+        users: 'Users',
+        products: 'Products',
+        customers: 'Customers',
+        sales: 'Sales',
+        settings: 'Settings',
+        whatsapp: 'WhatsApp',
+    };
+    (S.feed || []).slice(0, 30).forEach(ev => {
+        const title = String(ev.t || '');
+        if (/^user signed in:/i.test(title)) return;
+        const key = String(ev.k || 'system').toLowerCase();
+        const cat = catMap[key] || 'Activity';
+        const nid = 'N-EV-' + ev.id;
+        if (list.some(x => x.id === nid)) return;
+        list.push({
+            id: nid,
+            isEvent: true,
+            cat,
+            t: title || 'Activity update',
+            sub: ev.time || 'Just now',
+            time: ev.time || 'Just now',
+            rawDate: D(0),
+            diff: 0,
+            custName: cat,
+            custPhone: '',
+            brand: '',
+            model: '',
+            sn: '',
+            saleId: '',
+            type: cat,
+            go: [ev.p || 'activity']
+        });
+    });
     return list;
 }
 
@@ -4793,7 +6390,16 @@ function notifPage() {
         { id: 'Sales', label: 'Installations', cnt: insCount }
     ];
 
-    return `<div class="pg ntp-page">
+    const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+    const snowSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07"/><path d="m9 4 3 3 3-3M9 20l3-3 3 3M4 9l3 3-3 3M20 9l-3 3 3 3"/></svg>`;
+
+    return `<div class="pg ntp-page ntp-main-page">
+        <div class="ntp-mob-bar">
+            <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="overview" aria-label="Back">${backSvg}</button>
+            <h1>Notifications</h1>
+            <button type="button" class="sd-mob-icon-btn" data-act="nall" aria-label="Mark all as read"${unreadCount === 0 ? ' disabled style="opacity:.45"' : ''}>${npCheckDoubleIcon()}</button>
+        </div>
+
         <div class="ntp-hd">
             <div class="ntp-hd-left">
                 <span class="ntp-hd-ico">${ic('bell')}</span>
@@ -4823,6 +6429,52 @@ function notifPage() {
                 </button>
             </div>
 
+            <div class="ntp-mob-meta">
+                <span class="ntp-mob-status">${npCheckDoubleIcon()}<span>${unreadCount === 0 ? 'All read' : unreadCount + ' unread'}</span></span>
+                <button type="button" class="ntp-sort-btn" data-act="notif-sort" title="Toggle sort order">
+                    ${sortSvg}
+                    <span>${curSort === 'asc' ? 'Earliest first' : 'Latest first'}</span>
+                    ${chevSvg}
+                </button>
+            </div>
+
+            <div class="ntp-mob-list">
+                ${filteredN.map(n => {
+                    const isEv = !!n.isEvent;
+                    const isInstall = !isEv && n.cat === 'Sales';
+                    const rd = isRd(n.id);
+                    const shortTitle = isEv
+                        ? n.t
+                        : (isInstall
+                            ? 'Pending installation'
+                            : (n.type && n.type.startsWith('2nd') ? 'Second AC service due' : 'First AC service due'));
+                    const rel = isEv ? { cls: '', text: n.time || 'Just now' } : ntpRelLabel(n.diff ?? 0);
+                    const cleanPhone = (n.custPhone || '').replace(/\D/g, '');
+                    const waUrl = !isEv && cleanPhone
+                        ? 'https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent('Hello ' + n.custName + ', message from ' + S.set.store + ' regarding your AC ' + n.type + ' due on ' + n.time)
+                        : '';
+                    const actLabel = isEv ? 'View' : 'Open sale';
+                    return `<div class="ntp-mob-card${rd ? ' read' : ' unread'}" data-act="nav" data-p="${n.go[0]}">
+                        <div class="ntp-mob-top">
+                            <span class="ntp-mob-ico ${isInstall ? 'amber' : 'indigo'}">${isEv ? ic('bell') : (isInstall ? ic('wrench') : snowSvg)}</span>
+                            <div class="ntp-mob-txt">
+                                <b>${esc(shortTitle)}</b>
+                                ${isEv
+                                    ? `<span class="ntp-mob-mod">${esc(n.cat)}</span><span class="ntp-rel">${esc(n.time || 'Just now')}</span>`
+                                    : `<span class="ntp-mob-mod">${esc(n.brand)} ${esc(n.model)}</span>
+                                       <span class="ntp-mob-cust">${esc(n.custName)}${n.custPhone ? ' &bull; ' + esc(n.custPhone) : ''}</span>
+                                       <strong class="ntp-mob-dt">${esc(fdt(n.rawDate))}</strong>
+                                       <span class="ntp-rel ${rel.cls}">${esc(rel.text)}</span>`}
+                            </div>
+                        </div>
+                        <div class="ntp-mob-acts">
+                            ${waUrl ? `<a class="ntp-mob-wa" href="${waUrl}" target="_blank" rel="noopener">${waSvg}<span>WhatsApp</span></a>` : ''}
+                            <button type="button" class="ntp-mob-open" data-act="nav" data-p="${n.go[0]}">${actLabel}${mpArrUpRight}</button>
+                        </div>
+                    </div>`;
+                }).join('') || `<div class="empty" style="padding:36px 16px">All clear — no notifications matching this filter.</div>`}
+            </div>
+
             <div class="ntp-tbl-wrap">
                 <table class="ntp-tbl">
                     <thead>
@@ -4834,24 +6486,28 @@ function notifPage() {
                         </tr>
                     </thead>
                     <tbody>
-                        ${filteredN.map(n => {
-                            const isInstall = n.cat === 'Sales';
+                        ${mpPaginate(filteredN, 'notifications', 10).items.map(n => {
+                            const isEv = !!n.isEvent;
+                            const isInstall = !isEv && n.cat === 'Sales';
                             const rd = isRd(n.id);
-                            const shortTitle = isInstall
-                                ? 'Pending installation'
-                                : (n.type && n.type.startsWith('2nd') ? '2nd AC service due' : '1st AC service due');
-                            const rel = ntpRelLabel(n.diff ?? 0);
+                            const shortTitle = isEv
+                                ? n.t
+                                : (isInstall
+                                    ? 'Pending installation'
+                                    : (n.type && n.type.startsWith('2nd') ? '2nd AC service due' : '1st AC service due'));
+                            const rel = isEv ? { cls: '', text: n.time || 'Just now' } : ntpRelLabel(n.diff ?? 0);
                             const cleanPhone = (n.custPhone || '').replace(/\D/g, '');
-                            const waUrl = cleanPhone
+                            const waUrl = !isEv && cleanPhone
                                 ? 'https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent('Hello ' + n.custName + ', message from ' + S.set.store + ' regarding your AC ' + n.type + ' due on ' + n.time)
                                 : '';
+                            const actLabel = isEv ? 'View' : 'Open sale';
                             return `<tr class="${rd ? 'read' : 'unread'}" data-act="nav" data-p="${n.go[0]}">
                                 <td data-label="Notification">
                                     <div class="ntp-main-cell">
-                                        <span class="np-v2-ico ${isInstall ? 'amber' : 'indigo'}">${isInstall ? ic('wrench') : npAcUnitIcon()}</span>
+                                        <span class="np-v2-ico ${isInstall ? 'amber' : 'indigo'}">${isEv ? ic('bell') : (isInstall ? ic('wrench') : npAcUnitIcon())}</span>
                                         <div class="ntp-cell-txt">
                                             <b class="ntp-pri">${esc(shortTitle)}</b>
-                                            <span class="ntp-sub">${esc(n.brand)} ${esc(n.model)}</span>
+                                            <span class="ntp-sub">${isEv ? esc(n.cat) : esc(n.brand + ' ' + n.model)}</span>
                                         </div>
                                     </div>
                                 </td>
@@ -4863,14 +6519,14 @@ function notifPage() {
                                 </td>
                                 <td data-label="Scheduled date">
                                     <div class="ntp-cell-txt">
-                                        <b class="ntp-pri">${esc(fdt(n.rawDate))}</b>
-                                        <span class="ntp-rel ${rel.cls}">${esc(rel.text)}</span>
+                                        <b class="ntp-pri">${isEv ? esc(n.time || 'Just now') : esc(fdt(n.rawDate))}</b>
+                                        ${isEv ? '' : `<span class="ntp-rel ${rel.cls}">${esc(rel.text)}</span>`}
                                     </div>
                                 </td>
-                                <td class="ntp-acts-cell" data-label="Actions" onclick="event.stopPropagation()">
+                                <td class="ntp-acts-cell" data-label="Actions">
                                     <div class="ntp-acts">
                                         ${waUrl ? `<a class="ntp-wa-btn" href="${waUrl}" target="_blank" rel="noopener">${waSvg}<span>WhatsApp</span></a>` : ''}
-                                        <button type="button" class="ntp-open-btn" data-act="nav" data-p="${n.go[0]}">Open sale <span aria-hidden="true">↗</span></button>
+                                        <button type="button" class="ntp-open-btn" data-act="nav" data-p="${n.go[0]}">${actLabel}${mpArrUpRight}</button>
                                     </div>
                                 </td>
                             </tr>`;
@@ -4878,6 +6534,7 @@ function notifPage() {
                     </tbody>
                 </table>
             </div>
+            ${mpPager(mpPaginate(filteredN, 'notifications', 10))}
         </div>
     </div>`;
 }
@@ -4991,15 +6648,34 @@ function actParseEvent(f) {
     const bagSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`;
     const waSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.01 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29z"/></svg>`;
     const calSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M16 2v4M8 2v4M3 9.5h18"/></svg>`;
+    const loginSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>`;
 
     let title = raw;
     let sub = '';
     let person = '';
     let iconCls = 'indigo';
     let iconSvg = bagSvg;
-    let cta = 'View sale';
+    let cta = '';
+    let signInUser = '';
 
-    if (/^sale recorded:\s*(.+?)\s+for\s+(.+)$/i.test(raw)) {
+    if (/^user signed in:\s*(.+)$/i.test(raw)) {
+        const m = raw.match(/^user signed in:\s*(.+)$/i);
+        signInUser = m[1].trim();
+        title = signInUser;
+        sub = 'Signed in';
+        person = '';
+        iconCls = 'blue';
+        iconSvg = loginSvg;
+        cta = '';
+    } else if (/^user signed out:\s*(.+)$/i.test(raw)) {
+        const m = raw.match(/^user signed out:\s*(.+)$/i);
+        title = m[1].trim();
+        sub = 'Signed out';
+        person = '';
+        iconCls = 'blue';
+        iconSvg = loginSvg;
+        cta = '';
+    } else if (/^sale recorded:\s*(.+?)\s+for\s+(.+)$/i.test(raw)) {
         const m = raw.match(/^sale recorded:\s*(.+?)\s+for\s+(.+)$/i);
         title = 'Sale recorded';
         sub = m[1].trim();
@@ -5009,15 +6685,15 @@ function actParseEvent(f) {
         cta = 'View sale';
     } else if (/whatsapp welcome sent to\s+(.+)/i.test(raw)) {
         const m = raw.match(/whatsapp welcome sent to\s+(.+)/i);
-        title = 'WhatsApp sent';
-        sub = 'Welcome message';
+        title = 'Welcome message sent';
+        sub = '';
         person = m[1].trim();
         iconCls = 'green';
         iconSvg = waSvg;
         cta = 'View message';
     } else if (/service reminder scheduled for\s+(.+)/i.test(raw)) {
         const m = raw.match(/service reminder scheduled for\s+(.+)/i);
-        title = 'Reminder scheduled';
+        title = 'Service reminder scheduled';
         sub = raw.toLowerCase().includes('2nd') ? 'Second AC service' : 'First AC service';
         person = m[1].trim();
         iconCls = 'amber';
@@ -5050,6 +6726,12 @@ function actParseEvent(f) {
         iconCls = 'indigo';
         iconSvg = ic('users');
         cta = 'View profile';
+    } else if (k === 'sales' || f.p) {
+        cta = 'View sale';
+    } else {
+        iconCls = 'blue';
+        iconSvg = ic('pulse');
+        cta = '';
     }
 
     return {
@@ -5059,7 +6741,8 @@ function actParseEvent(f) {
         person,
         iconCls,
         iconSvg,
-        cta
+        cta,
+        signInUser
     };
 }
 
@@ -5087,20 +6770,52 @@ function actPage() {
     groups.forEach(g => grouped[g] = []);
     filtered.forEach(f => {
         const parsed = actParseEvent(f);
-        grouped[parsed.group].push({ f, parsed });
+        const bucket = grouped[parsed.group];
+        if (parsed.signInUser) {
+            const existing = bucket.find(x => x.parsed.signInUser === parsed.signInUser);
+            if (existing) {
+                existing.count = (existing.count || 1) + 1;
+                existing.parsed.sub = `${existing.count} sign-ins`;
+                return;
+            }
+        }
+        bucket.push({ f, parsed, count: 1 });
     });
 
     const tabs = [
-        { id: 'All', label: 'All events', cnt: list.length },
-        { id: 'sales', label: 'Sales', cnt: salesCount },
-        { id: 'messages', label: 'WhatsApp', cnt: msgCount },
-        { id: 'calendar', label: 'Services', cnt: calCount }
+        { id: 'All', label: 'All events', shortLabel: 'All', cnt: list.length },
+        { id: 'sales', label: 'Sales', shortLabel: 'Sales', cnt: salesCount },
+        { id: 'messages', label: 'WhatsApp', shortLabel: 'WhatsApp', cnt: msgCount },
+        { id: 'calendar', label: 'Services', shortLabel: 'Services', cnt: calCount }
     ];
 
     const avPalette = ['av-indigo', 'av-indigo', 'av-amber', 'av-violet', 'av-teal'];
     let rowIdx = 0;
+    const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
 
-    return `<div class="pg ntp-page">
+    return `<div class="pg ntp-page act-page">
+        <div class="act-mob-hd">
+            <div class="act-mob-top">
+                <div class="act-mob-top-l">
+                    <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="overview" aria-label="Back">${backSvg}</button>
+                    <h1>Activity</h1>
+                </div>
+                <div class="act-date-wrap act-mob-date">
+                    <span class="act-date-ico">${ic('cal')}</span>
+                    <select id="act-date-sel-mob" aria-label="Filter by date" onchange="V.actDate=this.value;render(true)">
+                        <option value="all"${curDate === 'all' ? ' selected' : ''}>All dates</option>
+                        <option value="Today"${curDate === 'Today' ? ' selected' : ''}>Today</option>
+                        <option value="Yesterday"${curDate === 'Yesterday' ? ' selected' : ''}>Yesterday</option>
+                        <option value="Earlier"${curDate === 'Earlier' ? ' selected' : ''}>Earlier</option>
+                    </select>
+                </div>
+            </div>
+            <div class="act-search act-mob-search">
+                ${ic('search')}
+                <input id="act-search-mob" type="text" placeholder="Search activity" value="${esc(V.actQ || '')}" aria-label="Search activity" oninput="V.actQ=this.value;const pos=this.selectionStart;render(true);const n=document.getElementById('act-search-mob');if(n){n.focus();n.setSelectionRange(pos,pos);}">
+            </div>
+        </div>
+
         <div class="ntp-hd">
             <div class="ntp-hd-left">
                 <span class="ntp-hd-ico">${ic('pulse')}</span>
@@ -5137,25 +6852,30 @@ function actPage() {
             <div class="act-list">
                 ${groups.filter(g => grouped[g].length > 0).map(g => `
                     <div class="act-group-hd">${g}</div>
+                    <div class="act-group-box">
                     ${grouped[g].map(({ f, parsed }) => {
                         const avCls = avPalette[rowIdx++ % avPalette.length];
-                        return `<div class="act-row" data-act="nav" data-p="${f.p || 'sales'}">
+                        const hasLink = Boolean(parsed.cta && f.p);
+                        const mobSub = [parsed.person, parsed.sub].filter(Boolean).join(' · ');
+                        return `<div class="act-row${hasLink ? '' : ' no-link'}"${hasLink ? ` data-act="nav" data-p="${f.p}"` : ''}>
                             <div class="act-ev-cell">
                                 <span class="act-ico ${parsed.iconCls}">${parsed.iconSvg}</span>
                                 <div class="ntp-cell-txt">
                                     <b class="ntp-pri">${esc(parsed.title)}</b>
-                                    ${parsed.sub ? `<span class="ntp-sub">${esc(parsed.sub)}</span>` : ''}
+                                    ${parsed.sub ? `<span class="ntp-sub act-sub-desk">${esc(parsed.sub)}</span>` : ''}
+                                    ${mobSub ? `<span class="ntp-sub act-sub-mob">${esc(mobSub)}</span>` : ''}
                                 </div>
                             </div>
                             <div class="act-person-cell">
-                                ${parsed.person ? `<span class="act-av ${avCls}">${esc(ini(parsed.person))}</span><span class="act-person-name">${esc(parsed.person)}</span>` : '<span class="mu">—</span>'}
+                                ${parsed.person ? `<span class="act-av ${avCls}">${esc(ini(parsed.person))}</span><span class="act-person-name">${esc(parsed.person)}</span>` : ''}
                             </div>
                             <div class="act-time-cell">${esc(f.time)}</div>
                             <div class="act-cta-cell">
-                                <span class="act-cta">${esc(parsed.cta)} <span aria-hidden="true">↗</span></span>
+                                ${hasLink ? `<span class="act-cta">${esc(parsed.cta)}${mpArrUpRight}</span><span class="act-mob-chev" aria-hidden="true">›</span>` : ''}
                             </div>
                         </div>`;
                     }).join('')}
+                    </div>
                 `).join('') || '<div class="empty" style="padding:36px 16px">No activity records matching this filter.</div>'}
             </div>
         </div>
@@ -5958,10 +7678,10 @@ function automationsPage() {
                             </td>
                             <td>${esc(a.trig)}</td>
                             <td>${a.lead ? a.lead + ' days before' : 'Immediately'}</td>
-                            <td onclick="event.stopPropagation()">
+                            <td>
                                 <button type="button" class="trv-sw" role="switch" aria-checked="${a.on}" aria-label="Toggle ${esc(a.name)}" data-act="auto-toggle" data-id="${esc(a.id)}"></button>
                             </td>
-                            <td onclick="event.stopPropagation()">
+                            <td>
                                 <div class="trv-acts">
                                     <button type="button" class="trv-act-btn" data-act="auto-test" data-id="${esc(a.id)}">${ic('send')} Test</button>
                                     <button type="button" class="trv-act-btn" data-act="auto-edit" data-id="${esc(a.id)}">${editSvg} Edit</button>
@@ -5984,7 +7704,18 @@ function automationsPage() {
         content = renderWhatsAppAccountSetup(false);
     }
 
+    const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+
     return `<div class="pg au-page">
+        <div class="au-mob-bar">
+            <div class="au-mob-bar-l">
+                <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="overview" aria-label="Back">${backSvg}</button>
+                <h1>Automations</h1>
+            </div>
+            <button type="button" class="mpd-btn mpd-btn-out au-mob-sync" data-act="wa-sync" title="Sync">${ic('refresh')} Sync</button>
+        </div>
+        <div class="au-mob-live"><span class="au-live-pill"><i></i><b>WhatsApp Cloud</b> <span>${esc(wa.phone)}</span></span></div>
+
         <div class="au-hd">
             <div class="au-hd-left">
                 <h1>Automations</h1>
@@ -6161,9 +7892,11 @@ function reports() {
     const maxLoc = Math.max(1, ...locItems.map(x => x[1]));
 
     const q = RP_AUDIT_Q.toLowerCase().trim();
-    const auditRows = [...sales]
-        .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
+    const auditRowsAll = [...sales]
+        .sort((a, b) => (b.date || '').localeCompare(a.date || '') || String(b.id || '').localeCompare(String(a.id || '')))
         .filter(s => !q || [s.id, s.custName, s.custPhone, s.custLocality, s.brand, s.model, s.sn].join(' ').toLowerCase().includes(q));
+    const auditMeta = mpPaginate(auditRowsAll, 'rp-audit', 10);
+    const auditRows = auditMeta.items;
 
     const acSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="9" rx="2"/><path d="M5.5 10.5h13M7.5 17c.8.8.8 1.8 0 2.5M12 17c.8.8.8 1.8 0 2.5M16.5 17c.8.8.8 1.8 0 2.5"/></svg>`;
     const dlSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>`;
@@ -6186,7 +7919,148 @@ function reports() {
         return esc(fd(dt));
     };
 
+    const backSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+    const chevD = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
+    const mobTab = window.RP_MOB_TAB || 'overview';
+    const mobOpen = window.RP_MOB_OPEN === undefined ? (auditRows[0] ? auditRows[0].id : '') : window.RP_MOB_OPEN;
+    const rangeLbl = (rangeTabs.find(t => t.id === REP_RANGE) || rangeTabs[0]).label;
+
+    const mobAuditStatus = (s) => {
+        const isInst = s.installDate && s.installDate <= t0;
+        if (!isInst) return { lbl: 'Pending', cls: 'ac' };
+        const d1 = s.srv1Status !== 'Completed' && s.srv1Date ? mpdDaysDiff(s.srv1Date) : 9999;
+        const d2 = s.srv2Status !== 'Completed' && s.srv2Date ? mpdDaysDiff(s.srv2Date) : 9999;
+        const mn = Math.min(d1, d2);
+        if (mn < 0) return { lbl: 'Overdue', cls: 'er' };
+        if (mn <= 30) return { lbl: 'Due soon', cls: 'wa' };
+        return null;
+    };
+
     return `<div class="pg rp-page">
+    <div class="rp-mob-bar">
+        <div class="rp-mob-bar-l">
+            <button type="button" class="sd-mob-icon-btn" data-act="nav" data-p="overview" aria-label="Back">${backSvg}</button>
+            <h1>Reports &amp; analytics</h1>
+        </div>
+        <button type="button" class="rp-mob-dl-ico" data-act="export" aria-label="Export JSON">${dlSvg}</button>
+    </div>
+
+    <div class="rp-mob-wrap">
+        <div class="rp-mob-tools">
+            <div class="act-date-wrap rp-mob-range">
+                <span class="act-date-ico">${calSvg}</span>
+                <select aria-label="Report date range" onchange="REP_RANGE=this.value;render(true)">
+                    ${rangeTabs.map(t => `<option value="${t.id}"${REP_RANGE === t.id ? ' selected' : ''}>${esc(t.label)}</option>`).join('')}
+                </select>
+            </div>
+            <button type="button" class="rp-mob-exp-lnk" data-act="export">Export JSON</button>
+        </div>
+
+        <div class="rp-mob-tabs" role="tablist">
+            ${[['overview', 'Overview'], ['breakdown', 'Breakdown'], ['audit', 'Audit']].map(([id, lbl]) =>
+                `<button type="button" class="${mobTab === id ? 'on' : ''}" onclick="window.RP_MOB_TAB='${id}';render(true)">${lbl}</button>`
+            ).join('')}
+        </div>
+
+        ${mobTab === 'overview' ? `
+            <div class="rp-mob-kpis">
+                <div class="rp-mob-kpi" data-act="nav" data-p="sales">
+                    <span class="sm-kpi-ico indigo">${acSvg}</span>
+                    <div><small>Units sold</small><b>${totalSales}</b></div>
+                </div>
+                <div class="rp-mob-kpi" data-act="nav" data-p="customers">
+                    <span class="sm-kpi-ico green">${ic('users')}</span>
+                    <div><small>Active customers</small><b>${totalCust}</b></div>
+                </div>
+                <div class="rp-mob-kpi" data-act="nav" data-p="calendar">
+                    <span class="sm-kpi-ico rp-kpi-ico-blue">${ic('wrench')}</span>
+                    <div><small>Free services done</small><b>${totalSrvDone} of ${totalSrvAll}</b></div>
+                </div>
+                <div class="rp-mob-kpi" data-act="nav" data-p="calendar">
+                    <span class="sm-kpi-ico amber">${calSvg}</span>
+                    <div><small>Due in 30 days</small><b>${due30}</b></div>
+                </div>
+            </div>
+            <section class="rp-card rp-mob-card">
+                <div class="rp-card-hd"><h2>Monthly AC sales</h2><span class="mu" style="font-size:12.5px;font-weight:600">${new Date().getFullYear()}</span></div>
+                ${mpdBarChart(trendItems, { showValues: true })}
+            </section>
+            <section class="rp-card rp-mob-card">
+                <div class="rp-card-hd">
+                    <h2>Free service milestones</h2>
+                    <span class="rp-pct-pill">${srvPct}% complete</span>
+                </div>
+                <table class="rp-ms-tbl">
+                    <thead><tr><th>Service</th><th class="num">Done</th><th class="num">Upcoming</th></tr></thead>
+                    <tbody>
+                        <tr><td>First &bull; 3–5 months</td><td class="num"><b>${srv1Done}</b></td><td class="num"><b>${srv1Upcoming}</b></td></tr>
+                        <tr><td>Second &bull; Before 11 months</td><td class="num"><b>${srv2Done}</b></td><td class="num"><b>${srv2Upcoming}</b></td></tr>
+                    </tbody>
+                </table>
+                ${nextDue ? `<div class="rp-next-due">${calSvg}<span><b>Next due</b> &bull; ${esc(nextDue.custName)} &bull; ${esc(fdt(nextDue.date))}</span></div>` : ''}
+            </section>
+        ` : mobTab === 'breakdown' ? `
+            <section class="rp-card rp-mob-card">
+                <div class="rp-card-hd"><h2>Sales by brand</h2></div>
+                ${mpdDonut(brandItems, totalSales)}
+            </section>
+            <section class="rp-card rp-mob-card">
+                <div class="rp-card-hd"><h2>Sales by locality</h2></div>
+                <div class="rp-loc-list">
+                    ${locItems.map(([loc, cnt]) => {
+                        const pct = Math.max(8, Math.round((cnt / maxLoc) * 100));
+                        return `<div class="rp-loc-row">
+                            <span class="rp-loc-name">${esc(loc)}</span>
+                            <div class="rp-loc-track"><div class="rp-loc-fill" style="width:${pct}%"></div></div>
+                            <span class="rp-loc-val">${cnt} ${cnt === 1 ? 'unit' : 'units'}</span>
+                        </div>`;
+                    }).join('') || '<div class="empty">No locality data in this range</div>'}
+                </div>
+            </section>
+        ` : `
+            <section class="rp-card rp-mob-card">
+                <div class="rp-card-hd">
+                    <h2>Sales &amp; service audit</h2>
+                    <span class="rp-pct-pill">${auditRowsAll.length}</span>
+                </div>
+                <div class="acp-search" style="height:40px;width:100%;border-radius:11px;margin-bottom:4px">
+                    ${ic('search')}
+                    <input id="rp-mob-audit-q" type="text" placeholder="Search records" value="${esc(RP_AUDIT_Q)}" oninput="RP_AUDIT_Q=this.value;const pos=this.selectionStart;render(true);const n=document.getElementById('rp-mob-audit-q');if(n){n.focus();n.setSelectionRange(pos,pos);}">
+                </div>
+                <div class="rp-mob-aud-list">
+                    ${auditRows.map(s => {
+                        const isOpen = mobOpen === s.id;
+                        const st = mobAuditStatus(s);
+                        const isInst = s.installDate && s.installDate <= t0;
+                        return `<div class="rp-aud-item${isOpen ? ' open' : ''}">
+                            <button type="button" class="rp-aud-hd" onclick="window.RP_MOB_OPEN='${isOpen ? '' : esc(s.id)}';render(true)">
+                                <div class="rp-aud-hl">
+                                    <div class="rp-aud-r1">
+                                        <b>${esc(s.custName)}</b>
+                                        ${st ? `<span class="scm-pill ${st.cls}">${st.lbl}</span>` : ''}
+                                    </div>
+                                    <span class="rp-aud-sub">${esc(s.id)} &bull; ${esc(isOpen ? fdt(s.date) : fd(s.date))}</span>
+                                </div>
+                                <span class="rp-aud-chev" aria-hidden="true">${chevD}</span>
+                            </button>
+                            ${isOpen ? `<div class="rp-aud-body">
+                                <span class="rp-aud-ph">${esc(s.custPhone || '—')}${s.custLocality ? ' &bull; ' + esc(s.custLocality) : ''}</span>
+                                <div class="rp-aud-mod"><b>${esc(s.brand)} ${esc(s.model)}</b><span>${esc(s.sn || '—')}</span></div>
+                                <dl class="rp-aud-kv">
+                                    <div><dt>Installed</dt><dd>${s.installDate ? esc(fdt(s.installDate)) : 'Pending'}${!isInst && s.installDate ? ' (Pending)' : ''}</dd></div>
+                                    <div><dt>First service</dt><dd>${s.srv1Date ? esc(fdt(s.srv1Date)) : '—'}</dd></div>
+                                    <div><dt>Second service</dt><dd>${s.srv2Date ? esc(fdt(s.srv2Date)) : '—'}</dd></div>
+                                </dl>
+                                <button type="button" class="rp-aud-go" data-act="nav" data-p="sales/${s.id}">Open sale${mpArrUpRight}</button>
+                            </div>` : ''}
+                        </div>`;
+                    }).join('') || '<div class="empty" style="padding:20px">No records found.</div>'}
+                </div>
+                ${mpPager(auditMeta)}
+            </section>
+        `}
+    </div>
+
     <div class="ntp-hd">
         <div class="ntp-hd-left">
             <span class="ntp-hd-ico">${ic('chart')}</span>
@@ -6342,6 +8216,7 @@ function reports() {
                 </tbody>
             </table>
         </div>
+        ${mpPager(auditMeta)}
     </section>
 </div>`;
 }
@@ -6356,7 +8231,7 @@ function stgParseBranches(raw) {
 
 function stgRenderBranchRows(branches) {
     const editSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`;
-    const moreSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>`;
+    const trashSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
     if (!branches.length) {
         return `<div class="stg-br-empty">No branches added yet. Click <b>+ Add branch</b> to add one.</div>`;
     }
@@ -6369,8 +8244,8 @@ function stgRenderBranchRows(branches) {
                 ${i === 0 ? `<span class="stg-br-main">Main branch</span>` : ''}
             </div>
             <div class="stg-br-acts">
-                <button type="button" class="stg-ico-btn" data-act="stg-br-edit" data-idx="${i}" aria-label="Edit ${esc(b)}">${editSvg}</button>
-                <button type="button" class="stg-ico-btn" data-act="stg-br-more" data-idx="${i}" aria-label="More options for ${esc(b)}">${moreSvg}</button>
+                <button type="button" class="stg-ico-btn" data-act="stg-br-edit" data-idx="${i}" aria-label="Edit ${esc(b)}" title="Rename branch">${editSvg}</button>
+                <button type="button" class="stg-ico-btn stg-ico-danger" data-act="stg-br-del" data-idx="${i}" aria-label="Delete ${esc(b)}" title="Delete branch">${trashSvg}</button>
             </div>
         </div>
     `;
@@ -6425,8 +8300,15 @@ function settings() {
     const pinSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`;
     const calSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`;
     const checkSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
+    const backSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`;
+    const waSvg = `<svg viewBox="0 0 24 24" fill="#22c55e" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.01 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29z"/></svg>`;
 
     return `<div class="pg stg-page">
+    <div class="stg-mob-bar">
+        <button type="button" class="stg-mob-back" data-act="nav" data-p="overview" aria-label="Back">${backSvg}</button>
+        <h1>Settings</h1>
+    </div>
+
     <div class="stg-hd">
         <div class="stg-hd-left">
             <span class="stg-hd-ico">${gearSvg}</span>
@@ -6481,7 +8363,7 @@ function settings() {
                             <h2>Branch locations</h2>
                             <span class="stg-cnt" id="stg-br-cnt">${branches.length}</span>
                         </div>
-                        <button type="button" class="stg-add-lnk" data-act="stg-br-add">+ Add branch</button>
+                        <button type="button" class="stg-add-lnk" data-act="stg-br-add">${mpPlusIco}Add branch</button>
                     </div>
                     <div class="stg-br-list" id="stg-br-list">
                         ${stgRenderBranchRows(branches)}
@@ -6515,9 +8397,12 @@ function settings() {
                             </label>
                         </div>
                         <div class="stg-rem-row">
-                            <div>
-                                <div class="stg-rem-title">WhatsApp reminder</div>
-                                <div class="stg-rem-sub">Before each service due date</div>
+                            <div class="stg-rem-wa-l">
+                                <span class="stg-wa-ico" aria-hidden="true">${waSvg}</span>
+                                <div>
+                                    <div class="stg-rem-title">WhatsApp reminder</div>
+                                    <div class="stg-rem-sub">Before each service due date</div>
+                                </div>
                             </div>
                             <label class="stg-days-box">
                                 <input name="leadDays" type="number" min="0" value="${S.set.leadDays || 14}">
@@ -6527,6 +8412,36 @@ function settings() {
                     </div>
                 </section>
             </div>
+        </div>
+
+        <section class="stg-card stg-theme-card">
+            <div class="stg-card-hd">
+                <span class="stg-sec-ico">${gearSvg}</span>
+                <h2>Theme colour</h2>
+            </div>
+            <div class="stg-theme-grid">
+                ${[
+                    ['indigo', 'Indigo'],
+                    ['blue', 'Blue'],
+                    ['emerald', 'Emerald'],
+                    ['teal', 'Teal'],
+                    ['violet', 'Violet'],
+                    ['rose', 'Rose'],
+                    ['amber', 'Amber'],
+                    ['slate', 'Slate']
+                ].map(([id, label]) => {
+                    const active = (localStorage.getItem('mp-accent') || 'indigo') === id;
+                    return `<button type="button" class="stg-swatch${active ? ' on' : ''}" data-act="stg-accent" data-v="${id}">
+                        <span class="stg-swatch-dot ${id}"></span>
+                        <span>${label}</span>
+                    </button>`;
+                }).join('')}
+            </div>
+        </section>
+
+        <div class="stg-mob-ft">
+            <button type="button" class="mpd-btn mpd-btn-out" data-act="settings-cancel">Cancel</button>
+            <button type="button" class="mpd-btn mpd-btn-pri" data-act="settings-save">${checkSvg} Save changes</button>
         </div>
     </form>
 </div>`;
@@ -6541,6 +8456,7 @@ function userPermissionsPage(id) {
     const presetBadge = activePreset
         ? (activePreset === 'admin' ? 'Administrator' : PRESETS[activePreset].label)
         : 'Custom role';
+    const mobTab = window.UPM_MOB_TAB === 'modules' ? 'modules' : 'roles';
 
     const modIcons = {
         overview: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
@@ -6554,15 +8470,43 @@ function userPermissionsPage(id) {
         users: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`,
         settings: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>`
     };
+    const presetIcons = {
+        admin: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`,
+        manager: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 16v-4M12 16V8M18 16v-7"/></svg>`,
+        cashier: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+        support: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>`
+    };
     const shieldSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`;
     const checkSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
     const searchSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`;
+    const backSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`;
+    const chevDownSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
+    const chevRightSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`;
+    const reviewSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>`;
 
     const naDash = `<span class="upm-na" tabindex="0" data-tip="Not applicable" aria-label="Not applicable">—</span>`;
 
     return `<div class="pg upm-page">
+    <div class="upm-mob-bar">
+        <button type="button" class="upm-mob-back" data-act="nav" data-p="users" aria-label="Back to users">${backSvg}</button>
+        <h1>Manage access</h1>
+    </div>
+
+    <div class="upm-mob-user">
+        <div class="upm-av">${esc(initials)}</div>
+        <div class="upm-mob-uinfo">
+            <div class="upm-mob-uname">${esc(u.name)}</div>
+            <div class="upm-mob-uemail">${esc(u.email)}</div>
+        </div>
+    </div>
+
+    <div class="upm-mob-tabs" role="tablist">
+        <button type="button" class="upm-mob-tab${mobTab === 'roles' ? ' on' : ''}" data-upm-tab="roles" role="tab" aria-selected="${mobTab === 'roles'}">Role presets</button>
+        <button type="button" class="upm-mob-tab${mobTab === 'modules' ? ' on' : ''}" data-upm-tab="modules" role="tab" aria-selected="${mobTab === 'modules'}">Modules (${MODULE_DEFS.length})</button>
+    </div>
+
     <nav class="upm-bc">
-        <button type="button" class="upm-bc-lnk" data-act="nav" data-p="users">User permissions</button>
+        <button type="button" class="upm-bc-lnk" data-act="nav" data-p="users">Users</button>
         <span class="upm-bc-sep">/</span>
         <span>Manage access</span>
     </nav>
@@ -6588,20 +8532,30 @@ function userPermissionsPage(id) {
         <input type="hidden" name="user_id" value="${esc(u.id)}">
         <input type="hidden" name="preset" id="upm-preset-val" value="${esc(activePreset)}">
 
-        <section class="upm-card">
-            <h2 class="upm-card-title">Role presets</h2>
+        <section class="upm-card upm-mob-sec-roles${mobTab === 'roles' ? '' : ' upm-mob-hide'}">
+            <h2 class="upm-card-title upm-desk-title">Role presets</h2>
+            <h2 class="upm-card-title upm-mob-title">Choose a role</h2>
             <div class="upm-presets" role="radiogroup" aria-label="Role presets">
                 ${Object.entries(PRESETS).map(([k, def]) => {
                     const isOn = activePreset === k;
                     return `<button type="button" class="upm-preset${isOn ? ' on' : ''}" data-act="apply-preset" data-preset="${esc(k)}" role="radio" aria-checked="${isOn}">
+                        <span class="upm-preset-ico" aria-hidden="true">${presetIcons[k] || shieldSvg}</span>
+                        <span class="upm-preset-body">
+                            <span class="upm-preset-lbl">${esc(def.label)}</span>
+                            <span class="upm-preset-desc">${esc(def.desc || '')}</span>
+                        </span>
                         <span class="upm-radio" aria-hidden="true"></span>
-                        <span class="upm-preset-lbl">${esc(def.label)}</span>
                     </button>`;
                 }).join('')}
             </div>
+            <button type="button" class="upm-mob-review" data-upm-tab="modules">
+                <span class="upm-mob-review-ico">${reviewSvg}</span>
+                <span>Review module permissions</span>
+                <span class="upm-mob-review-arr">${chevRightSvg}</span>
+            </button>
         </section>
 
-        <section class="upm-card upm-mod-card">
+        <section class="upm-card upm-mod-card upm-mob-sec-mods${mobTab === 'modules' ? '' : ' upm-mob-hide'}">
             <div class="upm-mod-hd">
                 <h2 class="upm-card-title">Module permissions</h2>
                 <div class="upm-search">
@@ -6626,7 +8580,7 @@ function userPermissionsPage(id) {
                             const mp = p[m.id] || { enabled: false, view: false, edit: false, delete: false };
                             const q = `${m.title} ${m.desc} ${m.id}`.toLowerCase();
                             return `<tr data-mod-search="${esc(q)}">
-                                <td>
+                                <td class="upm-td-mod">
                                     <div class="upm-mod-cell">
                                         <span class="upm-mod-ico">${modIcons[m.id] || shieldSvg}</span>
                                         <div>
@@ -6635,23 +8589,25 @@ function userPermissionsPage(id) {
                                         </div>
                                     </div>
                                 </td>
-                                <td class="c">
+                                <td class="c upm-td-en">
                                     <label class="upm-switch" aria-label="Enable ${esc(m.title)}">
                                         <input type="checkbox" name="mod_${m.id}_enabled" ${mp.enabled ? 'checked' : ''}>
                                         <span class="upm-switch-track"></span>
                                     </label>
+                                    <button type="button" class="upm-mob-chev" aria-label="Toggle ${esc(m.title)} permissions">${chevDownSvg}</button>
                                 </td>
-                                <td class="c">
+                                <td class="c upm-td-chk">
                                     <label class="upm-chk" aria-label="View ${esc(m.title)}">
                                         <input type="checkbox" name="mod_${m.id}_view" ${mp.view ? 'checked' : ''}>
                                         <span class="upm-chk-box"></span>
+                                        <span class="upm-mob-chk-lbl">View</span>
                                     </label>
                                 </td>
-                                <td class="c">${m.hasEdit
-                                    ? `<label class="upm-chk" aria-label="Edit ${esc(m.title)}"><input type="checkbox" name="mod_${m.id}_edit" ${mp.edit ? 'checked' : ''}><span class="upm-chk-box"></span></label>`
+                                <td class="c upm-td-chk${m.hasEdit ? '' : ' upm-td-na'}">${m.hasEdit
+                                    ? `<label class="upm-chk" aria-label="Edit ${esc(m.title)}"><input type="checkbox" name="mod_${m.id}_edit" ${mp.edit ? 'checked' : ''}><span class="upm-chk-box"></span><span class="upm-mob-chk-lbl">Edit</span></label>`
                                     : naDash}</td>
-                                <td class="c">${m.hasDelete
-                                    ? `<label class="upm-chk" aria-label="Delete ${esc(m.title)}"><input type="checkbox" name="mod_${m.id}_delete" ${mp.delete ? 'checked' : ''}><span class="upm-chk-box"></span></label>`
+                                <td class="c upm-td-chk${m.hasDelete ? '' : ' upm-td-na'}">${m.hasDelete
+                                    ? `<label class="upm-chk" aria-label="Delete ${esc(m.title)}"><input type="checkbox" name="mod_${m.id}_delete" ${mp.delete ? 'checked' : ''}><span class="upm-chk-box"></span><span class="upm-mob-chk-lbl">Delete</span></label>`
                                     : naDash}</td>
                             </tr>`;
                         }).join('')}
@@ -6662,6 +8618,11 @@ function userPermissionsPage(id) {
                 </table>
             </div>
         </section>
+
+        <div class="upm-mob-ft">
+            <button type="button" class="mpd-btn mpd-btn-out" data-act="nav" data-p="users">Cancel</button>
+            <button type="button" class="mpd-btn mpd-btn-pri" data-act="user-perm-save">${checkSvg} Save changes</button>
+        </div>
     </form>
 </div>`;
 }
@@ -6681,14 +8642,18 @@ async function handleSettingsSave() {
         srv2Days: +fd.get('srv2Days') || 330,
         leadDays: +fd.get('leadDays') || 14
     };
+    const saveBtn = document.querySelector('[data-act="settings-save"]');
     if (window.API && window.API.isReady) {
+        if (typeof setBtnLoading === 'function') setBtnLoading(saveBtn, true, 'Saving...');
         try {
             const updated = await window.API.settings.update(payload);
             Object.assign(S.set, updated);
-            toast('Settings saved successfully');
+            toast('Settings saved successfully', 'ok');
             render(true);
         } catch (err) {
             toast(err.message || 'Failed to save settings', 'er');
+        } finally {
+            if (typeof setBtnLoading === 'function') setBtnLoading(saveBtn, false);
         }
         return;
     }
@@ -6717,7 +8682,9 @@ async function handleUserPermSave() {
         };
     });
 
+    const saveBtn = document.querySelector('[data-act="user-perm-save"]');
     if (window.API && window.API.isReady) {
+        if (typeof setBtnLoading === 'function') setBtnLoading(saveBtn, true, 'Saving...');
         try {
             const payload = { permissions };
             if (chosenPreset && PRESETS[chosenPreset]) payload.preset = chosenPreset;
@@ -6725,10 +8692,12 @@ async function handleUserPermSave() {
             const idx = S.users.findIndex(x => x.id === uid);
             if (idx >= 0) S.users[idx] = updated;
             if (currentUser && currentUser.id === uid) currentUser = updated;
-            toast('Permissions saved for ' + updated.name);
+            toast('Permissions saved for ' + updated.name, 'ok');
             go('users');
         } catch (err) {
             toast(err.message || 'Failed to save permissions', 'er');
+        } finally {
+            if (typeof setBtnLoading === 'function') setBtnLoading(saveBtn, false);
         }
         return;
     }
@@ -6740,53 +8709,459 @@ async function handleUserPermSave() {
     go('users');
 }
 
-function userNewM() {
-    const userPlusSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-3.5 3.1-6 7-6s7 2.5 7 6M19 8v6M16 11h6"/></svg>`;
+function usrModIcons() {
+    return {
+        overview: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
+        products: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="9" rx="2"/><path d="M6 10h12M7 18c0-1 1-1.5 1-2.5M12 19c0-1 1-1.5 1-2.5M17 18c0-1 1-1.5 1-2.5"/></svg>`,
+        customers: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+        sales: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 16v-4M12 16V8M18 16v-7"/></svg>`,
+        invoices: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>`,
+        calendar: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`,
+        automations: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg>`,
+        reports: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10Z"/></svg>`,
+        users: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`,
+        settings: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>`
+    };
+}
+
+function userFormPage(id) {
+    const isEdit = !!id;
+    const u = isEdit ? (S.users || []).find(x => x.id === id) : null;
+    if (isEdit && !u) return nf('users', 'User');
+    DIRTY = false;
+
+    const stripPrefix = v => String(v || '').replace(/^\+?91[\s-]*/, '').trim();
+    const activePreset = isEdit && u.preset && PRESETS[u.preset] ? u.preset : '';
+    const isActive = isEdit ? (u.status !== 'Inactive') : true;
+    const perms = isEdit ? (u.permissions || {}) : {};
+    const modIcons = usrModIcons();
+
+    const userSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>`;
     const mailSvg = `<svg class="um-lead-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`;
     const phoneSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
+    const lockSvg = `<svg class="um-lead-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+    const eyeSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
     const shieldSvg = `<svg class="um-lead-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`;
+    const searchSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`;
+    const checkSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
+    const plusSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`;
+    const backSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+    const chevDownSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
+    const shieldCardSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`;
+    const initials = isEdit ? (u.name || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase() : '';
+    const enabledCount = MODULE_DEFS.filter(m => perms[m.id] && perms[m.id].enabled).length;
 
-    modal(`<div class="um-hd">
-        <div class="um-hd-left">
-            <span class="um-hd-ico">${userPlusSvg}</span>
-            <h1>Add staff user</h1>
-        </div>
-        <button type="button" class="um-x" data-act="close" aria-label="Close">×</button>
+    return `<div class="pg uform-page${isEdit ? ' is-edit' : ' is-add'}">
+    <div class="u-mob-bar">
+        <button type="button" class="u-mob-back" data-act="nav" data-p="${isEdit ? 'users/' + esc(u.id) : 'users'}" aria-label="Back">${backSvg}</button>
+        <h1>${isEdit ? 'Edit staff user' : 'Add staff user'}</h1>
     </div>
-    <form id="new-user-form" class="um-form" data-act="save-new-user" novalidate>
-        <label class="nsf-field"><span>Full name <span class="nsf-req">*</span></span>
-            <input name="name" required placeholder="Enter full name">
-        </label>
-        <label class="nsf-field"><span>Email address <span class="nsf-req">*</span></span>
-            <div class="um-ico-input">
-                ${mailSvg}
-                <input name="email" type="email" required placeholder="name@mobilepoint.in">
+
+    <div class="uform-hd">
+        <div>
+            <nav class="uform-bc">
+                <button type="button" data-act="nav" data-p="users">Users</button>
+                <span>/</span>
+            </nav>
+            <h1>${isEdit ? 'Edit staff user' : 'Add staff user'}</h1>
+        </div>
+        <div class="uform-hd-acts">
+            <button type="button" class="mpd-btn mpd-btn-out" data-act="nav" data-p="${isEdit ? 'users/' + esc(u.id) : 'users'}">Cancel</button>
+            <button type="button" class="mpd-btn mpd-btn-pri" data-act="user-form-save">${isEdit ? checkSvg + ' Save changes' : plusSvg + ' Create user'}</button>
+        </div>
+    </div>
+
+    <form id="user-editor-form" novalidate onsubmit="return false">
+        <input type="hidden" name="user_id" value="${isEdit ? esc(u.id) : ''}">
+        <div class="uform-grid">
+            <div class="uform-left-col">
+                <section class="uform-card uform-details-card${isEdit ? ' mob-collapsed' : ''}">
+                    ${isEdit ? `<button type="button" class="uform-mob-user-acc" data-uform-acc="1" aria-expanded="false">
+                        <span class="ud-av">${esc(initials)}</span>
+                        <span class="uform-mob-uinfo">
+                            <b>${esc(u.name)}</b>
+                            <small>${esc(u.email)}</small>
+                        </span>
+                        <span class="uform-mob-acc-chev">${chevDownSvg}</span>
+                    </button>` : ''}
+                    <div class="uform-card-hd uform-details-hd">
+                        <div class="uform-card-t"><span class="u-ico-box">${userSvg}</span><h2>Staff details</h2></div>
+                    </div>
+                    <div class="uform-body uform-details-body">
+                        <label class="nsf-field"><span>Full name <span class="nsf-req">*</span></span>
+                            <input name="name" required placeholder="Enter full name" value="${isEdit ? esc(u.name) : ''}">
+                        </label>
+                        <label class="nsf-field"><span>Email address <span class="nsf-req">*</span></span>
+                            <div class="um-ico-input">
+                                ${mailSvg}
+                                <input name="email" type="email" required placeholder="name@mobilepoint.in" value="${isEdit ? esc(u.email) : ''}">
+                            </div>
+                        </label>
+                        <label class="nsf-field"><span>Phone <span class="ncf-opt">(optional)</span></span>
+                            <div class="ncf-phone-group">
+                                <span class="ncf-phone-pre" style="color:var(--tx)">${phoneSvg}<span style="margin-left:6px">+91</span></span>
+                                <input name="phone" type="tel" placeholder="Enter 10-digit number" value="${isEdit ? esc(stripPrefix(u.phone)) : ''}">
+                            </div>
+                        </label>
+                        <label class="nsf-field"><span>Password ${isEdit ? '<span class="ncf-opt">(optional)</span>' : '<span class="nsf-req">*</span>'}</span>
+                            <div class="uform-pwd-wrap">
+                                ${lockSvg}
+                                <input name="password" id="uform-password" type="password" ${isEdit ? '' : 'required'} autocomplete="new-password" placeholder="${isEdit ? 'Leave blank to keep current' : 'Minimum 6 characters'}">
+                                <button type="button" class="uform-pwd-eye" data-act="uform-pwd-toggle" aria-label="Toggle password visibility">${eyeSvg}</button>
+                            </div>
+                        </label>
+                        <label class="nsf-field uform-role-desk"><span>Role preset <span class="nsf-req">*</span></span>
+                            <div class="um-ico-input">
+                                ${shieldSvg}
+                                <select name="preset" id="uform-role-sel">
+                                    <option value="">Select a role</option>
+                                    ${Object.entries(PRESETS).map(([k, def]) => `<option value="${k}"${activePreset === k ? ' selected' : ''}>${esc(def.label)}</option>`).join('')}
+                                </select>
+                            </div>
+                        </label>
+                        <p class="uform-hint uform-role-desk-hint" id="uform-role-hint">${isEdit ? 'You can adjust individual permissions.' : 'Choose a role to fill in permissions.'}</p>
+                        <div class="uform-status-row">
+                            <span>Active user</span>
+                            <label class="upm-switch" aria-label="Active user">
+                                <input type="checkbox" name="active" ${isActive ? 'checked' : ''}>
+                                <span class="upm-switch-track"></span>
+                            </label>
+                        </div>
+                    </div>
+                </section>
             </div>
-        </label>
-        <label class="nsf-field"><span>Phone <span class="ncf-opt">(optional)</span></span>
-            <div class="ncf-phone-group">
-                <span class="ncf-phone-pre" style="color:var(--tx)">${phoneSvg}<span style="margin-left:6px">+91</span></span>
-                <input name="phone" type="tel" placeholder="Enter 10-digit number">
+
+            <section class="uform-card uform-perm-card">
+                <div class="uform-card-hd">
+                    <div class="uform-card-t"><span class="u-ico-box">${shieldCardSvg}</span><h2>Module permissions</h2><span class="uform-mob-cnt" id="uform-mob-cnt">${enabledCount}</span></div>
+                    <div class="upm-search">
+                        ${searchSvg}
+                        <input type="search" id="uform-mod-search" placeholder="Search modules" autocomplete="off">
+                    </div>
+                </div>
+                <p class="uform-mob-perm-hint">${isEdit ? 'Tap a module to expand permissions.' : 'Choose a role to fill in permissions.'}</p>
+                <div class="upm-tbl-wrap">
+                    <table class="upm-tbl uform-perm-tbl">
+                        <thead>
+                            <tr>
+                                <th>Module</th>
+                                <th class="c">Enabled</th>
+                                <th class="c">View</th>
+                                <th class="c">Edit</th>
+                                <th class="c">Delete</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${MODULE_DEFS.map((m, idx) => {
+                                const mp = perms[m.id] || { enabled: false, view: false, edit: false, delete: false };
+                                const q = `${m.title} ${m.desc} ${m.id}`.toLowerCase();
+                                const startOpen = isEdit && idx < 3;
+                                return `<tr data-uform-mod="${esc(q)}" class="uform-mod-row${startOpen ? ' mob-open' : ''}">
+                                    <td class="upm-td-mod">
+                                        <div class="upm-mod-cell">
+                                            <span class="upm-mod-ico">${modIcons[m.id] || shieldSvg}</span>
+                                            <div class="upm-mod-title">${esc(m.title)}</div>
+                                        </div>
+                                    </td>
+                                    <td class="c upm-td-en">
+                                        <label class="upm-switch" aria-label="Enable ${esc(m.title)}">
+                                            <input type="checkbox" name="mod_${m.id}_enabled" ${mp.enabled ? 'checked' : ''}>
+                                            <span class="upm-switch-track"></span>
+                                        </label>
+                                        <button type="button" class="uform-mod-chev" data-uform-mod-toggle="1" aria-label="Expand ${esc(m.title)}">${chevDownSvg}</button>
+                                    </td>
+                                    <td class="c upm-td-chk uform-td-perm">
+                                        <label class="upm-chk" aria-label="View ${esc(m.title)}">
+                                            <input type="checkbox" name="mod_${m.id}_view" ${mp.view ? 'checked' : ''}>
+                                            <span class="upm-chk-box"></span>
+                                            <span class="uform-mob-chk-lbl">View</span>
+                                        </label>
+                                    </td>
+                                    <td class="c upm-td-chk uform-td-perm${m.hasEdit ? '' : ' is-na'}">${m.hasEdit
+                                        ? `<label class="upm-chk" aria-label="Edit ${esc(m.title)}"><input type="checkbox" name="mod_${m.id}_edit" ${mp.edit ? 'checked' : ''}><span class="upm-chk-box"></span><span class="uform-mob-chk-lbl">Edit</span></label>`
+                                        : ''}</td>
+                                    <td class="c upm-td-chk uform-td-perm${m.hasDelete ? '' : ' is-na'}">${m.hasDelete
+                                        ? `<label class="upm-chk" aria-label="Delete ${esc(m.title)}"><input type="checkbox" name="mod_${m.id}_delete" ${mp.delete ? 'checked' : ''}><span class="upm-chk-box"></span><span class="uform-mob-chk-lbl">Delete</span></label>`
+                                        : ''}</td>
+                                </tr>`;
+                            }).join('')}
+                            <tr id="uform-empty-row" style="display:none">
+                                <td colspan="5" class="empty">No modules matching your search.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+        <div class="u-mob-ft">
+            <button type="button" class="mpd-btn mpd-btn-out" data-act="nav" data-p="${isEdit ? 'users/' + esc(u.id) : 'users'}">Cancel</button>
+            <button type="button" class="mpd-btn mpd-btn-pri" data-act="user-form-save">${isEdit ? checkSvg + ' Save changes' : plusSvg + ' Create user'}</button>
+        </div>
+    </form>
+</div>`;
+}
+
+function userDetailPage(id) {
+    const u = (S.users || []).find(x => x.id === id);
+    if (!u) return nf('users', 'User');
+    const p = u.permissions || {};
+    const initials = (u.name || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+    const roleLabel = (u.preset && PRESETS[u.preset]) ? PRESETS[u.preset].label : 'Custom role';
+    const isActive = u.status !== 'Inactive';
+    const modCount = MODULE_DEFS.filter(m => p[m.id] && p[m.id].enabled).length;
+    const isFull = modCount === MODULE_DEFS.length;
+    const levelText = isFull ? 'Full access' : (modCount === 0 ? 'No access' : 'Partial access');
+    const levelCls = isFull ? '' : (modCount === 0 ? ' none' : ' partial');
+    const modIcons = usrModIcons();
+
+    const editSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`;
+    const userSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>`;
+    const mailSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`;
+    const phoneSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
+    const clockSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+    const shieldSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`;
+    const shieldCheckSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`;
+    const searchSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`;
+    const checkSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
+    const backSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`;
+    const chevRightSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`;
+
+    const grantList = m => {
+        const mp = p[m.id] || { enabled: false, view: false, edit: false, delete: false };
+        if (!mp.enabled) return 'No access';
+        const parts = [];
+        if (mp.view) parts.push('View');
+        if (m.hasEdit && mp.edit) parts.push('Edit');
+        if (m.hasDelete && mp.delete) parts.push('Delete');
+        return parts.length ? parts.join(', ') : 'Enabled';
+    };
+
+    return `<div class="pg ud-page">
+    <div class="u-mob-bar">
+        <button type="button" class="u-mob-back" data-act="nav" data-p="users" aria-label="Back">${backSvg}</button>
+        <h1>User details</h1>
+    </div>
+
+    <div class="ud-top-wrap">
+        <nav class="ud-bc">
+            <button type="button" data-act="nav" data-p="users">Users</button>
+            <span>/</span>
+            <span>User details</span>
+        </nav>
+        <div class="ud-hd">
+            <div class="ud-hd-left">
+                <span class="ud-av">${esc(initials)}</span>
+                <div>
+                    <div class="ud-title-row">
+                        <h1>${esc(u.name)}</h1>
+                        <span class="cul-status ${isActive ? 'on' : 'off'}"><i></i>${isActive ? 'Active' : 'Inactive'}</span>
+                    </div>
+                    <p class="ud-role-sub">${esc(roleLabel)}</p>
+                </div>
             </div>
-        </label>
-        <label class="nsf-field"><span>Role preset <span class="nsf-req">*</span></span>
-            <div class="um-ico-input">
-                ${shieldSvg}
-                <select name="preset" id="um-role-sel">
-                    <option value="">Select a role</option>
-                    ${Object.entries(PRESETS).map(([k, def]) => `<option value="${k}">${esc(def.label)}</option>`).join('')}
-                </select>
-            </div>
-        </label>
-        <p class="um-role-hint" id="um-role-hint">Choose a role to preview module access.</p>
-        <div class="um-ft">
-            <span class="nsf-req-note"><span class="nsf-req">*</span> Required fields</span>
-            <div class="um-ft-acts">
-                <button type="button" class="mpd-btn mpd-btn-out" data-act="close">Cancel</button>
-                <button type="submit" class="mpd-btn mpd-btn-pri">${userPlusSvg} Create user</button>
+            <div style="display:flex;align-items:center;gap:8px">
+                ${(canAccess('users', 'delete') && (!currentUser || currentUser.id !== u.id)) ? `<button type="button" class="mpd-btn mpd-btn-out ud-edit-desk" style="color:#dc2626;border-color:#fecaca" data-act="usr-delete" data-id="${esc(u.id)}">Delete</button>` : ''}
+                ${canAccess('users', 'edit') ? `<button type="button" class="mpd-btn mpd-btn-pri ud-edit-desk" data-act="nav" data-p="users/edit/${esc(u.id)}">${editSvg} Edit user</button>` : ''}
             </div>
         </div>
-    </form>`);
+    </div>
+
+    <div class="ud-grid">
+        <section class="ud-card">
+            <div class="ud-card-hd">
+                <div class="ud-card-t"><span class="u-ico-box">${userSvg}</span><h2>Staff details</h2></div>
+            </div>
+            <div class="ud-left-body">
+                <div class="ud-info-row">
+                    <span class="ud-info-ico">${mailSvg}</span>
+                    <div>
+                        <span class="ud-info-lbl">Email address</span>
+                        <b class="ud-info-val">${esc(u.email || '—')}</b>
+                    </div>
+                </div>
+                <div class="ud-info-row">
+                    <span class="ud-info-ico">${phoneSvg}</span>
+                    <div>
+                        <span class="ud-info-lbl">Phone</span>
+                        <b class="ud-info-val">${esc(u.phone || '—')}</b>
+                    </div>
+                </div>
+                <div class="ud-info-row">
+                    <span class="ud-info-ico">${clockSvg}</span>
+                    <div>
+                        <span class="ud-info-lbl">Last login</span>
+                        <b class="ud-info-val">${esc(u.lastLogin || 'Never')}</b>
+                    </div>
+                </div>
+
+                <div class="ud-div"></div>
+
+                <div class="ud-mob-access-row">
+                    <span class="u-ico-box sm">${shieldSvg}</span>
+                    <span class="ud-mob-access-lbl">Module access</span>
+                    <b>${modCount} of ${MODULE_DEFS.length}</b>
+                    <span class="ud-level-pill${levelCls}">${esc(levelText)}</span>
+                </div>
+
+                <div class="ud-desk-sum">
+                    <div class="ud-sum-title">${shieldSvg}<h3>Access summary</h3></div>
+                    <div class="ud-sum-rows">
+                        <div class="ud-sum-row">
+                            <span>Role preset</span>
+                            <b>${esc(roleLabel)}</b>
+                        </div>
+                        <div class="ud-sum-row">
+                            <span>Module access</span>
+                            <b>${modCount} of ${MODULE_DEFS.length}</b>
+                        </div>
+                        <div class="ud-sum-row">
+                            <span>Access level</span>
+                            <span class="ud-level-pill${levelCls}">${esc(levelText)}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="ud-card ud-perm-card" id="ud-perm-card">
+            <div class="ud-card-hd">
+                <div class="ud-card-t"><span class="u-ico-box">${shieldCheckSvg}</span><h2>Module permissions</h2></div>
+                <div class="upm-search">
+                    ${searchSvg}
+                    <input type="search" id="ud-mod-search" placeholder="Search modules" autocomplete="off">
+                </div>
+            </div>
+            <div class="upm-tbl-wrap">
+                <table class="ud-perm-tbl">
+                    <thead>
+                        <tr>
+                            <th>Module</th>
+                            <th class="c">View</th>
+                            <th class="c">Edit</th>
+                            <th class="c">Delete</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${MODULE_DEFS.map((m, idx) => {
+                            const mp = p[m.id] || { enabled: false, view: false, edit: false, delete: false };
+                            const q = `${m.title} ${m.desc} ${m.id}`.toLowerCase();
+                            return `<tr data-ud-mod="${esc(q)}"${idx >= 5 ? ' class="ud-mob-extra"' : ''}>
+                                <td>
+                                    <div class="upm-mod-cell">
+                                        <span class="upm-mod-ico">${modIcons[m.id] || shieldSvg}</span>
+                                        <div>
+                                            <div class="upm-mod-title">${esc(m.title)}</div>
+                                            <div class="ud-mob-grants">${esc(grantList(m))}</div>
+                                        </div>
+                                    </div>
+                                    ${mp.enabled ? `<span class="ud-mob-chk">${checkSvg}</span>` : ''}
+                                </td>
+                                <td class="c">${mp.enabled && mp.view ? `<span class="ud-check">${checkSvg}</span>` : ''}</td>
+                                <td class="c">${mp.enabled && m.hasEdit && mp.edit ? `<span class="ud-check">${checkSvg}</span>` : ''}</td>
+                                <td class="c">${mp.enabled && m.hasDelete && mp.delete ? `<span class="ud-check">${checkSvg}</span>` : ''}</td>
+                            </tr>`;
+                        }).join('')}
+                        <tr id="ud-empty-row" style="display:none">
+                            <td colspan="4" class="empty">No modules matching your search.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            ${MODULE_DEFS.length > 5 ? `<button type="button" class="ud-mob-more-btn" data-ud-expand="1"><span>View all ${MODULE_DEFS.length} modules</span>${chevRightSvg}</button>` : ''}
+            <div class="ud-legend">
+                <span class="ud-legend-item">${checkSvg}<span>Granted</span></span>
+                <span>Blank cells indicate unavailable actions</span>
+            </div>
+        </section>
+    </div>
+
+    ${(canAccess('users', 'edit') || (canAccess('users', 'delete') && (!currentUser || currentUser.id !== u.id))) ? `<div class="u-mob-ft">
+        ${(canAccess('users', 'delete') && (!currentUser || currentUser.id !== u.id)) ? `<button type="button" class="mpd-btn mpd-btn-out" style="color:#dc2626;border-color:#fecaca" data-act="usr-delete" data-id="${esc(u.id)}">Delete</button>` : ''}
+        ${canAccess('users', 'edit') ? `<button type="button" class="mpd-btn mpd-btn-pri u-mob-ft-full" data-act="nav" data-p="users/edit/${esc(u.id)}">${editSvg} Edit user</button>` : ''}
+    </div>` : ''}
+</div>`;
+}
+
+async function handleUserFormSave() {
+    const f = $('#user-editor-form');
+    if (!f) return;
+    const fd = new FormData(f);
+    const uid = (fd.get('user_id') || '').trim();
+    const isEdit = !!uid;
+    const name = (fd.get('name') || '').trim();
+    const email = (fd.get('email') || '').trim();
+    const rawPhone = (fd.get('phone') || '').trim();
+    const digits = rawPhone.replace(/\D/g, '');
+    const phone = !rawPhone ? '' : rawPhone.startsWith('+') ? rawPhone : (digits.length === 10 ? '+91 ' + digits.slice(0, 5) + ' ' + digits.slice(5) : '+91 ' + rawPhone);
+    const password = (fd.get('password') || '').trim();
+    const preset = (fd.get('preset') || '').trim();
+    const status = fd.get('active') !== null ? 'Active' : 'Inactive';
+
+    if (!name || !email) return toast('Name and email are required', 'er');
+    if (!isEdit && !password) return toast('Password is required for a new user', 'er');
+    if (password && password.length < 6) return toast('Password must be at least 6 characters', 'er');
+    if (!preset || !PRESETS[preset]) return toast('Please select a role preset', 'er');
+
+    const permissions = {};
+    MODULE_DEFS.forEach(m => {
+        permissions[m.id] = {
+            enabled: fd.get(`mod_${m.id}_enabled`) !== null,
+            view: fd.get(`mod_${m.id}_view`) !== null,
+            edit: m.hasEdit && fd.get(`mod_${m.id}_edit`) !== null,
+            delete: m.hasDelete && fd.get(`mod_${m.id}_delete`) !== null
+        };
+    });
+
+    const payload = { name, email, phone, preset, status, permissions };
+    if (password) payload.password = password;
+
+    const saveBtn = document.querySelector('[data-act="user-form-save"]');
+    if (window.API && window.API.isReady) {
+        if (typeof setBtnLoading === 'function') setBtnLoading(saveBtn, true, isEdit ? 'Saving...' : 'Creating...');
+        try {
+            if (isEdit) {
+                const updated = await window.API.users.update(uid, payload);
+                const idx = S.users.findIndex(x => x.id === uid);
+                if (idx >= 0) S.users[idx] = updated;
+                if (currentUser && currentUser.id === uid) currentUser = updated;
+                toast('User updated', 'ok');
+                go('users/' + updated.id);
+            } else {
+                const created = await window.API.users.create(payload);
+                S.users.push(created);
+                toast('Staff user created', 'ok');
+                go('users/' + created.id);
+            }
+        } catch (err) {
+            toast(err.message || 'Failed to save user', 'er');
+        } finally {
+            if (typeof setBtnLoading === 'function') setBtnLoading(saveBtn, false);
+        }
+        return;
+    }
+
+    if (isEdit) {
+        const u = S.users.find(x => x.id === uid);
+        if (u) {
+            Object.assign(u, { name, email, phone, preset, status, permissions });
+            save();
+            toast('User updated', 'ok');
+            go('users/' + u.id);
+        }
+    } else {
+        const newU = {
+            id: 'U' + (S.users.length + 1),
+            name, email, phone, status, lastLogin: 'Never', preset, permissions
+        };
+        S.users.push(newU);
+        save();
+        toast('Staff user created', 'ok');
+        go('users/' + newU.id);
+    }
+}
+
+function userNewM() {
+    return go('users/new');
 }
 
 let USR_TAB = 'all';
@@ -6810,9 +9185,15 @@ function usrOpenMenu(btn, uid) {
     menu.id = 'sm-row-menu';
     menu.className = 'sm-menu';
     menu.dataset.id = 'usr-' + uid;
+    const eyeSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    const canEditUsers = canAccess('users', 'edit');
+    const canDelUsers = canAccess('users', 'delete') && (!currentUser || currentUser.id !== u.id);
+    const trashSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
     menu.innerHTML = `
-        <button type="button" data-act="nav" data-p="users/${esc(u.id)}">${editSvg} Edit permissions</button>
-        <button type="button" data-act="usr-toggle-status" data-id="${esc(u.id)}">${shieldSvg} ${isActive ? 'Deactivate user' : 'Activate user'}</button>
+        <button type="button" data-act="nav" data-p="users/${esc(u.id)}">${eyeSvg} View details</button>
+        ${canEditUsers ? `<button type="button" data-act="nav" data-p="users/edit/${esc(u.id)}">${editSvg} Edit user</button>
+        <button type="button" data-act="usr-toggle-status" data-id="${esc(u.id)}">${shieldSvg} ${isActive ? 'Deactivate user' : 'Activate user'}</button>` : ''}
+        ${canDelUsers ? `<div class="sm-menu-div"></div><button type="button" class="danger" data-act="usr-delete" data-id="${esc(u.id)}">${trashSvg} Delete user</button>` : ''}
     `;
     document.body.appendChild(menu);
     const r = btn.getBoundingClientRect();
@@ -6854,6 +9235,12 @@ function usersListPage() {
     const userPlusSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-3.5 3.1-6 7-6s7 2.5 7 6M19 8v6M16 11h6"/></svg>`;
     const editSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`;
     const moreSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>`;
+    const backSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`;
+    const slidersSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="var(--bg,#fff)"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2" fill="var(--bg,#fff)"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="10" cy="18" r="2" fill="var(--bg,#fff)"/></svg>`;
+    const phoneSmSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
+    const clockSmSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+    const usersSmSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>`;
+    const layersSmSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`;
     const avClasses = ['cul-av-0', 'cul-av-2', 'cul-av-4', 'cul-av-3', 'cul-av-1', 'cul-av-5'];
 
     const tabs = [
@@ -6862,16 +9249,68 @@ function usersListPage() {
         { id: 'inactive', label: 'Inactive', cnt: inactiveCount }
     ];
 
-    return `<div class="pg acp-page">
+    return `<div class="pg acp-page usr-list-page">
+    <div class="usr-mob-bar">
+        <button type="button" class="usr-mob-back" data-act="nav" data-p="overview" aria-label="Back">${backSvg}</button>
+        <div class="usr-mob-hd-txt">
+            <h1>Users</h1>
+            <p>${allUsers.length} staff &middot; ${fullCount} full access &middot; ${partialCount} partial</p>
+        </div>
+        ${canAccess('users', 'edit') ? `<button type="button" class="usr-mob-add" data-act="user-new">${mpPlusIco}Add user</button>` : ''}
+    </div>
+
+    <div class="usr-mob-search-row">
+        <div class="usr-mob-search">
+            ${ic('search')}
+            <input id="usr-mob-search-input" type="text" placeholder="Search name, email or phone" value="${esc(USR_Q)}" aria-label="Search users">
+        </div>
+        <button type="button" class="usr-mob-filter-btn${USR_ACCESS !== 'all' ? ' on' : ''}" data-usr-filter-open="1" aria-label="Filter by access level">${slidersSvg}</button>
+    </div>
+
+    <div class="usr-mob-tabs" role="tablist">
+        ${tabs.map(t => `<button type="button" class="usr-mob-tab${USR_TAB === t.id ? ' on' : ''}" data-act="usr-tab" data-v="${t.id}" role="tab" aria-selected="${USR_TAB === t.id}">
+            <span>${t.label}</span>
+            <span class="usr-mob-tab-cnt">${t.cnt}</span>
+        </button>`).join('')}
+    </div>
+
+    <div class="usr-mob-list">
+        ${rows.map((u, idx) => {
+            const mc = modCount(u);
+            const isFull = mc === MODULE_DEFS.length;
+            const isActive = u.status === 'Active';
+            const chipCls = isFull ? 'full' : (mc === 0 ? 'none' : 'partial');
+            const chipTxt = isFull ? 'Full access' : (mc === 0 ? 'No access' : `${mc}/${MODULE_DEFS.length} modules`);
+            return `<div class="usr-mob-card" data-act="nav" data-p="users/${esc(u.id)}">
+                <span class="usr-mob-av ${avClasses[idx % avClasses.length]}">${esc(ini(u.name))}</span>
+                <div class="usr-mob-cbody">
+                    <div class="usr-mob-ctop">
+                        <b class="usr-mob-cname">${esc(u.name)}</b>
+                        <div class="usr-mob-cright">
+                            <span class="usr-mob-status ${isActive ? 'act' : 'inact'}">${esc(u.status || 'Active')}</span>
+                            <button type="button" class="usr-mob-more" data-act="usr-more" data-id="${esc(u.id)}" aria-label="More actions">${moreSvg}</button>
+                        </div>
+                    </div>
+                    <div class="usr-mob-email">${esc(u.email)}</div>
+                    <div class="usr-mob-phone">${phoneSmSvg}<span>${esc(u.phone || '—')}</span></div>
+                    <div class="usr-mob-cfoot">
+                        <span class="usr-mob-chip ${chipCls}">${isFull ? usersSmSvg : layersSmSvg}<span>${chipTxt}</span></span>
+                        <span class="usr-mob-time">${clockSmSvg}<span>${esc(u.lastLogin || 'Never')}</span></span>
+                    </div>
+                </div>
+            </div>`;
+        }).join('') || `<div class="usr-mob-empty">No staff members matching these filters.</div>`}
+    </div>
+
     <div class="ntp-hd">
         <div class="ntp-hd-left">
             <span class="ntp-hd-ico">${userShieldSvg}</span>
             <div>
-                <h1>User permissions</h1>
+                <h1>Users</h1>
                 <p>${allUsers.length} staff ${allUsers.length === 1 ? 'member' : 'members'} &bull; ${fullCount} full access &bull; ${partialCount} partial access</p>
             </div>
         </div>
-        <button type="button" class="mpd-btn mpd-btn-pri" data-act="user-new">${userPlusSvg} Add user</button>
+        ${canAccess('users', 'edit') ? `<button type="button" class="mpd-btn mpd-btn-pri" data-act="user-new">${userPlusSvg} Add user</button>` : ''}
     </div>
 
     <div class="acp-card">
@@ -6909,7 +9348,7 @@ function usersListPage() {
                     </tr>
                 </thead>
                 <tbody>
-                    ${rows.map((u, idx) => `<tr data-act="nav" data-p="users/${esc(u.id)}">
+                    ${mpPaginate(rows, 'users', 10).items.map((u, idx) => `<tr data-act="nav" data-p="users/${esc(u.id)}">
                         <td data-label="Staff member">
                             <div class="cul-name-cell">
                                 <span class="cul-av ${avClasses[idx % avClasses.length]}">${esc(ini(u.name))}</span>
@@ -6923,9 +9362,9 @@ function usersListPage() {
                         <td data-label="Module access">${userPermSummary(u)}</td>
                         <td data-label="Last login" style="color:var(--mu);white-space:nowrap">${esc(u.lastLogin || 'Never')}</td>
                         <td data-label="Status">${B(u.status)}</td>
-                        <td data-label="Actions" style="text-align:right" onclick="event.stopPropagation()">
+                        <td data-label="Actions" style="text-align:right">
                             <span style="display:inline-flex;align-items:center;gap:4px">
-                                <button type="button" class="pd-act-link" style="display:inline-flex;align-items:center;gap:5px" data-act="nav" data-p="users/${esc(u.id)}">${editSvg} Edit</button>
+                                ${canAccess('users', 'edit') ? `<button type="button" class="pd-act-link" style="display:inline-flex;align-items:center;gap:5px" data-act="nav" data-p="users/edit/${esc(u.id)}">${editSvg} Edit</button>` : ''}
                                 <button type="button" class="sm-more-btn" data-act="usr-more" data-id="${esc(u.id)}" aria-label="More actions">${moreSvg}</button>
                             </span>
                         </td>
@@ -6933,49 +9372,181 @@ function usersListPage() {
                 </tbody>
             </table>
         </div>
+        ${mpPager(mpPaginate(rows, 'users', 10))}
     </div>
 </div>`;
+}
+
+if (!window._usrMobBound) {
+    window._usrMobBound = true;
+    document.addEventListener('click', e => {
+        const tabBtn = e.target.closest('[data-upm-tab]');
+        if (tabBtn) {
+            const tab = tabBtn.dataset.upmTab === 'modules' ? 'modules' : 'roles';
+            window.UPM_MOB_TAB = tab;
+            document.querySelectorAll('.upm-mob-tab').forEach(b => {
+                const on = b.dataset.upmTab === tab;
+                b.classList.toggle('on', on);
+                b.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+            const rSec = document.querySelector('.upm-mob-sec-roles');
+            const mSec = document.querySelector('.upm-mob-sec-mods');
+            if (rSec) rSec.classList.toggle('upm-mob-hide', tab !== 'roles');
+            if (mSec) mSec.classList.toggle('upm-mob-hide', tab !== 'modules');
+            return;
+        }
+        const chev = e.target.closest('.upm-mob-chev');
+        if (chev) {
+            const tr = chev.closest('tr');
+            if (tr) tr.classList.toggle('upm-mob-collapsed');
+            return;
+        }
+        const uAcc = e.target.closest('[data-uform-acc]');
+        if (uAcc) {
+            const card = uAcc.closest('.uform-details-card');
+            if (card) {
+                const collapsed = card.classList.toggle('mob-collapsed');
+                uAcc.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            }
+            return;
+        }
+        const uModTgl = e.target.closest('[data-uform-mod-toggle]');
+        if (uModTgl) {
+            const tr = uModTgl.closest('tr');
+            if (tr) tr.classList.toggle('mob-open');
+            return;
+        }
+        const udExp = e.target.closest('[data-ud-expand]');
+        if (udExp) {
+            const card = document.getElementById('ud-perm-card');
+            if (card) {
+                const isExp = card.classList.toggle('mob-expanded');
+                const sp = udExp.querySelector('span');
+                if (sp) sp.textContent = isExp ? 'Show fewer modules' : `View all ${MODULE_DEFS.length} modules`;
+            }
+            return;
+        }
+        const fBtn = e.target.closest('[data-usr-filter-open]');
+        if (fBtn) {
+            e.stopPropagation();
+            const existing = document.getElementById('usr-mob-filter-pop');
+            if (existing) { existing.remove(); return; }
+            const pop = document.createElement('div');
+            pop.id = 'usr-mob-filter-pop';
+            pop.className = 'sm-menu usr-mob-filter-pop';
+            const opts = [
+                { v: 'all', label: 'All access levels' },
+                { v: 'full', label: 'Full access' },
+                { v: 'partial', label: 'Partial access' },
+                { v: 'none', label: 'No access' }
+            ];
+            pop.innerHTML = opts.map(o => `<button type="button" data-usr-access-pick="${o.v}" class="${USR_ACCESS === o.v ? 'on' : ''}">${esc(o.label)}</button>`).join('');
+            document.body.appendChild(pop);
+            const r = fBtn.getBoundingClientRect();
+            const pw = 196;
+            pop.style.width = pw + 'px';
+            pop.style.left = Math.max(12, Math.min(r.right - pw, document.documentElement.clientWidth - pw - 12)) + 'px';
+            pop.style.top = (r.bottom + 8) + 'px';
+            return;
+        }
+        const pick = e.target.closest('[data-usr-access-pick]');
+        if (pick) {
+            USR_ACCESS = pick.dataset.usrAccessPick || 'all';
+            const pop = document.getElementById('usr-mob-filter-pop');
+            if (pop) pop.remove();
+            render(true);
+            return;
+        }
+        const pop = document.getElementById('usr-mob-filter-pop');
+        if (pop && !e.target.closest('#usr-mob-filter-pop')) pop.remove();
+    });
+    document.addEventListener('change', e => {
+        if (e.target && e.target.closest('#user-editor-form') && /^mod_.*_enabled$/.test(e.target.name || '')) {
+            const cntEl = document.getElementById('uform-mob-cnt');
+            if (cntEl) {
+                const cnt = document.querySelectorAll('#user-editor-form input[name^="mod_"][name$="_enabled"]:checked').length;
+                cntEl.textContent = String(cnt);
+            }
+        }
+    });
+    document.addEventListener('input', e => {
+        if (e.target && e.target.id === 'usr-mob-search-input') {
+            USR_Q = e.target.value;
+            const pos = e.target.selectionStart;
+            render(true);
+            const ni = document.getElementById('usr-mob-search-input');
+            if (ni) {
+                ni.focus();
+                try { ni.setSelectionRange(pos, pos); } catch (_) {}
+            }
+        }
+    });
 }
 
 
 const rr = () => { if (V.k !== '' && !/\/(new|edit)/.test(V.page)) render(true); };
 
+function noAccessPage(label) {
+    const back = typeof firstAllowedRoute === 'function' ? firstAllowedRoute() : 'overview';
+    return `<div class="pg">
+        <div class="panel pad" style="max-width:460px;margin:48px auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px">
+            <span style="width:48px;height:48px;border-radius:14px;background:#fef2f2;color:#dc2626;display:grid;place-items:center">${ic('lock') || ic('gear')}</span>
+            <h1 style="margin:0;font-size:20px;font-weight:800">Access restricted</h1>
+            <p class="mu" style="margin:0">You don't have permission to access ${esc(label || 'this page')}.</p>
+            <button type="button" class="btn pri" data-act="nav" data-p="${esc(back)}" style="margin-top:6px">Go back</button>
+        </div>
+    </div>`;
+}
+
 function subPage(p) {
-    if (p === 'notifications') return notifPage();
-    if (p === 'activity') return actPage();
+    if (p === 'notifications') return canAccess('overview', 'view') ? notifPage() : noAccessPage('Notifications');
+    if (p === 'activity') return canAccess('overview', 'view') ? actPage() : noAccessPage('Activity');
     const a = p.split('/');
     if (a[0] === 'automations') {
-        if (a[1] === 'templates' && a[2] === 'new') return newTemplatePage();
-        if (a[1] === 'broadcasts' && a[2] === 'new') return newBroadcastPage(a[3]);
+        if (!canAccess('automations', 'view')) return noAccessPage('Engagements');
+        if (a[1] === 'templates' && a[2] === 'new') return canAccess('automations', 'edit') ? newTemplatePage() : noAccessPage('New template');
+        if (a[1] === 'broadcasts' && a[2] === 'new') return canAccess('automations', 'edit') ? newBroadcastPage(a[3]) : noAccessPage('New broadcast');
         if (a[1] === 'account') return waAccountPage();
     }
-    if (a[0] === 'users' && a[1]) return userPermissionsPage(a[1]);
+    if (a[0] === 'users') {
+        if (!canAccess('users', 'view')) return noAccessPage('Users');
+        if (a[1] === 'new') return canAccess('users', 'edit') ? userFormPage() : noAccessPage('Add user');
+        if (a[1] === 'edit' && a[2]) return canAccess('users', 'edit') ? userFormPage(a[2]) : noAccessPage('Edit user');
+        if (a[1]) return userDetailPage(a[1]);
+    }
     if (a[0] === 'customers') {
-        if (a[1] === 'new') return custFormPage();
-        if (a[1] === 'edit') return custFormPage(a[2]);
+        if (!canAccess('customers', 'view')) return noAccessPage('Customers');
+        if (a[1] === 'new') return canAccess('customers', 'edit') ? custFormPage() : noAccessPage('Add customer');
+        if (a[1] === 'edit') return canAccess('customers', 'edit') ? custFormPage(a[2]) : noAccessPage('Edit customer');
         if (a[1]) return custPage(a[1]);
     }
     if (a[0] === 'products') {
-        if (a[1] === 'new') return prodFormPage();
-        if (a[1] === 'edit') return prodFormPage(a[2]);
+        if (!canAccess('products', 'view')) return noAccessPage('AC Products');
+        if (a[1] === 'new') return canAccess('products', 'edit') ? prodFormPage() : noAccessPage('Add AC model');
+        if (a[1] === 'edit') return canAccess('products', 'edit') ? prodFormPage(a[2]) : noAccessPage('Edit AC model');
+        if (a[1] === 'catalog') return catalogModelPage();
         if (a[1]) return prodPage(a[1]);
     }
     if (a[0] === 'sales') {
-        if (a[1] === 'new') return saleFormPage();
-        if (a[1] === 'edit') return saleFormPage(a[2]);
+        if (!canAccess('sales', 'view')) return noAccessPage('Sales');
+        if (a[1] === 'new') return canAccess('sales', 'edit') ? saleFormPage() : noAccessPage('New sale');
+        if (a[1] === 'edit') return canAccess('sales', 'edit') ? saleFormPage(a[2]) : noAccessPage('Edit sale');
         if (a[1]) return saleDetailPage(a[1]);
     }
-    if (a[0] === 'invoices' && a[1]) return invPage(a[1]);
+    if (a[0] === 'invoices' && a[1]) return canAccess('invoices', 'view') ? invPage(a[1]) : noAccessPage('Invoices');
     return null;
 }
 
 function newM() {
+    const items = [];
+    if (canAccess('sales', 'edit')) items.push(`<button class="btn" style="padding:14px;justify-content:center" data-act="nav-close" data-p="sales/new">${ic('cart')} Record AC Sale</button>`);
+    if (canAccess('customers', 'edit')) items.push(`<button class="btn" style="padding:14px;justify-content:center" data-act="nav-close" data-p="customers/new">${ic('users')} Add Customer</button>`);
+    if (canAccess('products', 'edit')) items.push(`<button class="btn" style="padding:14px;justify-content:center" data-act="nav-close" data-p="products/new">${ic('wind')} Add AC Model</button>`);
+    if (canAccess('calendar', 'view')) items.push(`<button class="btn" style="padding:14px;justify-content:center" data-act="nav-close" data-p="calendar">${ic('cal')} Service Calendar</button>`);
+    if (!items.length) return toast('No quick actions available for your role', 'er');
     modal(`<h1>+ New Action</h1>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0">
-        <button class="btn" style="padding:14px;justify-content:center" data-act="nav-close" data-p="sales/new">${ic('cart')} Record AC Sale</button>
-        <button class="btn" style="padding:14px;justify-content:center" data-act="nav-close" data-p="customers/new">${ic('users')} Add Customer</button>
-        <button class="btn" style="padding:14px;justify-content:center" data-act="nav-close" data-p="products/new">${ic('wind')} Add AC Model</button>
-        <button class="btn" style="padding:14px;justify-content:center" data-act="nav-close" data-p="calendar">${ic('cal')} Service Calendar</button>
+        ${items.join('')}
     </div>
     <div class="acts">
         <button class="btn" data-act="close">Close</button>
@@ -7053,9 +9624,10 @@ function render(keep) {
     const nv = $('#nv');
     if (nv) {
         const unreadNCount = notifs().filter(n => !isRd(n.id)).length;
-        nv.innerHTML = NAV.map((n, i) => {
+        const allowedNav = NAV.filter(n => canViewRoute(n[0]));
+        nv.innerHTML = allowedNav.map((n, i) => {
             const bdg = (n[0] === 'notifications' && unreadNCount > 0) ? `<span class="nav-bdg">${unreadNCount > 9 ? '9+' : unreadNCount}</span>` : '';
-            return (n[3] != (NAV[i - 1] || [])[3] ? '<div class="gh lb">' + esc(n[3]) + '</div>' : '') + `<button class="ni${n[0] == p ? ' on' : ''}" data-act="nav" data-p="${n[0]}" title="${esc(n[1])}"${n[0] == p ? ' aria-current="page"' : ''}>${ic(n[2])}<span class="lb">${esc(n[1])}</span>${bdg}</button>`;
+            return (n[3] != (allowedNav[i - 1] || [])[3] ? '<div class="gh lb">' + esc(n[3]) + '</div>' : '') + `<button class="ni${n[0] == p ? ' on' : ''}" data-act="nav" data-p="${n[0]}" title="${esc(n[1])}"${n[0] == p ? ' aria-current="page"' : ''}>${ic(n[2])}<span class="lb">${esc(n[1])}</span>${bdg}</button>`;
         }).join('');
     }
 
@@ -7066,22 +9638,33 @@ function render(keep) {
 
     const bn = $('#bn');
     if (bn) {
-        bn.innerHTML = [
-            ['overview', 'Home', 'home'],
-            ['sales', 'Sales', 'cart'],
-            ['calendar', 'Calendar', 'cal'],
-            ['customers', 'Customers', 'users']
-        ].map(n => `<button class="${n[0] == p ? 'on' : ''}" data-act="nav" data-p="${n[0]}">${ic(n[2])}${n[1]}</button>`).join('') + `<button data-act="menu">${ic('more')}More</button>`;
+        const bagSvg = `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/><path d="M9 11a3 3 0 0 0 6 0"/></svg>`;
+        const bnItems = [
+            ['overview', 'Home', ic('home')],
+            ['sales', 'Sales', bagSvg],
+            ['calendar', 'Calendar', ic('cal')],
+            ['customers', 'Customers', ic('users')]
+        ].filter(n => canViewRoute(n[0]));
+        bn.innerHTML = bnItems.map(n => `<button class="${n[0] == p ? 'on' : ''}" data-act="nav" data-p="${n[0]}">${n[2]}<span>${n[1]}</span></button>`).join('') + `<button data-act="mob-more">${ic('more')}<span>More</span></button>`;
     }
 
     syncSidebarToggle();
-    const nb = $('#nb'); if (nb) nb.innerHTML = ic('plus') + '<span class="cl">New</span>';
-    const bl = $('#bl'); if (bl) bl.innerHTML = ic('bell') + bellBdg();
+try {
+    const savedAccent = localStorage.getItem('mp-accent');
+    if (savedAccent) document.documentElement.setAttribute('data-accent', savedAccent);
+} catch (err) { }
+    const canAnyNew = canAccess('sales', 'edit') || canAccess('customers', 'edit') || canAccess('products', 'edit') || canAccess('calendar', 'view');
+    const nb = $('#nb'); if (nb) { nb.innerHTML = ic('plus') + '<span class="cl">New</span>'; nb.style.display = canAnyNew ? '' : 'none'; }
+    const bl = $('#bl'); if (bl) { bl.innerHTML = ic('bell') + bellBdg(); bl.style.display = canAccess('overview', 'view') ? '' : 'none'; }
     const th = $('#th'); if (th) th.innerHTML = ic('moon');
-    const ab = $('#ab'); if (ab) ab.innerHTML = ic('pulse');
+    const ab = $('#ab'); if (ab) { ab.innerHTML = ic('pulse'); ab.style.display = canAccess('overview', 'view') ? '' : 'none'; }
 
-    const sub = subPage(p0);
-    if (sub) {
+    const sub = (window.API && typeof window.API.isRouteLoading === 'function' && window.API.isRouteLoading(p0)) ? null : subPage(p0);
+    if (window.API && typeof window.API.isRouteLoading === 'function' && window.API.isRouteLoading(p0) && typeof skeletonPage === 'function') {
+        main.innerHTML = skeletonPage(p0);
+    } else if (!canViewRoute(p0)) {
+        main.innerHTML = noAccessPage((NAV.find(n => n[0] === p) || [])[1] || p);
+    } else if (sub) {
         main.innerHTML = sub;
     } else if (p === 'products') {
         main.innerHTML = productsListPage();
@@ -7137,6 +9720,9 @@ function go(p, f, q) {
     V.page = p;
     location.hash = p;
     render();
+    if (window.API && typeof window.API.ensureRouteData === 'function') {
+        window.API.ensureRouteData(p, true);
+    }
 }
 
 function act(a, e) {
@@ -7155,6 +9741,10 @@ function act(a, e) {
             } else {
                 $('#app').classList.toggle('col');
                 syncSidebarToggle();
+try {
+    const savedAccent = localStorage.getItem('mp-accent');
+    if (savedAccent) document.documentElement.setAttribute('data-accent', savedAccent);
+} catch (err) { }
             }
             return;
         case 'drawer':
@@ -7174,6 +9764,16 @@ function act(a, e) {
             save();
             return;
         }
+        case 'stg-accent': {
+            const accent = d.v || 'indigo';
+            document.documentElement.setAttribute('data-accent', accent);
+            try { localStorage.setItem('mp-accent', accent); } catch (err) { }
+            document.querySelectorAll('.stg-swatch').forEach(btn => {
+                btn.classList.toggle('on', btn.dataset.v === accent);
+            });
+            toast('Theme colour updated', 'ok');
+            return;
+        }
         case 'bell':
             return npToggle();
         case 'actd':
@@ -7186,6 +9786,15 @@ function act(a, e) {
             V.f = d.v;
             V.p = 0;
             return render(true);
+        case 'mp-page': {
+            const pk = d.pk;
+            const pv = parseInt(d.pv, 10);
+            if (pk && !isNaN(pv) && pv >= 1) {
+                MP_PAGES[pk] = pv;
+                render(true);
+            }
+            return;
+        }
                 case 'rep-range':
             REP_RANGE = d.v;
             return render(true);
@@ -7386,12 +9995,62 @@ function act(a, e) {
             return usrOpenMenu(a, d.id);
         case 'usr-toggle-status': {
             smCloseMenu();
+            if (!canAccess('users', 'edit')) return toast('No permission to edit users', 'er');
             const u = (S.users || []).find(x => x.id === d.id);
             if (u) {
-                u.status = u.status === 'Active' ? 'Inactive' : 'Active';
+                const nextStatus = u.status === 'Active' ? 'Inactive' : 'Active';
+                if (window.API && window.API.isReady) {
+                    window.API.users.update(u.id, { status: nextStatus }).then(updated => {
+                        const i = S.users.findIndex(x => x.id === u.id);
+                        if (i >= 0) S.users[i] = updated;
+                        toast(updated.name + ' marked ' + updated.status, 'ok');
+                        render(true);
+                    }).catch(err => toast(err.message || 'Failed to update status', 'er'));
+                } else {
+                    u.status = nextStatus;
+                    save();
+                    toast(u.name + ' marked ' + u.status);
+                    render(true);
+                }
+            }
+            return;
+        }
+        case 'usr-delete': {
+            smCloseMenu();
+            if (!canAccess('users', 'delete')) return toast('No permission to delete users', 'er');
+            const u = (S.users || []).find(x => x.id === d.id);
+            if (!u) return;
+            if (currentUser && currentUser.id === u.id) return toast('You cannot delete your own account', 'er');
+            modal(`<h1>Delete user</h1>
+                <p class="mu" style="margin:10px 0 18px">Are you sure you want to delete <b>${esc(u.name)}</b> (${esc(u.email)})? This will remove their access immediately.</p>
+                <div class="acts">
+                    <button type="button" class="btn" data-act="close">Cancel</button>
+                    <button type="button" class="btn" style="background:#dc2626;color:#fff;border-color:#dc2626" data-act="usr-delete-confirm" data-id="${esc(u.id)}">Delete user</button>
+                </div>`);
+            return;
+        }
+        case 'usr-delete-confirm': {
+            if (!canAccess('users', 'delete')) return toast('No permission to delete users', 'er');
+            const uid = d.id;
+            const u = (S.users || []).find(x => x.id === uid);
+            if (!u) return closeM();
+            if (window.API && window.API.isReady) {
+                if (typeof setBtnLoading === 'function') setBtnLoading(a, true, 'Deleting...');
+                window.API.users.remove(uid).then(() => {
+                    S.users = (S.users || []).filter(x => x.id !== uid);
+                    closeM();
+                    toast(u.name + ' deleted', 'ok');
+                    go('users');
+                }).catch(err => {
+                    toast(err.message || 'Failed to delete user', 'er');
+                    if (typeof setBtnLoading === 'function') setBtnLoading(a, false);
+                });
+            } else {
+                S.users = (S.users || []).filter(x => x.id !== uid);
                 save();
-                toast(u.name + ' marked ' + u.status);
-                render(true);
+                closeM();
+                toast(u.name + ' deleted');
+                go('users');
             }
             return;
         }
@@ -7475,6 +10134,131 @@ function act(a, e) {
         case 'dash-srv-filter':
             DB_SRV_FILTER = d.v;
             return render(true);
+        case 'dash-range-toggle': {
+            const wrap = $('#mpd-range-wrap');
+            if (!wrap) return;
+            const open = wrap.classList.toggle('open');
+            a.setAttribute('aria-expanded', open ? 'true' : 'false');
+            return;
+        }
+        case 'dash-range-set':
+            DB_RANGE = d.v;
+            return render(true);
+        case 'dash-range-toggle-mob': {
+            const opts = [
+                ['all', 'All time'],
+                ['today', 'Today'],
+                ['7d', 'Last 7 days'],
+                ['30d', 'Last 30 days'],
+                ['month', 'This month'],
+                ['90d', 'Last 90 days'],
+                ['year', 'This year']
+            ];
+            const idx = opts.findIndex(x => x[0] === DB_RANGE);
+            DB_RANGE = opts[(idx + 1) % opts.length][0];
+            return render(true);
+        }
+        case 'mob-more':
+            return openMobMore();
+        case 'mob-more-close':
+            if (e && e.target !== a && !a.classList.contains('mpd-more-x')) return;
+            return closeMobMore();
+        case 'mob-more-nav':
+            closeMobMore();
+            return go(d.p);
+        case 'sm-sort-toggle':
+            SM_SORT = SM_SORT === 'oldest' ? 'newest' : 'oldest';
+            return render(true);
+        case 'sm-mob-date': {
+            const wrap = $('#sm-mob-date-wrap');
+            if (!wrap) return;
+            const open = wrap.classList.toggle('open');
+            a.setAttribute('aria-expanded', open ? 'true' : 'false');
+            return;
+        }
+        case 'sm-mob-date-set':
+            SM_DATE = d.v;
+            return render(true);
+        case 'nsf-step-next': {
+            const pg = $('#nsf-page');
+            if (!pg) return;
+            const sn = $('#sp_sn');
+            if (sn && !sn.value.trim()) {
+                sn.focus();
+                return toast('Please enter AC serial number', 'er');
+            }
+            pg.classList.remove('nsf-step-1');
+            pg.classList.add('nsf-step-2');
+            const lbl = $('#nsf-mob-step-lbl');
+            if (lbl) lbl.textContent = '2 of 2';
+            const p2 = $('#nsf-p2');
+            if (p2) p2.classList.add('on');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+        }
+        case 'nsf-step-back': {
+            const pg = $('#nsf-page');
+            if (pg && pg.classList.contains('nsf-step-2')) {
+                pg.classList.remove('nsf-step-2');
+                pg.classList.add('nsf-step-1');
+                const lbl = $('#nsf-mob-step-lbl');
+                if (lbl) lbl.textContent = '1 of 2';
+                const p2 = $('#nsf-p2');
+                if (p2) p2.classList.remove('on');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+            return go('sales');
+        }
+        case 'nsf-cam-trigger': {
+            const ci = $('#sale-cam-input');
+            if (ci) ci.click();
+            return;
+        }
+        case 'nsf-up-trigger': {
+            const fi = $('#sale-file-input');
+            if (fi) fi.click();
+            return;
+        }
+        case 'sm-mob-filters':
+            return openSmMobFilters();
+        case 'sm-mf-close':
+            if (e && e.target !== a && !a.classList.contains('sm-mf-apply')) return;
+            return closeSmMobFilters();
+        case 'sm-mf-reset':
+            SM_BRANCH = 'all'; SM_INST = 'all'; SM_SRV = 'all'; SM_SORT = 'newest';
+            return openSmMobFilters();
+        case 'sm-mf-inst':
+            SM_INST = d.v;
+            return openSmMobFilters();
+        case 'sm-mf-srv':
+            SM_SRV = d.v;
+            return openSmMobFilters();
+        case 'sm-mf-dd-toggle': {
+            const box = a.closest('.sm-mf-dd');
+            if (!box) return;
+            const wasOpen = box.classList.contains('open');
+            document.querySelectorAll('.sm-mf-dd.open').forEach(el => el.classList.remove('open'));
+            if (!wasOpen) box.classList.add('open');
+            return;
+        }
+        case 'sm-mf-branch-set':
+            SM_BRANCH = d.v;
+            return openSmMobFilters();
+        case 'sm-mf-sort-set':
+            SM_SORT = d.v;
+            return openSmMobFilters();
+        case 'sm-mf-apply':
+            closeSmMobFilters();
+            return render(true);
+        case 'focus-search': {
+            const si = document.querySelector('#gsb input');
+            if (si) {
+                si.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                si.focus();
+            }
+            return;
+        }
         case 'dash-kpi':
             if (d.target === 'sales') {
                 SF = d.filter || 'All';
@@ -7634,13 +10418,20 @@ function act(a, e) {
         }
         case 'img-lightbox': {
             const idx = +d.idx;
-            const src = SALE_IMAGES[idx];
-            if (src) modal(`<div style="text-align:center"><img src="${src}" style="max-width:100%;max-height:80vh;border-radius:8px"><div class="acts" style="margin-top:12px"><button class="btn" data-act="close">Close</button></div></div>`);
+            const item = SALE_IMAGES[idx];
+            const src = (item && typeof item === 'object') ? item.url : item;
+            if (src) openImgLightbox(src);
             return;
         }
         case 'img-lightbox-view': {
             const src = decodeURIComponent(d.src);
-            if (src) modal(`<div style="text-align:center"><img src="${src}" style="max-width:100%;max-height:80vh;border-radius:8px"><div class="acts" style="margin-top:12px"><button class="btn" data-act="close">Close</button></div></div>`);
+            if (src) openImgLightbox(src);
+            return;
+        }
+        case 'lb-close': {
+            if (e && e.target !== a && !a.classList.contains('mp-lb-close')) return;
+            const lb = document.getElementById('mp-lb-ov');
+            if (lb) lb.remove();
             return;
         }
         case 'auto-edit':
@@ -7670,12 +10461,14 @@ function act(a, e) {
             if (auto) {
                 if (window.API && window.API.isReady) {
                     const phone = (S.whatsapp && S.whatsapp.phone) || '+91 98250 12345';
+                    if (typeof setBtnLoading === 'function') setBtnLoading(a, true, 'Sending...');
                     window.API.whatsapp.sendMessage({ phone, tpl: auto.name, text: auto.body }).then(() => {
                         auto.sentCount = (auto.sentCount || 0) + 1;
                         closeM();
                         toast('Test message logged & sent to ' + phone, 'ok');
                         render(true);
-                    }).catch(err => toast(err.message || 'Test send failed', 'er'));
+                    }).catch(err => toast(err.message || 'Test send failed', 'er'))
+                      .finally(() => { if (typeof setBtnLoading === 'function') setBtnLoading(a, false); });
                 } else {
                     auto.sentCount = (auto.sentCount || 0) + 1;
                     S.feed.unshift({ id: 'EV' + Date.now(), t: 'Simulated WhatsApp message sent: ' + auto.name, time: 'Just now', k: 'messages', p: 'automations' });
@@ -7694,11 +10487,13 @@ function act(a, e) {
                 const body = tb.value.trim();
                 auto.body = body;
                 if (window.API && window.API.isReady) {
+                    if (typeof setBtnLoading === 'function') setBtnLoading(a, true, 'Saving...');
                     window.API.whatsapp.updateAutomation(auto.id, { body }).then(() => {
                         closeM();
-                        toast('Automation template saved');
+                        toast('Automation template saved', 'ok');
                         render(true);
-                    }).catch(err => toast(err.message || 'Failed to save template', 'er'));
+                    }).catch(err => toast(err.message || 'Failed to save template', 'er'))
+                      .finally(() => { if (typeof setBtnLoading === 'function') setBtnLoading(a, false); });
                 } else {
                     save();
                     closeM();
@@ -7742,12 +10537,14 @@ function act(a, e) {
             if (phoneIdEl && phoneIdEl.value) payload.phoneNumberId = phoneIdEl.value.trim();
             if (tokenEl && tokenEl.value) payload.apiKey = tokenEl.value.trim();
             if (window.API && window.API.isReady) {
+                if (typeof setBtnLoading === 'function') setBtnLoading(a, true, 'Saving...');
                 window.API.whatsapp.updateSettings(payload).then(updated => {
                     S.whatsapp = updated;
                     toast('WhatsApp Business connection verified & saved', 'ok');
                     if (V.page === 'automations/account') go('automations');
                     else render(true);
-                }).catch(err => toast(err.message || 'Failed to save WhatsApp settings', 'er'));
+                }).catch(err => toast(err.message || 'Failed to save WhatsApp settings', 'er'))
+                  .finally(() => { if (typeof setBtnLoading === 'function') setBtnLoading(a, false); });
                 return;
             }
             if (S.whatsapp) Object.assign(S.whatsapp, payload, { lastSync: 'Just now' });
@@ -7993,6 +10790,88 @@ function act(a, e) {
             return handleCustSave();
         case 'prod-save':
             return handleProdSave();
+        case 'acp-tab':
+            ACP_TAB = d.tab === 'catalog' ? 'catalog' : 'sold';
+            if (ACP_TAB === 'catalog' && ACP_CAT_ITEMS === null && !ACP_CAT_LOADING) {
+                acpLoadCatalog(true);
+            }
+            render(true);
+            return;
+        case 'acp-cat-page': {
+            const nextPage = Math.max(1, parseInt(d.page, 10) || 1);
+            if (nextPage === ACP_CAT_PAGE) return;
+            ACP_CAT_PAGE = nextPage;
+            acpLoadCatalog(false);
+            return;
+        }
+        case 'acp-mob-filters':
+            if (typeof acpOpenFilterSheet === 'function') acpOpenFilterSheet();
+            return;
+        case 'acp-fs-pill': {
+            const grp = d.group;
+            const val = d.val;
+            document.querySelectorAll(`.acp-fs-pill[data-group="${grp}"]`).forEach(btn => {
+                btn.classList.toggle('on', btn.dataset.val === val);
+            });
+            return;
+        }
+        case 'acp-fs-reset': {
+            if (ACP_TAB === 'catalog') {
+                ACP_CAT_BRAND = 'all';
+                ACP_CAT_CAP = 'all';
+                ACP_CAT_STAR = 'all';
+                ACP_CAT_TYPE = 'all';
+                closeM();
+                acpLoadCatalog(true);
+            } else {
+                ACP_BRAND = 'all';
+                ACP_CAP = 'all';
+                closeM();
+                render(true);
+            }
+            return;
+        }
+        case 'acp-fs-apply': {
+            const bSel = document.getElementById('acp-fs-brand');
+            const cSel = document.getElementById('acp-fs-cap');
+            if (ACP_TAB === 'catalog') {
+                ACP_CAT_BRAND = bSel ? bSel.value : 'all';
+                ACP_CAT_CAP = cSel ? cSel.value : 'all';
+                const starOn = document.querySelector('.acp-fs-pill[data-group="star"].on');
+                const typeOn = document.querySelector('.acp-fs-pill[data-group="type"].on');
+                ACP_CAT_STAR = starOn ? starOn.dataset.val : 'all';
+                ACP_CAT_TYPE = typeOn ? typeOn.dataset.val : 'all';
+                closeM();
+                acpLoadCatalog(true);
+            } else {
+                ACP_BRAND = bSel ? bSel.value : 'all';
+                ACP_CAP = cSel ? cSel.value : 'all';
+                closeM();
+                render(true);
+            }
+            return;
+        }
+        case 'acp-cat-open': {
+            if (e && e.target && e.target.closest('[data-act="acp-cat-sell"]')) return;
+            const idx = parseInt(d.idx, 10);
+            const item = Array.isArray(ACP_CAT_ITEMS) ? ACP_CAT_ITEMS[idx] : null;
+            if (!item) return;
+            window.__VIEW_CATALOG_MODEL = item;
+            go('products/catalog');
+            return;
+        }
+        case 'pd-toggle-spec':
+            PD_SPEC_OPEN = !PD_SPEC_OPEN;
+            render(true);
+            return;
+        case 'acp-cat-sell': {
+            let item;
+            try { item = JSON.parse(decodeURIComponent(d.item || '')); } catch (_) { return; }
+            if (!item || !item.brand || !item.model) return;
+            window.__PREFILL_MODEL = item;
+            go('sales/new');
+            return;
+        }
         case 'settings-save':
             return handleSettingsSave();
         case 'settings-cancel':
@@ -8000,15 +10879,15 @@ function act(a, e) {
             toast('Changes discarded');
             return;
         case 'stg-br-add': {
-            const name = prompt('Enter new branch name:');
-            if (!name || !name.trim()) return;
-            const list = stgParseBranches($('#stg-branches-val')?.value);
-            if (list.some(x => x.toLowerCase() === name.trim().toLowerCase())) {
-                return toast('Branch already exists', 'err');
-            }
-            list.push(name.trim());
-            stgSyncBranches(list);
-            toast('Branch added — click Save changes to apply');
+            modal(`<h1>Add branch</h1>
+                <label class="stg-field stg-modal-field">
+                    <span>Branch name <span class="nsf-req">*</span></span>
+                    <input id="stg-br-inp" type="text" placeholder="e.g. Gotri Branch" autofocus>
+                </label>
+                <div class="acts">
+                    <button type="button" class="btn" data-act="close">Cancel</button>
+                    <button type="button" class="btn pri" data-act="stg-br-save" data-idx="-1">Add branch</button>
+                </div>`);
             return;
         }
         case 'stg-br-edit': {
@@ -8017,10 +10896,36 @@ function act(a, e) {
             const idx = +d.idx;
             const list = stgParseBranches($('#stg-branches-val')?.value);
             if (idx < 0 || idx >= list.length) return;
-            const next = prompt('Rename branch:', list[idx]);
-            if (!next || !next.trim() || next.trim() === list[idx]) return;
-            list[idx] = next.trim();
-            stgSyncBranches(list);
+            modal(`<h1>Rename branch</h1>
+                <label class="stg-field stg-modal-field">
+                    <span>Branch name <span class="nsf-req">*</span></span>
+                    <input id="stg-br-inp" type="text" value="${esc(list[idx])}" autofocus>
+                </label>
+                <div class="acts">
+                    <button type="button" class="btn" data-act="close">Cancel</button>
+                    <button type="button" class="btn pri" data-act="stg-br-save" data-idx="${idx}">Save name</button>
+                </div>`);
+            return;
+        }
+        case 'stg-br-save': {
+            const inp = document.getElementById('stg-br-inp');
+            const name = (inp?.value || '').trim();
+            if (!name) return toast('Please enter a branch name', 'er');
+            const idx = +d.idx;
+            const list = stgParseBranches($('#stg-branches-val')?.value);
+            const dup = list.some((x, i) => i !== idx && x.toLowerCase() === name.toLowerCase());
+            if (dup) return toast('Branch already exists', 'er');
+            if (idx >= 0 && idx < list.length) {
+                list[idx] = name;
+                stgSyncBranches(list);
+                closeM();
+                toast('Branch renamed', 'ok');
+            } else {
+                list.push(name);
+                stgSyncBranches(list);
+                closeM();
+                toast('Branch added — click Save changes to apply', 'ok');
+            }
             return;
         }
         case 'stg-br-main': {
@@ -8032,7 +10937,7 @@ function act(a, e) {
             const [picked] = list.splice(idx, 1);
             list.unshift(picked);
             stgSyncBranches(list);
-            toast(picked + ' set as main branch');
+            toast(picked + ' set as main branch', 'ok');
             return;
         }
         case 'stg-br-del': {
@@ -8041,14 +10946,22 @@ function act(a, e) {
             const idx = +d.idx;
             const list = stgParseBranches($('#stg-branches-val')?.value);
             if (idx < 0 || idx >= list.length) return;
-            list.splice(idx, 1);
+            const [removed] = list.splice(idx, 1);
             stgSyncBranches(list);
+            toast(removed + ' removed — click Save changes to apply', 'wa');
             return;
         }
         case 'stg-br-more':
-            return stgBranchMenu(b, +d.idx);
+            return stgBranchMenu(a, +d.idx);
         case 'user-perm-save':
             return handleUserPermSave();
+        case 'user-form-save':
+            return handleUserFormSave();
+        case 'uform-pwd-toggle': {
+            const inp = $('#uform-password');
+            if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+            return;
+        }
         case 'apply-preset': {
             const pDef = PRESETS[d.preset];
             if (!pDef) return;
@@ -8080,7 +10993,7 @@ function act(a, e) {
         case 'prod-new':
             return go('products/new');
         case 'user-new':
-            return userNewM();
+            return go('users/new');
         case 'logout': {
             if (window.API && window.API.isReady) {
                 window.API.logout().catch(() => { }).finally(() => {
@@ -8138,9 +11051,180 @@ function act(a, e) {
     }
 }
 
+function openMobMore() {
+    closeMobMore();
+    const shieldSvg = `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`;
+    const xSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>`;
+    const activePage = V.page.split('/')[0];
+    const unread = (typeof getNotifications === 'function') ? getNotifications().filter(n => !n.read).length : 0;
+    const sections = [
+        ['OVERVIEW', [
+            ['overview', 'Dashboard', 'purple', ic('home'), ''],
+            ['notifications', 'Notifications', 'amber', ic('bell'), unread > 0 ? (unread > 9 ? '9+' : String(unread)) : ''],
+            ['activity', 'Activity', 'blue', ic('pulse'), '']
+        ]],
+        ['SALES & CATALOG', [
+            ['products', 'AC Products', 'purple', ic('wind'), ''],
+            ['customers', 'Customers', 'blue', ic('users'), ''],
+            ['sales', 'Sales', 'green', ic('cart'), ''],
+            ['invoices', 'Invoices', 'amber', ic('file'), '']
+        ]],
+        ['SERVICES & CARE', [
+            ['calendar', 'Service Calendar', 'blue', ic('cal'), ''],
+            ['automations', 'Engagements', 'green', ic('zap'), '']
+        ]],
+        ['ADMIN', [
+            ['reports', 'Reports', 'purple', ic('chart'), ''],
+            ['users', 'Users', 'blue', shieldSvg, ''],
+            ['settings', 'Settings', 'gray', ic('gear'), '']
+        ]]
+    ];
+    const rowHtml = ([p, label, cls, icon, bdg]) => `<button type="button" class="mpd-more-row${activePage === p ? ' on' : ''}" data-act="mob-more-nav" data-p="${p}">
+        <span class="mpd-more-ico ${cls}">${icon}</span>
+        <span class="mpd-more-lbl">${label}</span>
+        ${bdg ? `<span class="mpd-more-bdg">${bdg}</span>` : ''}
+        <span class="mpd-more-chev" aria-hidden="true">›</span>
+    </button>`;
+    const userFooter = (typeof currentUser !== 'undefined' && currentUser) ? `<div class="mpd-more-user">
+        <span class="mpd-more-uav">${esc(ini(currentUser.name))}</span>
+        <div class="mpd-more-uinfo">
+            <b>${esc(currentUser.name)}</b>
+            <small>${esc(currentUser.email || '')}</small>
+        </div>
+        <button type="button" class="mpd-more-logout" data-act="logout" aria-label="Sign out" title="Sign out">${ic('logout')}</button>
+    </div>` : '';
+    const ov = document.createElement('div');
+    ov.id = 'mpd-more-ov';
+    ov.className = 'mpd-more-ov';
+    ov.dataset.act = 'mob-more-close';
+    ov.innerHTML = `<div class="mpd-more-sheet" role="dialog" aria-modal="true" aria-label="More menu">
+        <div class="mpd-more-top">
+            <span class="mpd-more-handle" aria-hidden="true"></span>
+            <div class="mpd-more-hd">
+                <h3>Menu</h3>
+                <button type="button" class="mpd-more-x" data-act="mob-more-close" aria-label="Close menu">${xSvg}</button>
+            </div>
+        </div>
+        <div class="mpd-more-scroll">
+            ${sections.map(([title, items]) => {
+                const allowed = items.filter(it => canViewRoute(it[0]));
+                return allowed.length ? `<div class="mpd-more-gh">${title}</div><div class="mpd-more-list">${allowed.map(rowHtml).join('')}</div>` : '';
+            }).join('')}
+            ${userFooter}
+        </div>
+    </div>`;
+    document.body.appendChild(ov);
+    requestAnimationFrame(() => ov.classList.add('open'));
+}
+
+function closeMobMore() {
+    const ov = $('#mpd-more-ov');
+    if (ov) ov.remove();
+}
+
+function closeSmMobFilters() {
+    const ov = $('#sm-mf-ov');
+    if (ov) ov.remove();
+}
+
+function openSmMobFilters() {
+    closeSmMobFilters();
+    const allSales = S.sales || [];
+    const branches = [...new Set(allSales.map(s => smShortBranch(s.shopName)).filter(Boolean))].sort();
+    let list = [...allSales];
+    if (SM_DATE === '30d') list = list.filter(s => Math.abs(smDaysDiff(s.date)) <= 30);
+    else if (SM_DATE === '90d') list = list.filter(s => Math.abs(smDaysDiff(s.date)) <= 90);
+    else if (SM_DATE === 'year') list = list.filter(s => (s.date || '').startsWith(D(0).slice(0, 4)));
+    if (SM_BRANCH !== 'all') list = list.filter(s => smShortBranch(s.shopName) === SM_BRANCH);
+    if (SM_INST === 'installed') list = list.filter(s => s.installDate && s.installDate <= D(0));
+    else if (SM_INST === 'pending') list = list.filter(s => !s.installDate || s.installDate > D(0));
+    if (SM_SRV === 'due30') list = list.filter(s => (s.srv1Status !== 'Completed' && smDaysDiff(s.srv1Date) <= 30) || (s.srv2Status !== 'Completed' && smDaysDiff(s.srv2Date) <= 30));
+    else if (SM_SRV === 'overdue') list = list.filter(s => (s.srv1Status !== 'Completed' && smDaysDiff(s.srv1Date) < 0) || (s.srv2Status !== 'Completed' && smDaysDiff(s.srv2Date) < 0));
+    else if (SM_SRV === 'completed') list = list.filter(s => s.srv1Status === 'Completed' || s.srv2Status === 'Completed');
+    if (SQ.trim()) {
+        const q = SQ.toLowerCase().trim();
+        list = list.filter(s => [s.id, s.custName, s.custPhone, s.brand, s.model, s.sn, s.custLocality, s.shopName].join(' ').toLowerCase().includes(q));
+    }
+
+    const chk = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
+    const chev = `<svg class="sm-mf-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
+    const chip = (act, val, lbl, on) => `<button type="button" class="sm-mf-chip${on ? ' on' : ''}" data-act="${act}" data-v="${val}">${on ? chk : ''}<span>${lbl}</span></button>`;
+    const ddItem = (act, val, lbl, on) => `<button type="button" class="sm-mf-dd-opt${on ? ' on' : ''}" data-act="${act}" data-v="${esc(val)}"><span>${esc(lbl)}</span>${on ? chk : ''}</button>`;
+    const branchLbl = SM_BRANCH === 'all' ? 'All branches' : SM_BRANCH;
+    const sortLbl = SM_SORT === 'oldest' ? 'Oldest first' : 'Newest first';
+
+    const ov = document.createElement('div');
+    ov.id = 'sm-mf-ov';
+    ov.className = 'mpd-more-ov open';
+    ov.dataset.act = 'sm-mf-close';
+    ov.innerHTML = `<div class="mpd-more-sheet sm-mf-sheet" role="dialog" aria-modal="true" aria-label="Sales filters">
+        <div class="mpd-more-top" style="border-bottom:0;padding-bottom:6px">
+            <span class="mpd-more-handle" aria-hidden="true"></span>
+            <div class="mpd-more-hd">
+                <h3>Filters</h3>
+                <button type="button" class="sm-mf-reset" data-act="sm-mf-reset">Reset</button>
+            </div>
+        </div>
+        <div class="mpd-more-scroll sm-mf-body">
+            <div class="sm-mf-grp">
+                <span class="sm-mf-lbl">Branch</span>
+                <div class="sm-mf-dd">
+                    <button type="button" class="sm-mf-dd-btn" data-act="sm-mf-dd-toggle"><span>${esc(branchLbl)}</span>${chev}</button>
+                    <div class="sm-mf-dd-menu">
+                        ${ddItem('sm-mf-branch-set', 'all', 'All branches', SM_BRANCH === 'all')}
+                        ${branches.map(b => ddItem('sm-mf-branch-set', b, b, SM_BRANCH === b)).join('')}
+                    </div>
+                </div>
+            </div>
+            <div class="sm-mf-grp">
+                <span class="sm-mf-lbl">Installation</span>
+                <div class="sm-mf-chips">
+                    ${chip('sm-mf-inst', 'all', 'All', SM_INST === 'all')}
+                    ${chip('sm-mf-inst', 'installed', 'Installed', SM_INST === 'installed')}
+                    ${chip('sm-mf-inst', 'pending', 'Pending', SM_INST === 'pending')}
+                </div>
+            </div>
+            <div class="sm-mf-grp">
+                <span class="sm-mf-lbl">Service status</span>
+                <div class="sm-mf-chips">
+                    ${chip('sm-mf-srv', 'all', 'All', SM_SRV === 'all')}
+                    ${chip('sm-mf-srv', 'due30', 'Due in 30 days', SM_SRV === 'due30')}
+                    ${chip('sm-mf-srv', 'overdue', 'Overdue', SM_SRV === 'overdue')}
+                    ${chip('sm-mf-srv', 'completed', 'Completed', SM_SRV === 'completed')}
+                </div>
+            </div>
+            <div class="sm-mf-grp">
+                <span class="sm-mf-lbl">Sort by</span>
+                <div class="sm-mf-dd">
+                    <button type="button" class="sm-mf-dd-btn" data-act="sm-mf-dd-toggle"><span>${esc(sortLbl)}</span>${chev}</button>
+                    <div class="sm-mf-dd-menu">
+                        ${ddItem('sm-mf-sort-set', 'newest', 'Newest first', SM_SORT === 'newest')}
+                        ${ddItem('sm-mf-sort-set', 'oldest', 'Oldest first', SM_SORT === 'oldest')}
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="mpd-btn mpd-btn-pri sm-mf-apply" data-act="sm-mf-apply">Show ${list.length} ${list.length === 1 ? 'sale' : 'sales'}</button>
+        </div>
+    </div>`;
+    document.body.appendChild(ov);
+}
+
 document.addEventListener('click', e => {
+    const rw = $('#mpd-range-wrap');
+    if (rw && rw.classList.contains('open') && !e.target.closest('#mpd-range-wrap')) {
+        rw.classList.remove('open');
+        const rb = rw.querySelector('.mpd-range-btn');
+        if (rb) rb.setAttribute('aria-expanded', 'false');
+    }
+    const sw = $('#sm-mob-date-wrap');
+    if (sw && sw.classList.contains('open') && !e.target.closest('#sm-mob-date-wrap')) {
+        sw.classList.remove('open');
+        const sb = sw.querySelector('.sm-mob-date-btn');
+        if (sb) sb.setAttribute('aria-expanded', 'false');
+    }
     const t = e.target.closest('[data-act]');
     if (t) {
+        if (e.target.closest('a[href]') && !e.target.closest('a[href]').hasAttribute('data-act')) return;
         act(t, e);
         return;
     }
@@ -8156,6 +11240,60 @@ document.addEventListener('click', e => {
     }
     if ($('#sm-row-menu') && !e.target.closest('#sm-row-menu') && !e.target.closest('[data-act="sm-more"]') && !e.target.closest('[data-act="sd-srv-more"]') && !e.target.closest('[data-act="inv-more"]') && !e.target.closest('[data-act="usr-more"]') && !e.target.closest('[data-act="stg-br-more"]')) {
         smCloseMenu();
+    }
+});
+
+function openImgLightbox(src) {
+    const old = document.getElementById('mp-lb-ov');
+    if (old) old.remove();
+    const ov = document.createElement('div');
+    ov.id = 'mp-lb-ov';
+    ov.className = 'mp-lb-ov';
+    ov.dataset.act = 'lb-close';
+    ov.innerHTML = `<button type="button" class="mp-lb-close" data-act="lb-close" aria-label="Close preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>` +
+        `<img class="mp-lb-img" src="${esc(src)}" alt="Document preview">`;
+    document.body.appendChild(ov);
+}
+
+function addSaleFiles(fileList) {
+    const files = [...fileList].filter(f => f && f.type && f.type.startsWith('image/'));
+    if (!files.length) return toast('Please drop image files (JPG, PNG or WebP)', 'er');
+    files.forEach(f => {
+        SALE_PENDING_FILES.push(f);
+        const r = new FileReader();
+        r.onload = ev => {
+            SALE_IMAGES.push(ev.target.result);
+            const g = $('#sale-img-preview-grid');
+            if (g) {
+                g.classList.remove('is-hidden');
+                g.innerHTML = renderImageThumbnails();
+            }
+        };
+        r.readAsDataURL(f);
+    });
+}
+
+document.addEventListener('dragover', e => {
+    const upz = e.target.closest && e.target.closest('#sale-upz');
+    if (!upz) return;
+    e.preventDefault();
+    upz.classList.add('drag-over');
+});
+
+document.addEventListener('dragleave', e => {
+    const upz = e.target.closest && e.target.closest('#sale-upz');
+    if (!upz) return;
+    if (upz.contains(e.relatedTarget)) return;
+    upz.classList.remove('drag-over');
+});
+
+document.addEventListener('drop', e => {
+    const upz = e.target.closest && e.target.closest('#sale-upz');
+    if (!upz) return;
+    e.preventDefault();
+    upz.classList.remove('drag-over');
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        addSaleFiles(e.dataTransfer.files);
     }
 });
 
@@ -8191,7 +11329,7 @@ document.addEventListener('change', e => {
             }
         }
         t.value = '';
-    } else if (t.id === 'sale-file-input' && t.files) {
+    } else if ((t.id === 'sale-file-input' || t.id === 'sale-cam-input') && t.files) {
         const files = [...t.files];
         files.forEach(f => {
             SALE_PENDING_FILES.push(f);
@@ -8239,9 +11377,17 @@ document.addEventListener('change', e => {
     } else if (t.id === 'sale-date-input') {
         const d = t.value;
         if (d) {
+            const s1 = cdd(d, S.set.srv1Days || 120);
+            const s2 = cdd(d, S.set.srv2Days || 330);
+            const rDays = S.set.remindDays || 14;
+            const pd = $('#sched-purchase-date');
             const p1 = $('#srv1-preview-date'), p2 = $('#srv2-preview-date');
-            if (p1) p1.textContent = fdt(cdd(d, S.set.srv1Days || 120));
-            if (p2) p2.textContent = fdt(cdd(d, S.set.srv2Days || 330));
+            const r1 = $('#srv1-remind-date'), r2 = $('#srv2-remind-date');
+            if (pd) pd.textContent = fdt(d);
+            if (p1) p1.textContent = fdt(s1);
+            if (p2) p2.textContent = fdt(s2);
+            if (r1) r1.textContent = fdt(cdd(s1, -rDays));
+            if (r2) r2.textContent = fdt(cdd(s2, -rDays));
         }
     } else if (t.id === 'camp-tpl' || t.id === 'camp-preview-cust') {
         updateCampPagePreview();
@@ -8251,6 +11397,18 @@ document.addEventListener('change', e => {
     } else if (t.id === 'acp-brand-sel') {
         ACP_BRAND = t.value;
         render(true);
+    } else if (t.id === 'acp-cat-brand') {
+        ACP_CAT_BRAND = t.value;
+        acpLoadCatalog(true);
+    } else if (t.id === 'acp-cat-cap') {
+        ACP_CAT_CAP = t.value;
+        acpLoadCatalog(true);
+    } else if (t.id === 'acp-cat-star') {
+        ACP_CAT_STAR = t.value;
+        acpLoadCatalog(true);
+    } else if (t.id === 'acp-cat-type') {
+        ACP_CAT_TYPE = t.value;
+        acpLoadCatalog(true);
     } else if (t.id === 'acp-cap-sel') {
         ACP_CAP = t.value;
         render(true);
@@ -8260,6 +11418,12 @@ document.addEventListener('change', e => {
     } else if (t.id === 'cul-loc-sel') {
         CUL_LOC = t.value;
         render(true);
+    } else if (t.id === 'sm-mf-branch') {
+        SM_BRANCH = t.value;
+        openSmMobFilters();
+    } else if (t.id === 'sm-mf-sort') {
+        SM_SORT = t.value;
+        openSmMobFilters();
     } else if (t.id === 'sm-date-sel') {
         SM_DATE = t.value;
         render(true);
@@ -8278,6 +11442,32 @@ document.addEventListener('change', e => {
     } else if (t.id === 'inv-branch-sel') {
         INV_BRANCH = t.value;
         render(true);
+    } else if (t.id === 'uform-role-sel') {
+        const hint = $('#uform-role-hint');
+        const pDef = PRESETS[t.value];
+        if (hint) {
+            if (pDef) {
+                const cnt = MODULE_DEFS.filter(m => pDef.perms[m.id] && pDef.perms[m.id].enabled).length;
+                hint.textContent = `${pDef.desc} (${cnt}/${MODULE_DEFS.length} modules enabled). You can adjust individual permissions.`;
+            } else {
+                hint.textContent = 'Choose a role to fill in permissions.';
+            }
+        }
+        MODULE_DEFS.forEach(m => {
+            const mp = (pDef && pDef.perms && pDef.perms[m.id]) ? pDef.perms[m.id] : { enabled: false, view: false, edit: false, delete: false };
+            const en = document.querySelector(`#user-editor-form [name="mod_${m.id}_enabled"]`);
+            if (en) en.checked = !!mp.enabled;
+            const vw = document.querySelector(`#user-editor-form [name="mod_${m.id}_view"]`);
+            if (vw) vw.checked = !!mp.view;
+            const ed = document.querySelector(`#user-editor-form [name="mod_${m.id}_edit"]`);
+            if (ed) ed.checked = !!mp.edit;
+            const del = document.querySelector(`#user-editor-form [name="mod_${m.id}_delete"]`);
+            if (del) del.checked = !!mp.delete;
+        });
+        const cntEl = $('#uform-mob-cnt');
+        if (cntEl) {
+            cntEl.textContent = String(document.querySelectorAll('#user-editor-form input[name^="mod_"][name$="_enabled"]:checked').length);
+        }
     } else if (t.id === 'um-role-sel') {
         const hint = $('#um-role-hint');
         const pDef = PRESETS[t.value];
@@ -8310,6 +11500,32 @@ document.addEventListener('change', e => {
 });
 
 document.addEventListener('input', e => {
+    if (e.target.id === 'uform-mod-search') {
+        const q = (e.target.value || '').toLowerCase().trim();
+        let shown = 0;
+        document.querySelectorAll('#user-editor-form tr[data-uform-mod]').forEach(tr => {
+            const match = !q || (tr.dataset.uformMod || '').includes(q);
+            tr.style.display = match ? '' : 'none';
+            if (match) shown++;
+        });
+        const emptyRow = $('#uform-empty-row');
+        if (emptyRow) emptyRow.style.display = shown === 0 ? '' : 'none';
+        return;
+    }
+    if (e.target.id === 'ud-mod-search') {
+        const q = (e.target.value || '').toLowerCase().trim();
+        let shown = 0;
+        const card = $('#ud-perm-card');
+        if (card) card.classList.toggle('is-searching', !!q);
+        document.querySelectorAll('.ud-perm-tbl tr[data-ud-mod]').forEach(tr => {
+            const match = !q || (tr.dataset.udMod || '').includes(q);
+            tr.style.display = match ? '' : 'none';
+            if (match) shown++;
+        });
+        const emptyRow = $('#ud-empty-row');
+        if (emptyRow) emptyRow.style.display = shown === 0 ? '' : 'none';
+        return;
+    }
     if (e.target.id === 'upm-search') {
         const q = (e.target.value || '').toLowerCase().trim();
         let shown = 0;
@@ -8403,6 +11619,9 @@ document.addEventListener('input', e => {
             ni.focus();
             try { ni.setSelectionRange(pos, pos); } catch (_) {}
         }
+    } else if (e.target.id === 'acp-cat-search') {
+        ACP_CAT_Q = e.target.value;
+        acpScheduleCatalogSearch();
     } else if (e.target.id === 'act-search-input') {
         V.actQ = e.target.value;
         const pos = e.target.selectionStart;
@@ -8414,11 +11633,12 @@ document.addEventListener('input', e => {
         }
     } else if (['tpl-hdr', 'tpl-body', 'tpl-ftr', 'tpl-btn1', 'tpl-btn2', 'tpl-name'].includes(e.target.id)) {
         updateTplPageLivePreview();
-    } else if (e.target.id === 'sq') {
+    } else if (e.target.id === 'sq' || e.target.id === 'sm-mob-sq') {
+        const tid = e.target.id;
         SQ = e.target.value;
         const pos = e.target.selectionStart;
         render(true);
-        const ni = $('#sq');
+        const ni = $('#' + tid);
         if (ni) {
             ni.focus();
             try { ni.setSelectionRange(pos, pos); } catch (_) {}
@@ -8514,6 +11734,18 @@ document.addEventListener('submit', e => {
         const preset = fd.get('preset') || '';
         if (!name || !email) return toast('Name and email are required', 'er');
         if (!preset || !PRESETS[preset]) return toast('Please select a role preset', 'er');
+        const submitBtn = e.target.querySelector('[type="submit"], button.pri');
+        if (window.API && window.API.isReady) {
+            if (typeof setBtnLoading === 'function') setBtnLoading(submitBtn, true, 'Adding...');
+            window.API.users.create({ name, email, phone, preset, status: 'Active' }).then(created => {
+                S.users.push(created);
+                closeM();
+                toast('Staff user added', 'ok');
+                go('users');
+            }).catch(err => toast(err.message || 'Failed to add user', 'er'))
+              .finally(() => { if (typeof setBtnLoading === 'function') setBtnLoading(submitBtn, false); });
+            return;
+        }
         const newU = {
             id: 'U' + (S.users.length + 1),
             name,
@@ -8527,7 +11759,7 @@ document.addEventListener('submit', e => {
         S.users.push(newU);
         save();
         closeM();
-        toast('Staff user added');
+        toast('Staff user added', 'ok');
         go('users');
     }
 });
@@ -8543,6 +11775,10 @@ function syncSidebarToggle() {
     mb.removeAttribute('title');
 }
 syncSidebarToggle();
+try {
+    const savedAccent = localStorage.getItem('mp-accent');
+    if (savedAccent) document.documentElement.setAttribute('data-accent', savedAccent);
+} catch (err) { }
 const bl = $('#bl');
 if (bl) bl.innerHTML = ic('bell');
 const ab = $('#ab');
@@ -8553,6 +11789,30 @@ const nb = $('#nb');
 if (nb) nb.innerHTML = ic('plus') + '<span>New</span>';
 const gsb = $('#gsb');
 if (gsb) gsb.innerHTML = ic('search') + '<input id="gq" placeholder="Search customers, models or serial numbers" aria-label="Global search">';
+
+window.addEventListener('hashchange', () => {
+    const next = location.hash.slice(1) || 'overview';
+    if (next === V.page) return;
+    if (DIRTY && !confirm('You have unsaved changes. Leave this page?')) {
+        location.hash = V.page;
+        return;
+    }
+    DIRTY = false;
+    smCloseMenu();
+    npClose();
+    adClose();
+    if (typeof mpHideTip === 'function') mpHideTip();
+    const base = next.split('/')[0];
+    V.k = ['overview', 'calendar', 'reports', 'settings', 'sales', 'notifications', 'activity', 'automations'].includes(base) ? '' : base;
+    V.f = 'All';
+    V.q = '';
+    V.p = 0;
+    V.page = next;
+    render();
+    if (window.API && typeof window.API.ensureRouteData === 'function') {
+        window.API.ensureRouteData(next, true);
+    }
+});
 
 V.page = location.hash.slice(1) || 'overview';
 if (!NAV.some(n => n[0] === V.page.split('/')[0])) V.page = 'overview';

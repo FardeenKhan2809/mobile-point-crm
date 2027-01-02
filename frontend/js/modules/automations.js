@@ -786,10 +786,10 @@ function automationsPage() {
                             </td>
                             <td>${esc(a.trig)}</td>
                             <td>${a.lead ? a.lead + ' days before' : 'Immediately'}</td>
-                            <td onclick="event.stopPropagation()">
+                            <td>
                                 <button type="button" class="trv-sw" role="switch" aria-checked="${a.on}" aria-label="Toggle ${esc(a.name)}" data-act="auto-toggle" data-id="${esc(a.id)}"></button>
                             </td>
-                            <td onclick="event.stopPropagation()">
+                            <td>
                                 <div class="trv-acts">
                                     <button type="button" class="trv-act-btn" data-act="auto-test" data-id="${esc(a.id)}">${ic('send')} Test</button>
                                     <button type="button" class="trv-act-btn" data-act="auto-edit" data-id="${esc(a.id)}">${editSvg} Edit</button>

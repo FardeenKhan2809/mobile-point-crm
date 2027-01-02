@@ -11,7 +11,7 @@ const MODULE_DEFS = [
     { id: 'calendar', title: 'Service Calendar', desc: '1st and 2nd AC service milestones (upcoming, past, and present all)', icon: 'cal', hasManage: true },
     { id: 'automations', title: 'WhatsApp Automations', desc: 'Welcome messages, purchase greetings, service reminders, broadcasts', icon: 'zap', hasManage: true },
     { id: 'reports', title: 'Reports', desc: 'Sales volumes, brand breakdown, and service compliance analytics', icon: 'chart', hasExport: true },
-    { id: 'users', title: 'User Permissions', desc: 'Staff user accounts, role presets, and module-level access control', icon: 'team', hasManage: true },
+    { id: 'users', title: 'Users', desc: 'Staff user accounts, role presets, and module-level access control', icon: 'team', hasManage: true },
     { id: 'settings', title: 'Settings', desc: 'Shop details, branch branches, reminder intervals, and configuration', icon: 'gear', hasManage: true }
 ];
 
@@ -542,6 +542,28 @@ const AUTH_KEY = 'mp_auth_user';
 let currentUser = null;
 try { localStorage.removeItem(AUTH_KEY); } catch (e) { }
 
+function canAccess(mod, action = 'view') {
+    if (typeof currentUser === 'undefined' || !currentUser) return false;
+    if (currentUser.status && currentUser.status !== 'Active') return false;
+    if (currentUser.preset === 'admin') return true;
+    const p = currentUser.permissions && currentUser.permissions[mod];
+    if (!p || !p.enabled) return false;
+    if (action === 'enabled') return true;
+    return !!p[action];
+}
+
+function canViewRoute(route) {
+    const key = String(route || 'overview').split('/')[0];
+    if (key === 'notifications' || key === 'activity') return canAccess('overview', 'view');
+    const mod = MODULE_DEFS.some(m => m.id === key) ? key : 'overview';
+    return canAccess(mod, 'view');
+}
+
+function firstAllowedRoute() {
+    const hit = NAV.find(n => canViewRoute(n[0]));
+    return hit ? hit[0] : 'overview';
+}
+
 const save = () => { };
 const SS = () => S.set;
 const cust = id => S.customers.find(c => c.id === id) || { name: 'Unknown Customer', phone: '', altPhone: '', address: '', landmark: '', locality: '', pincode: '' };
@@ -559,7 +581,7 @@ const NAV = [
     ['calendar', 'Service Calendar', 'cal', 'Services & Care'],
     ['automations', 'Engagements', 'zap', 'Services & Care'],
     ['reports', 'Reports', 'chart', 'Admin'],
-    ['users', 'User Permissions', 'team', 'Admin'],
+    ['users', 'Users', 'team', 'Admin'],
     ['settings', 'Settings', 'gear', 'Admin']
 ];
 
@@ -570,7 +592,7 @@ let SALE_PENDING_FILES = [];
 
 const P = {
     users: {
-        t: 'User Permissions',
+        t: 'Users',
         s: 'Manage staff user accounts, operational roles, and module privileges.',
         add: ['Add user', 'user-new'],
         chips: ['All', 'Full Access', 'Partial Access', 'Active', 'Inactive'],

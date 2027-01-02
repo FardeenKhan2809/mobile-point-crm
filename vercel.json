@@ -5,6 +5,10 @@
     {
       "source": "/api/:path*",
       "destination": "https://mobile-point-crm.onrender.com/api/:path*"
+    },
+    {
+      "source": "/storage/:path*",
+      "destination": "https://mobile-point-crm.onrender.com/storage/:path*"
     }
   ]
 }
